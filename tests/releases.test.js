@@ -793,7 +793,7 @@ test("the loading page clearly discloses one actionable invented release with bo
   assert.match(textOf(demo), /Example records/);
   assert.match(textOf(demo), /These example records are invented: no such decision or release shipped\./);
   assert.doesNotMatch(textOf(demo), /demonstration data|live release-log data|invented records/i);
-  for (const value of ["Versionv1.3.0", "Release statusCompleted", "Release ownerKai", "SummaryThroughput and latency", "Linked decisionAdopt a durable job queue"]) {
+  for (const value of ["Completed releasev1.3.0 · Throughput and latency", "Release statusCompleted", "Release ownerKai", "Linked decisionAdopt a durable job queue"]) {
     assert.match(textOf(demo), new RegExp(value));
   }
 
@@ -802,8 +802,8 @@ test("the loading page clearly discloses one actionable invented release with bo
   assert.ok(real.parentNode.classList.contains("shiplog-real"), "the running build retains its real-record treatment");
   assert.equal(demo.classList.contains("shiplog-real"), false);
   const links = demo.querySelectorAll("a");
-  assert.ok(links.some((link) => link.getAttribute("href") === "/release.html?id=demo-r-1-3-0"));
-  assert.ok(links.some((link) => link.getAttribute("href") === "/decision.html?id=demo-queue"));
+  assert.ok(links.some((link) => link.getAttribute("href") === "/release.html?id=demo-r-1-3-0&example=1"));
+  assert.ok(links.some((link) => link.getAttribute("href") === "/decision.html?id=demo-queue&example=1"));
 });
 
 test("the example record's completed status is cased the way its filter option is", async (t) => {
@@ -842,7 +842,7 @@ function isInside(node, container) {
   return false;
 }
 
-test("the real record and the deployment check share one block, with the example wholly after it", async (t) => {
+test("the real record and the deployment check share one block, with the example wholly before it", async (t) => {
   const page = await openReleasesPage(t);
   const doc = page.document;
   await waitFor(() => doc.documentElement.dataset.shiplogReleases === "ready", "the releases page never finished rendering");
@@ -870,12 +870,12 @@ test("the real record and the deployment check share one block, with the example
     "example content stands between the record and the check",
   );
 
-  // (b) The example is wholly before or wholly after the block — after it.
+  // (b) The introductory example is wholly before the deployment block.
   const [blockStart, blockEnd] = span(block);
   const [exampleStart, exampleEnd] = span(example);
   assert.equal(isInside(example, block), false);
   assert.ok(exampleStart > blockEnd || exampleEnd < blockStart, "the example overlaps the real-deployment block");
-  assert.ok(exampleStart > blockEnd, "the example no longer follows the evidence");
+  assert.ok(exampleEnd < blockStart, "the example must precede deployment evidence");
   assert.match(textOf(example), /Example records/);
 
   // One heading hierarchy: the block's heading, the check one level under it,

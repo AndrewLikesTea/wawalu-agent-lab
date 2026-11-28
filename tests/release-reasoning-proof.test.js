@@ -727,10 +727,10 @@ test("the figure stands below the log it describes and does not repeat the examp
     .querySelectorAll("#shiplog-proof,#evaluation-path,#reasoning-proof,#releases-title,#release-count,#release-search")
     .map((node) => node.getAttribute("id"));
   assert.deepEqual(order, [
+    "shiplog-proof",
     "releases-title",
     "release-count",
     "release-search",
-    "shiplog-proof",
     "evaluation-path",
     "reasoning-proof",
   ]);

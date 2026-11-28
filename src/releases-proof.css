@@ -198,3 +198,9 @@
 .release-view-summary { margin-block: 1rem; overflow-wrap: anywhere; }
 .release-view-summary .share-button { max-width: 100%; white-space: normal; }
 .release-view-summary textarea { display: block; box-sizing: border-box; width: 100%; min-width: 0; margin-block: .75rem; }
+
+/* Six essential facts: three columns on wide screens, one on phones. */
+#shiplog-proof .shiplog-proof-facts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#shiplog-proof { min-width:0; overflow-wrap:anywhere; }
+@media(max-width:760px) { #shiplog-proof .shiplog-proof-facts{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:520px) { #shiplog-proof .shiplog-proof-facts{grid-template-columns:1fr} }
