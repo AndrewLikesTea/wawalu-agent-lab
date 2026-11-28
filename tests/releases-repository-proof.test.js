@@ -195,5 +195,5 @@ test("the invented story beside it keeps its Example label and stays apart from 
   assert.equal(demo.classList.contains("shiplog-real"), false);
   assert.equal(demo.querySelectorAll("#repository-proof").length, 0);
   const ids = [...demo.parentNode.children].filter((node) => node.getAttribute).map((node) => node.getAttribute("id"));
-  assert.equal(ids[ids.indexOf("shiplog-proof") + 1], "repository-proof", "the real record stands right beside the story");
+  assert.ok(ids.indexOf("repository-proof") > ids.indexOf("shiplog-proof"), "repository evidence remains below the introductory example");
 });

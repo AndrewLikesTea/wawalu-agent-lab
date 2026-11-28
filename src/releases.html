@@ -77,7 +77,32 @@
         <p class="hint" id="releases-demo-description">Opens the Shiplog follow-up form below with “A product demonstration” selected.</p>
       </section>
 
-      <!-- The log first, the recorder under it. A prospect following "Explore
+      <section class="shiplog-proof shiplog-demo" id="shiplog-proof" aria-labelledby="shiplog-proof-title" aria-describedby="shiplog-proof-note" tabindex="-1">
+        <div class="shiplog-proof-heading">
+          <div>
+            <h2 id="shiplog-proof-title">From decision to release</h2>
+          </div>
+          <span class="badge badge-example">Example records</span>
+        </div>
+        <!-- Keep the provenance beside the example records it describes.
+             Use "example records" consistently; "invented" describes them. -->
+        <p class="shiplog-proof-note" id="shiplog-proof-note">These example records are invented: no such decision or release shipped. They use no customer or production data. This is not a customer result. The release links this decision. Open either link below to read the full record: the decision’s context, or the release and its linked decisions.</p>
+        <dl class="shiplog-proof-facts">
+          <div><dt>Linked decision</dt><dd><a href="/decision.html?id=demo-queue&amp;example=1" aria-label="View example decision: Adopt a durable job queue">Adopt a durable job queue</a></dd></div>
+          <div><dt>Decision owner</dt><dd>Kai</dd></div>
+          <div><dt>Decision status</dt><dd><span class="badge badge-accepted">Accepted</span></dd></div>
+          <div><dt>Completed release</dt><dd><a href="/release.html?id=demo-r-1-3-0&amp;example=1" aria-label="View example release: v1.3.0 · Throughput and latency">v1.3.0 · Throughput and latency</a></dd></div>
+          <div><dt>Release status</dt><dd><span class="badge badge-release-completed">Completed</span></dd></div>
+          <div><dt>Release owner</dt><dd>Kai</dd></div>
+        </dl>
+        <div class="shiplog-proof-share">
+          <a class="shiplog-proof-link" href="/releases.html?focus=demo-r-1-3-0#shiplog-proof">Open this example release</a>
+          <button class="share-button" id="shiplog-proof-copy" type="button" aria-describedby="shiplog-proof-copy-status">Copy link to this example release</button>
+          <span class="share-status" id="shiplog-proof-copy-status" role="status" aria-live="polite" aria-atomic="true"></span>
+        </div>
+      </section>
+
+      <!-- The log follows the compact example, with the recorder under it. A prospect following "Explore
            the decision and release log" from the home page reaches the count,
            the search, the filters, the export and a real record before any
            field to fill in; the hero's one link carries a visitor who came to
@@ -547,33 +572,6 @@
           </div>
         </div>
       </section>
-      </section>
-
-      <section class="shiplog-proof shiplog-demo" id="shiplog-proof" aria-labelledby="shiplog-proof-title" aria-describedby="shiplog-proof-note" tabindex="-1">
-        <div class="shiplog-proof-heading">
-          <div>
-            <h2 id="shiplog-proof-title">From decision to release</h2>
-          </div>
-          <span class="badge badge-example">Example records</span>
-        </div>
-        <!-- Keep the provenance beside the example records it describes.
-             Use "example records" consistently; "invented" describes them. -->
-        <p class="shiplog-proof-note" id="shiplog-proof-note">These example records are invented: no such decision or release shipped. They use no customer or production data. Open either link below to read the full record: the decision’s context, or the release and its linked decisions.</p>
-        <dl class="shiplog-proof-facts">
-          <div><dt>Linked decision</dt><dd><a href="/decision.html?id=demo-queue">Adopt a durable job queue</a></dd></div>
-          <div><dt>Decision owner</dt><dd>Kai</dd></div>
-          <div><dt>Decision status</dt><dd><span class="badge badge-accepted">Accepted</span></dd></div>
-          <div><dt>Completed release</dt><dd><a href="/release.html?id=demo-r-1-3-0">v1.3.0 · Throughput and latency</a></dd></div>
-          <div><dt>Version</dt><dd>v1.3.0</dd></div>
-          <div><dt>Release status</dt><dd><span class="badge badge-release-completed">Completed</span></dd></div>
-          <div><dt>Release owner</dt><dd>Kai</dd></div>
-          <div><dt>Summary</dt><dd>Throughput and latency</dd></div>
-        </dl>
-        <div class="shiplog-proof-share">
-          <a class="shiplog-proof-link" href="/releases.html?focus=demo-r-1-3-0#shiplog-proof">Open this example release</a>
-          <button class="share-button" id="shiplog-proof-copy" type="button" aria-describedby="shiplog-proof-copy-status">Copy link to this example release</button>
-          <span class="share-status" id="shiplog-proof-copy-status" role="status" aria-live="polite" aria-atomic="true"></span>
-        </div>
       </section>
 
       <!-- The real counterpart to the example story above (#2908): one decision

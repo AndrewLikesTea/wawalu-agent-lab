@@ -280,7 +280,7 @@ test("re-rendering the block leaves one copy handler, pointed at the record now 
   assert.deepEqual(writes, ["https://labs.wawalu.org/releases.html?id=later#shipped-build"]);
 });
 
-test("the real record precedes the invented example, so the observatory link lands on it", async (t) => {
+test("the real record remains directly addressable below the introductory example", async (t) => {
   const page = await open(t);
   const blocks = page.document.getElementById("main-content").children
     .map((node) => node.getAttribute?.("id"))
@@ -289,8 +289,8 @@ test("the real record precedes the invented example, so the observatory link lan
   assert.equal(page.document.querySelector("#shipped-build").parentNode.getAttribute("id"), "real-deployment");
   assert.ok(blocks.indexOf("real-deployment") >= 0, "the real-deployment block left main");
   assert.ok(
-    blocks.indexOf("real-deployment") < blocks.indexOf("shiplog-proof"),
-    "the invented example is rendered above the real record",
+    blocks.indexOf("real-deployment") > blocks.indexOf("shiplog-proof"),
+    "the introductory example must precede deployment evidence",
   );
 
   // The observatory's link points at the record, not at the top of the page.

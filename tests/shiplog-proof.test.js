@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initReleasesPage } from "../src/releases-page.js";
-import { SAMPLE_DECISION_ID, SAMPLE_RELEASE_ID } from "../src/seed-records.js";
+import { SAMPLE_DECISION_ID, SAMPLE_RELEASE_ID, SAMPLE_DECISION, SEED_RELEASES } from "../src/seed-records.js";
 import { loadPage, tabSequence, textOf } from "./support/browser.js";
 
 const PAGE = new URL("../src/releases.html", import.meta.url);
@@ -32,7 +32,7 @@ test("renders one clearly disclosed synthetic proof connecting decision, owner, 
   assert.doesNotMatch(textOf(proof), /live release-log data/i);
   assert.doesNotMatch(textOf(proof), /invented records/i);
   assert.equal(textOf(proof.querySelector(".badge-example")), "Example records");
-  // The deployment check shares the real record's block, above this one, so it
+  // The deployment check shares the real record's block below, so it
   // no longer needs a sentence setting itself apart from these records (#2487).
   assert.doesNotMatch(textOf(page.document.querySelector("#deployment-status-proof")), /example/i);
   assert.match(textOf(proof), /Open either link below to read the full record/);
@@ -97,10 +97,8 @@ test("the example-records caveat is stated once above the record form", async (t
   assert.match(recited, /no customer or production data/,
     "the copied sentence no longer carries the caveat it travels with");
 
-  // Since #3018 the log and the recorder lead the page, so the example records
-  // and their caveat stand below the form: nothing above it says it at all, and
-  // the page says it once in its own voice, beside the records.
-  assert.equal((above.match(/no customer or production data/g) ?? []).length, 0);
+  // The compact example precedes the log and recorder, with its caveat beside it.
+  assert.equal((above.match(/no customer or production data/g) ?? []).length, 1);
   let said = textOf(main).replace(/\s+/g, " ");
   const parts = said.split(recited);
   assert.equal(parts.length, 2, "the copied sentence is not on the page exactly once");
@@ -174,13 +172,14 @@ const isWithin = (node, ancestor) => {
 // the deployment check and then nine fields to fill in, with the log itself at
 // the bottom of the page. Since #3018 the log leads and the recorder follows it;
 // the record of this deployment and the check against it still stand together,
-// ahead of the example (#2487), below both.
+// below both. The compact example now leads the log.
 test("the log's heading, count, search, filters, records and export all come before the first form field", async (t) => {
   const page = await open(t);
   const order = page.document
     .querySelectorAll("#shipped-build,#shiplog-proof,#deployment-status,#releases-title,#release-count,#release-search,#release-status,#release-decision,#release-decision-status-all,#release-export,#release-list,#record-release,#release-form-title,#release-version")
     .map((node) => node.id);
   assert.deepEqual(order, [
+    "shiplog-proof",
     "releases-title",
     "release-count",
     "release-search",
@@ -194,7 +193,6 @@ test("the log's heading, count, search, filters, records and export all come bef
     "release-version",
     "shipped-build",
     "deployment-status",
-    "shiplog-proof",
   ]);
 
   // Scrolling from the top with the log loaded, a release record arrives before
@@ -322,4 +320,51 @@ test("copy announces success and keeps a usable share link when clipboard is una
   const fallback = textOf(unavailable.document.querySelector("#shiplog-proof-copy-status"));
   assert.match(fallback, /^Clipboard unavailable\./);
   assert.ok(fallback.includes(textOf(fallbackLink)), `the clipboard fallback ${JSON.stringify(fallback)} names a control this page does not have`);
+});
+
+test("introductory proof matches the canonical example pair and precedes all log controls without script", async (t) => {
+  const page = await loadPage(PAGE);
+  t.after(() => page.restore());
+  const proof = page.document.querySelector("#shiplog-proof");
+  const release = SEED_RELEASES.find(({ id }) => id === SAMPLE_RELEASE_ID);
+  assert.ok(release.decisionIds.includes(SAMPLE_DECISION.id));
+  const facts = Object.fromEntries(proof.querySelector("dl").querySelectorAll("div").map((row) => [
+    textOf(row.querySelector("dt")), textOf(row.querySelector("dd")),
+  ]));
+  assert.deepEqual(facts, {
+    "Linked decision": SAMPLE_DECISION.title,
+    "Decision owner": SAMPLE_DECISION.owner,
+    "Decision status": "Accepted",
+    "Completed release": `${release.version} · ${release.title}`,
+    "Release status": "Completed",
+    "Release owner": release.owner,
+  });
+  assert.equal(SAMPLE_DECISION.status, "accepted");
+  assert.equal(release.status, "completed");
+  assert.match(textOf(proof), /The release links this decision/);
+  assert.match(textOf(proof), /not a customer result/);
+  assert.equal(proof.getAttribute("aria-labelledby"), "shiplog-proof-title");
+  assert.equal(proof.getAttribute("aria-describedby"), "shiplog-proof-note");
+  const main = page.document.querySelector("#main-content");
+  const sections = [...main.children].filter((node) => node.getAttribute);
+  assert.equal(sections[0].getAttribute("id"), "top");
+  assert.equal(sections[1].getAttribute("id"), "shiplog-proof");
+  const links = proof.querySelector("dl").querySelectorAll("a");
+  assert.equal(links.length, 2);
+  for (const [index, path, id, label] of [
+    [0, "/decision.html", SAMPLE_DECISION_ID, `View example decision: ${SAMPLE_DECISION.title}`],
+    [1, "/release.html", SAMPLE_RELEASE_ID, `View example release: ${release.version} · ${release.title}`],
+  ]) {
+    const url = new URL(links[index].getAttribute("href"), "https://shiplog.test");
+    assert.equal(url.pathname, path);
+    assert.equal(url.searchParams.get("id"), id);
+    assert.equal(url.searchParams.get("example"), "1", "detail routes must ignore browser overrides");
+    assert.equal(links[index].getAttribute("aria-label"), label);
+  }
+  const tabs = tabSequence(page.document);
+  assert.ok(tabs.indexOf(links[0]) > tabs.indexOf(page.document.querySelector("#releases-demo-link")));
+  assert.ok(tabs.indexOf(links[1]) > tabs.indexOf(links[0]));
+  assert.ok(tabs.indexOf(page.document.querySelector("#release-search")) > tabs.indexOf(links[1]));
+  // The static summary needs no optional description, timestamp, or remote data.
+  assert.doesNotMatch(textOf(proof), /undefined|null|Invalid Date/);
 });

@@ -1,10 +1,6 @@
-// THE RELEASE LOG LEADS RELEASES (#3018).
-//
-// A visitor can browse, filter or record a release straight after the hero,
-// without first passing the deployment evidence, the example records, the
-// walkthrough, the sales prompts and the coverage review. Those still ship,
-// below the log, in that order, and every address that used to land on them
-// still does.
+// The compact decision-to-release example leads into the release log.
+// Filters and recording remain ahead of deployment evidence and diagnostics.
+// Existing anchors continue to land on the same controls.
 //
 // Driven through the shipped src/releases.html. The harness models no layout,
 // so the 390px shape is pinned on the rules and classes that produce it, not on
@@ -69,12 +65,12 @@ function shown(node) {
   return true;
 }
 
-const LOG_FIRST = ["page-title", "record-release-link", "deployment-check-link", "releases-title", "release-search", "release-status",
+const LOG_FIRST = ["page-title", "record-release-link", "deployment-check-link", "shiplog-proof", "releases-title", "release-search", "release-status",
   "release-decision", "release-unaccepted-only", "release-list-status", "release-list", "record-release", "release-form"];
-const BELOW_THE_LOG = ["real-deployment", "shiplog-proof", "evaluation-path", "ask-about-shiplog-actions",
+const BELOW_THE_LOG = ["real-deployment", "evaluation-path", "ask-about-shiplog-actions",
   "release-discussion-actions", "reasoning-proof"];
 
-test("the log's heading, filters, results and recorder come before every supporting block, in order", async (t) => {
+test("the log's heading, filters, results and recorder come after the compact example and before diagnostics, in order", async (t) => {
   const { page } = await openPage(t);
   const ids = documentIds(byId(page, "main-content"));
   const at = (id) => {
@@ -87,12 +83,12 @@ test("the log's heading, filters, results and recorder come before every support
     assert.ok(at(expected[i - 1]) < at(expected[i]), `#${expected[i - 1]} is not read before #${expected[i]}`);
   }
   // Tab order follows: the filters and a release row are reached before any
-  // control of the deployment check, the example, the guide, the ask or the count.
+  // control of the deployment check, the guide, the ask or the count.
   const sequence = tabSequence(page.document);
   const stop = (id) => sequence.findIndex((node) => node.getAttribute?.("id") === id);
   const firstRow = sequence.findIndex((node) => node.classList?.contains?.("release-toggle"));
   assert.ok(firstRow > stop("release-search"), "no release row is reached after the search");
-  for (const later of ["deployment-evidence-summary", "shiplog-proof-copy", "evaluation-path-action", "ask-about-shiplog", "reasoning-proof-copy"]) {
+  for (const later of ["deployment-evidence-summary", "evaluation-path-action", "ask-about-shiplog", "reasoning-proof-copy"]) {
     assert.ok(stop(later) > firstRow, `#${later} is tabbed to before the log's rows`);
   }
 });
