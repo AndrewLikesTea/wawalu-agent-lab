@@ -396,7 +396,7 @@
                 <option value="superseded">Superseded</option>
                 <option value="unreleased">Accepted, not yet released</option>
               </select>
-              <span class="hint" id="filter-status-hint">Applies to decisions. Choosing a status shows decision records only.</span>
+              <span class="hint" id="filter-status-hint">Applies to decisions. Choosing a status shows decision records only. “Accepted, not yet released” is a filter, not a status a decision can be given: it shows Accepted decisions that no release links to, not even a planned one.</span>
             </div>
             <div class="filter">
               <label for="filter-owner">Filter by owner:</label>
@@ -405,11 +405,11 @@
               </select>
             </div>
             <div class="filter history-release-filter">
-              <label for="filter-release">Decisions in release</label>
+              <label for="filter-release">Decisions linked to release</label>
               <select id="filter-release" aria-describedby="filter-release-hint">
                 <option value="all">All releases</option>
               </select>
-              <span class="hint" id="filter-release-hint">Shows decisions associated with the selected release.</span>
+              <span class="hint" id="filter-release-hint">Shows decisions linked to the selected release.</span>
             </div>
             <!-- The recorded-on window. Two native date inputs, each with its
                  own visible label, so the range is keyboard-operable and its
@@ -1325,7 +1325,7 @@
         <h2 id="why-shiplog-title">Why not just keep this reasoning in the repository, a wiki, or chat?</h2>
         <p>Teams already write some of it down in those places. What they cannot do there is say which release a decision shipped in, what was weighed before it, or whether it still stands.</p>
         <h3>Why not keep architecture decision records in the repository?</h3>
-        <p>A decision record sits next to the code, not next to the release that shipped it. Shiplog links each decision to the release it shaped, and the “Decisions in release” filter above narrows the history to one release’s decisions.</p>
+        <p>A decision record sits next to the code, not next to the release that shipped it. Shiplog links each decision to the release it shaped, and the “Decisions linked to release” filter above narrows the history to one release’s decisions.</p>
         <h3>Why not keep release notes in a wiki?</h3>
         <p>A release note says what changed, not what was weighed or who called it. The “Record a decision” form above will not save a record without its context, alternatives, and owner, so the reasoning arrives with the decision.</p>
         <h3>Why not search the chat channel where it was decided?</h3>

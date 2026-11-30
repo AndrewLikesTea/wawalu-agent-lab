@@ -1971,9 +1971,9 @@ export async function initDecisionLog(root = document, storage = localStorage, o
     repositoryOnly.setAttribute?.("aria-pressed", String(view.repositoryOnly));
   };
 
-  const STATUS_HINT = "Applies to decisions. Choosing a status shows decision records only.";
+  const STATUS_HINT = "Applies to decisions. Choosing a status shows decision records only. “Accepted, not yet released” is a filter, not a status a decision can be given: it shows Accepted decisions that no release links to, not even a planned one.";
   const STATUS_HINT_UNAVAILABLE = "Unavailable while the record type is set to Releases — a release has no decision status.";
-  const RELEASE_HINT = "Shows decisions associated with the selected release.";
+  const RELEASE_HINT = "Shows decisions linked to the selected release.";
   const RELEASE_HINT_UNAVAILABLE = "Unavailable while the record type is set to Releases — this filter shows the decisions a release carried, not the release itself.";
 
   // Mirrors the coupling rule documented on selectHistory into the controls:
