@@ -229,6 +229,15 @@ test("filter controls are native, labelled, and keyboard operable", async () => 
   assert.match(page, /<label for="filter-status">Decision status:<\/label>/);
   assert.match(page, /<select id="filter-status" aria-describedby="filter-status-hint">/);
   assert.match(page, /id="filter-status-hint">Applies to decisions\. Choosing a status shows decision records only\./);
+  // The same hint says "Accepted, not yet released" is a filter, not a status
+  // (#3222), and states awaitingRelease's rule: any linked release, of any
+  // release status, takes a decision out of it.
+  assert.match(page, /id="filter-status-hint">[^<]*“Accepted, not yet released” is a filter, not a status a decision can be given: it shows Accepted decisions that no release links to, not even a planned one\.<\/span>/);
+  // One term for the decision–release link: "linked", never "associated".
+  assert.match(page, /<label for="filter-release">Decisions linked to release<\/label>/);
+  assert.match(page, /<select id="filter-release" aria-describedby="filter-release-hint">\s*<option value="all">All releases<\/option>/);
+  assert.match(page, /id="filter-release-hint">Shows decisions linked to the selected release\.<\/span>/);
+  assert.doesNotMatch(page, /Decisions in release|associated with the selected release/);
   assert.match(page, /<label for="decision-search">Search records<\/label>/);
   assert.doesNotMatch(page, /role="listbox"|role="combobox"/);
 });

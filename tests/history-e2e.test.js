@@ -314,7 +314,9 @@ test("filtering by decision status narrows the history and is unavailable for re
   assert.equal(status.disabled, false, "the status filter did not become available again");
   assert.equal(
     textOf(page.document.querySelector("#filter-status-hint")),
-    "Applies to decisions. Choosing a status shows decision records only.",
+    "Applies to decisions. Choosing a status shows decision records only. "
+      + "“Accepted, not yet released” is a filter, not a status a decision can be given: "
+      + "it shows Accepted decisions that no release links to, not even a planned one.",
     "the status hint copy changed",
   );
 });

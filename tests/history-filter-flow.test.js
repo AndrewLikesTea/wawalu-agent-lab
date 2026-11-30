@@ -105,8 +105,9 @@ test("selecting Releases disables the decision-only filters and clears their val
   harness.chooseType("all");
   assert.equal(harness.status.disabled, false);
   assert.match(harness.statusHint.textContent, /Choosing a status shows decision records only/);
+  assert.match(harness.statusHint.textContent, /“Accepted, not yet released” is a filter, not a status a decision can be given: it shows Accepted decisions that no release links to, not even a planned one\.$/);
   assert.equal(harness.elements["#filter-release"].disabled, false);
-  assert.match(releaseHint.textContent, /Shows decisions associated with the selected release/);
+  assert.match(releaseHint.textContent, /^Shows decisions linked to the selected release\.$/);
   assert.equal(harness.count.textContent, "3 records");
 });
 
