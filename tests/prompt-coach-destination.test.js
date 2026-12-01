@@ -26,7 +26,7 @@ import { FIRST_RUN_GRADED_TITLE, applyCoachingFirstRun } from "../src/prompt-coa
 import { COPY_LABEL } from "../src/coaching-summary-view.js";
 import { SPECIMEN_CASES } from "../src/coaching-specimen.js";
 import {
-  ASK_ABOUT_SHIPLOG_DESCRIPTION, ASK_ABOUT_SHIPLOG_DESCRIPTION_ID,
+  ASK_ABOUT_SHIPLOG_DESCRIPTION_ID,
 } from "../src/ask-about-shiplog.js";
 
 const PAGE = fileURLToPath(new URL("../src/coach.html", import.meta.url));
@@ -490,11 +490,15 @@ test("the page names itself, says what it does, and offers a follow-up", async (
   // spare on a control that only explains another one.
   const described = document.querySelectorAll("p")
     .filter((node) => node.getAttribute("id") === ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
-  assert.equal(described.length, 1, `the route's description is painted ${described.length} times`);
-  assert.equal(textOf(described[0]), ASK_ABOUT_SHIPLOG_DESCRIPTION);
+  // #3231: the footer carries no route to its own form, so the line says only
+  // who replies and when, and describes the two asks that follow it.
+  assert.equal(described.length, 1, `the follow-up description is painted ${described.length} times`);
+  assert.equal(textOf(described[0]), "A person on the Wawalu team replies by email, usually within two working days.");
   assert.equal(described[0].querySelectorAll("a").length, 0, "the description drew a link");
-  assert.equal(byId(document, "ask-about-shiplog").getAttribute("aria-describedby"),
-    ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
+  assert.equal(document.querySelectorAll("#ask-about-shiplog").length, 0);
+  for (const id of ["ask-about-shiplog-demo", "ask-about-shiplog-pilot"]) {
+    assert.equal(byId(document, id).getAttribute("aria-describedby"), ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
+  }
 
   const purpose = textOf(byId(document, "page-tagline"));
   assert.match(purpose, /Grade a prompt/, "the sentence under the name must say what the page does");
@@ -540,10 +544,11 @@ test("Personal AI history is pitched once, in the card under the grade, with a d
     "the introduction offers no destination of its own, and no second history pitch");
   // The follow-up route the introduction used to carry is below the grade now
   // (#2654). Every link in the row it moved to goes to the follow-up form: the
-  // route, then the two direct asks that each land on one of its answers (#2807).
+  // two direct asks that each land on one of its answers (#2807). #3231 removed
+  // the route itself, which pointed at the form a few lines below it.
   assert.deepEqual(document.querySelector("#ask-about-shiplog-actions").querySelectorAll("a")
     .map((link) => link.getAttribute("href")),
-  ["#site-footer-panel", "#site-footer-intent-demo", "#site-footer-intent-pilot"],
+  ["#site-footer-intent-demo", "#site-footer-intent-pilot"],
     "the follow-up row offers something other than the follow-up");
 
   // The surviving pitch carries every fact the deleted one had, so nothing a

@@ -194,12 +194,16 @@ for (const [name, open] of CARRIERS) {
 // #2556. "Ask about Shiplog" is a errand with no destination in it: a reader
 // who had not already scrolled to the foot of the page could reasonably expect
 // a mail client, a pricing page, or a new tab. Since #2964 the line below the
-// label says who replies and when — the same line, from one constant, on the
-// five pages besides the home page, which keeps its own. The form's own reply
+// label says who replies and when — the same line, from one constant, on
+// Releases and Agents; the home page keeps its own. The form's own reply
 // sentence is still painted once per page, which is what #2689 counts below.
-const CARRYING_PAGES = [
-  "index.html", "releases.html", "coach.html", "social.html", "profile.html", "agents.html",
-];
+const CARRYING_PAGES = ["index.html", "releases.html", "agents.html"];
+
+// #3231: the three lab footers carry no route under their heading — it pointed
+// a few lines down at the form the heading already names — so their caption
+// no longer repeats the route's label and says only who replies and when.
+const LAB_FOOTER_PAGES = ["coach.html", "social.html", "profile.html"];
+const LAB_DESCRIPTION = "A person on the Wawalu team replies by email, usually within two working days.";
 
 const readPage = async (file) => parseHtml(
   await readFile(new URL(`../src/${file}`, import.meta.url), "utf8"));
@@ -247,7 +251,40 @@ test("the sentence itself says who replies and when — and promises nothing els
   }
 });
 
-test("all six pages carry their follow-up description once at the label", async () => {
+test("the lab footers say who replies once, under their heading, with no second name for the form", async () => {
+  assertSaysWhoAndWhen(LAB_DESCRIPTION, "the lab caption");
+  assert.notEqual(LAB_DESCRIPTION, FOLLOW_UP_REPLY, "the caption repeats the form's sentence byte for byte");
+  for (const file of LAB_FOOTER_PAGES) {
+    const document = await readPage(file);
+    const footer = document.getElementById("site-footer");
+    assert.equal(document.querySelectorAll(`#${ASK_ABOUT_SHIPLOG_ID}`).length, 0,
+      `${file}: the footer still carries a route to its own form`);
+    const described = describedBy(document);
+    assert.equal(described.length, 1, `${file}: the caption ships ${described.length} times`);
+    assert.equal(textOf(described[0]), LAB_DESCRIPTION);
+    assert.equal(described[0].getAttribute("class"), "hint");
+    assert.equal(described[0].getAttribute("tabindex"), null);
+    // Straight under the heading, in the footer, outside the form.
+    assert.equal(described[0].parentNode.getAttribute("id"), "ask-about-shiplog-actions");
+    assert.ok(described[0].parentNode.parentNode.parentNode === footer, `${file}: the caption left the footer`);
+    assert.equal(document.getElementById("site-footer-form")
+      .querySelectorAll(`#${ASK_ABOUT_SHIPLOG_DESCRIPTION_ID}`).length, 0);
+    // It describes the two asks that follow it.
+    for (const id of ["ask-about-shiplog-demo", "ask-about-shiplog-pilot"]) {
+      assert.equal(document.getElementById(id).getAttribute("aria-describedby"), ASK_ABOUT_SHIPLOG_DESCRIPTION_ID,
+        `${file}: #${id} is not described by the caption`);
+    }
+    // One name for the form: no "Shiplog follow-up request" anywhere in the band,
+    // and the submit keeps its words.
+    assert.doesNotMatch(textOf(footer), /Shiplog follow-up request/, `${file}: the footer names the form twice`);
+    assert.equal(document.getElementById("site-footer-form").querySelectorAll("button")
+      .filter((button) => textOf(button) === "Request a follow-up").length, 1);
+    const replies = document.querySelectorAll("p").filter((node) => textOf(node) === FOLLOW_UP_REPLY);
+    assert.deepEqual(replies.map((node) => node.getAttribute("id")), ["site-footer-reply"]);
+  }
+});
+
+test("the other pages carry their follow-up description once at the label", async () => {
   for (const file of CARRYING_PAGES) {
     const document = await readPage(file);
 
@@ -415,7 +452,7 @@ test("the line promises no schedule, price, customer or result", () => {
 });
 
 test("only the home page carries it, because only the home page carries the scorecard", async () => {
-  for (const file of CARRYING_PAGES) {
+  for (const file of [...CARRYING_PAGES, ...LAB_FOOTER_PAGES]) {
     const document = await readPage(file);
     assert.equal(offersIn(document).length, file === "index.html" ? 1 : 0,
       `${file}: the line describes a scorecard this page does not carry`);

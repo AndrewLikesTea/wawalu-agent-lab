@@ -142,9 +142,13 @@ for (const surface of surfaces) {
       return index;
     };
 
+    // #3231: the coach's footer has no route to its own form; its ask is the
+    // line saying who replies, then the demonstration it describes.
+    const ask = surface.name === "coach"
+      ? [`#${ASK_ABOUT_SHIPLOG_DESCRIPTION_ID}`, "#ask-about-shiplog-demo"]
+      : [`#${ASK_ABOUT_SHIPLOG_ID}`, `#${ASK_ABOUT_SHIPLOG_DESCRIPTION_ID}`];
     let previous = -1;
-    for (const selector of [...surface.before, `#${ASK_ABOUT_SHIPLOG_ID}`,
-      `#${ASK_ABOUT_SHIPLOG_DESCRIPTION_ID}`, ...surface.after]) {
+    for (const selector of [...surface.before, ...ask, ...surface.after]) {
       const index = at(selector);
       assert.ok(index > previous,
         `${surface.name}: ${selector} is read before the step that must precede it`);
@@ -161,6 +165,24 @@ for (const surface of surfaces) {
   test(`${surface.name}: the ask keeps its one control, its landing and its description`, async (t) => {
     const page = await surface.open(t);
     const { document } = page;
+
+    if (surface.name === "coach") {
+      // #3231: no route to the form a few lines below it. The row keeps one
+      // line saying who replies — static, visible, describing both asks.
+      assert.equal(document.querySelectorAll(`#${ASK_ABOUT_SHIPLOG_ID}`).length, 0);
+      const row = document.getElementById(ROW_ID);
+      const described = row.querySelectorAll(`#${ASK_ABOUT_SHIPLOG_DESCRIPTION_ID}`);
+      assert.equal(described.length, 1);
+      assert.equal(textOf(described[0]), "A person on the Wawalu team replies by email, usually within two working days.");
+      assert.equal(described[0].getAttribute("class"), "hint");
+      assert.equal(tabSequence(document).filter((node) => node === described[0]).length, 0);
+      for (let node = described[0]; node; node = node.parentNode) {
+        assert.ok(!node.open && !node.hidden, "the description is inside a disclosure or hidden region");
+      }
+      assert.deepEqual(row.querySelectorAll("a").map((link) => link.getAttribute("aria-describedby")),
+        [ASK_ABOUT_SHIPLOG_DESCRIPTION_ID, ASK_ABOUT_SHIPLOG_DESCRIPTION_ID]);
+      return;
+    }
 
     // One route, named by its visible text, in the tab order exactly once.
     const routes = document.querySelectorAll("a")

@@ -123,14 +123,15 @@ test("the Shiplog asks are read after the filter, the image posts and the publis
     const toolEnd = text.indexOf("Publish a post on Social");
     for (const tool of ["Filter image posts by display name", heading, "Publish a post on Social"])
       assert.ok(text.indexOf(tool) >= 0, `${tool} is not on the page`);
-    for (const ask of ["Send a Shiplog follow-up request","Request a Shiplog demonstration", "Discuss a Shiplog pilot"]) {
+    for (const ask of ["A person on the Wawalu team replies by email","Request a Shiplog demonstration", "Discuss a Shiplog pilot"]) {
       const at = text.indexOf(ask);
       assert.ok(at > text.indexOf("Filter image posts by display name"), `${ask} is read before the filter`);
       assert.ok(at > text.indexOf(heading), `${ask} is read before the Image posts heading`);
       assert.ok(at > toolEnd, `${ask} is read before the publishing paths`);
     }
-    // The follow-up form is still reachable from the page: the route lands on it.
-    assert.equal(document.querySelector("#ask-about-shiplog").getAttribute("href"), "#site-footer-panel");
+    // #3231: the footer names its form once; the asks land on it directly.
+    assert.equal(text.indexOf("Shiplog follow-up request"), -1);
+    assert.equal(document.querySelector("#ask-about-shiplog-demo").getAttribute("href"), "#site-footer-intent-demo");
     assert.equal(document.querySelectorAll("#site-footer-panel").length, 1);
   } finally {
     page.restore();
@@ -162,8 +163,8 @@ test("the picker is read and reached before the name, the count, and the results
     assert.equal(inMain[0].parentNode.getAttribute("id"), "lab-identity");
     assert.deepEqual(inMain.slice(1, 3).map((element) => element.id), ["profile-create-social", "profile-create-paint"]);
     assert.deepEqual(inMain.slice(3, 6).map((element) => element.dataset.author), ["Ari", "Bea", "Zed"]);
-    assert.deepEqual(tabSequence(document).filter((element) => element.closest("footer")).slice(0, 3).map((element) => element.id),
-      ["ask-about-shiplog", "ask-about-shiplog-demo", "ask-about-shiplog-pilot"]);
+    assert.deepEqual(tabSequence(document).filter((element) => element.closest("footer")).slice(0, 2).map((element) => element.id),
+      ["ask-about-shiplog-demo", "ask-about-shiplog-pilot"]);
     for (const chip of chips(page))
       assert.equal(chip.getAttribute("tabindex"), null, "the order is markup order, not a tabindex trick");
   } finally {
@@ -1003,7 +1004,7 @@ test("tabbing from the top reaches the picker, then the posts under the header",
     const walked = [];
     // Two stops per post: the tile, then its Report post button (#2343). Three
     // more after the publishing paths: the Shiplog asks that close the page.
-    for (let step = 0; step < 4 + tiles.length * 2 + 6; step += 1) walked.push(pressTab(document));
+    for (let step = 0; step < 4 + tiles.length * 2 + 5; step += 1) walked.push(pressTab(document));
     assert.deepEqual(walked.slice(0, 3).map((node) => node.dataset?.author), ["Ari", "Bea", "Zed"],
       "the display-name picker must follow the introduction");
     // Then the way out of the filter the reader has just set: the selected
@@ -1034,8 +1035,9 @@ test("tabbing from the top reaches the picker, then the posts under the header",
     assert.equal(walked[5 + tiles.length * 2].getAttribute("id"), "profile-paint-route");
     assert.equal(walked[6 + tiles.length * 2].getAttribute("id"), "profile-publish-route");
     // #2883: the Shiplog asks come only after the tool's own content ends.
+    // #3231: the footer has no route to its own form, so the asks begin it.
     assert.deepEqual(walked.slice(7 + tiles.length * 2).map((node) => node.getAttribute("id")),
-      ["ask-about-shiplog", "ask-about-shiplog-demo", "ask-about-shiplog-pilot"]);
+      ["ask-about-shiplog-demo", "ask-about-shiplog-pilot"]);
 
     // And the visual order the tab order is supposed to match: every one of
     // those stops comes after the heading, the posts come after the label, and

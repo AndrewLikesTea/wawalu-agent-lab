@@ -9,8 +9,8 @@ const surfaces = [
   // off the page. #ask-about-shiplog used to sit above the panel, at the foot of
   // the feed panel. Since #2883 it follows the reporting explanation too, on
   // both pages, so the Shiplog asks come after all of the tool's own content.
-  { file: "social", sequence: ["#page-title", "#post-compose-open", "#feed-title", "#post-name-filter", "#post-time-filter", "#feed-state", "#post-feed", ".social-feed-intro", "#feed-source-note", "#post-report-route", "#post-compose-panel", "#post-report-about", "#ask-about-shiplog"], guidance: ".social-feed-intro", state: "#feed-state", label: "Posts are loading." },
-  { file: "profile", sequence: ["#page-title", "#profile-create-actions", "#profile-create-social", "#profile-create-paint", "#profile-author-label", "#profile-author", "#grid-title", "#profile-feed-status", "#profile-grid", ".profile-lede.hint", ".profile-role", ".feed-create", "#ask-about-shiplog"], guidance: ".profile-lede.hint", state: "#profile-feed-status", label: "Image posts are loading." },
+  { file: "social", sequence: ["#page-title", "#post-compose-open", "#feed-title", "#post-name-filter", "#post-time-filter", "#feed-state", "#post-feed", ".social-feed-intro", "#feed-source-note", "#post-report-route", "#post-compose-panel", "#post-report-about", "#ask-about-shiplog-description", "#ask-about-shiplog-demo"], guidance: ".social-feed-intro", state: "#feed-state", label: "Posts are loading." },
+  { file: "profile", sequence: ["#page-title", "#profile-create-actions", "#profile-create-social", "#profile-create-paint", "#profile-author-label", "#profile-author", "#grid-title", "#profile-feed-status", "#profile-grid", ".profile-lede.hint", ".profile-role", ".feed-create", "#ask-about-shiplog-description", "#ask-about-shiplog-demo"], guidance: ".profile-lede.hint", state: "#profile-feed-status", label: "Image posts are loading." },
 ];
 
 for (const surface of surfaces) {
@@ -32,23 +32,22 @@ for (const surface of surfaces) {
     assert.ok(textOf(document.querySelector(surface.state)).startsWith(surface.label));
     assert.equal(document.querySelector(surface.state).hidden, false);
     assert.equal(document.querySelector(surface.guidance).classList.contains("hint"), true);
-    // The follow-up label keeps the caption that says what it costs, wherever
-    // the label sits: on both pages the contact route closes the page, below
-    // the tool's own content (#2883). Either way the two are one unit, in one
-    // container, in order.
-    const askRoute = document.querySelector("#ask-about-shiplog");
+    // The asks close the page, below the tool's own content (#2883). Since
+    // #3231 the footer carries no route to its own form: the line saying who
+    // replies is read first, then the two asks it describes.
+    assert.equal(document.querySelectorAll("#ask-about-shiplog").length, 0);
     const askCaption = document.querySelector("#ask-about-shiplog-description");
-    assert.ok(askCaption.parentNode === askRoute.parentNode,
-      "the follow-up caption drifted out of the row its label sits in");
-    assert.ok(order.indexOf(askCaption) > order.indexOf(askRoute),
-      "the caption is read before the label it explains");
-    assert.ok(order.indexOf(askRoute) > order.indexOf(document.querySelector(surface.state)),
-      "the contact route is read before the feed it follows");
+    const askDemo = document.querySelector("#ask-about-shiplog-demo");
+    assert.ok(order.indexOf(askDemo) > order.indexOf(askCaption),
+      "the caption is read after the asks it explains");
+    assert.equal(askDemo.getAttribute("aria-describedby"), "ask-about-shiplog-description");
+    assert.ok(order.indexOf(askCaption) > order.indexOf(document.querySelector(surface.state)),
+      "the follow-up caption is read before the feed it follows");
     let stops = tabSequence(document).filter((node) => node.closest("#main-content"));
     // #2883: no Shiplog ask is a stop until the tool's own stops are done —
-    // the route and its two direct asks begin the separate footer.
-    assert.deepEqual(tabSequence(document).filter((node) => node.closest("#site-footer")).slice(0, 3).map((node) => node.id),
-      ["ask-about-shiplog", "ask-about-shiplog-demo", "ask-about-shiplog-pilot"]);
+    // the two direct asks begin the separate footer.
+    assert.deepEqual(tabSequence(document).filter((node) => node.closest("#site-footer")).slice(0, 2).map((node) => node.id),
+      ["ask-about-shiplog-demo", "ask-about-shiplog-pilot"]);
     // People's introduction ends on the lab identity line, whose one link is
     // the route to Shiplog (#2864); creation shortcuts follow, then the picker.
     // Social's line carries no link, so its hero adds no stop.
