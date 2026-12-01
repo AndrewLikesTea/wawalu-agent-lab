@@ -247,7 +247,7 @@ export const FOLLOW_UP_REDIRECT = Object.freeze({
 export function siteFooterMarkup(indent = "    ", {
   redirect = null, followUpType = null, followUpTopic = null,
   collapsedDemos = false, askMessage = false, offer = false, invitation = INVITATION,
-  assets = false, tool = null, identity = true, labBoundary = false, followUpActions = [],
+  assets = false, tool = null, identity = true, labBoundary = false, followUpActions = [], title = "About Shiplog",
 } = {}) {
   const contact = redirect ? [
     `    <a class="site-footer-redirect-link" href="${redirect.href}">${redirect.label}</a>`,
@@ -256,7 +256,7 @@ export function siteFooterMarkup(indent = "    ", {
   const lines = [
     `<footer class="site-footer" id="site-footer" aria-labelledby="site-footer-title"${labBoundary ? ' data-lab-shiplog-followup' : ''}>`,
     '  <div class="site-footer-inner">',
-    '    <h2 class="site-footer-title" id="site-footer-title">About Shiplog</h2>',
+    `    <h2 class="site-footer-title" id="site-footer-title">${title}</h2>`,
     ...followUpActions,
     `    <p class="site-footer-identity">${IDENTITY}</p>`,
     `    <p class="site-footer-identity site-footer-pitch">${PITCH} <a href="${PITCH_HREF}">${PITCH_LINK}</a>.</p>`,

@@ -3,6 +3,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { loadPage, textOf, tabSequence } from "./support/browser.js";
 
+const FOOTER_TITLE = {
+  social: "Request a follow-up about Shiplog or Social",
+  profile: "Request a follow-up about Shiplog or People",
+  post: "Request a follow-up about Shiplog or Social",
+  coach: "About Shiplog",
+};
+
 for (const route of ["social", "profile", "post", "coach"]) {
   test(`${route}: tool main precedes the named, shared Shiplog landmark`, async (t) => {
     const page = await loadPage(new URL(`../src/${route}.html`, import.meta.url));
@@ -19,7 +26,8 @@ for (const route of ["social", "profile", "post", "coach"]) {
     assert.ok(footer.hasAttribute("data-lab-shiplog-followup"));
     const heading = document.querySelector(`#${footer.getAttribute("aria-labelledby")}`);
     assert.equal(heading.tagName, "H2");
-    assert.equal(textOf(heading), "About Shiplog");
+    // #3228: the feed, People and post bands are headed by the request they make.
+    assert.equal(textOf(heading), FOOTER_TITLE[route]);
     assert.equal(heading.closest("footer"), footer);
     const order = [];
     const walk = (node) => { for (const child of node.children) { order.push(child); walk(child); } };
