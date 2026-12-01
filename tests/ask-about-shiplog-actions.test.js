@@ -56,15 +56,17 @@ for (const [file, purpose] of PAGES) {
         assert.equal(textOf(action), label);
         assert.equal(action.getAttribute("href"), `#site-footer-intent-${intent}`,
           `${file}: the no-script fallback does not land on the matching answer`);
-        // In the route's own row, or — on Social, where the route sits loose in
-        // <main> — in a row of its own straight after the route's caption.
+        // In the route's own row, or — in the lab footers, which since #3231
+        // carry no route under their heading — in a row of its own straight
+        // after the caption saying who replies, which describes the action.
         const route = document.getElementById(ASK_ABOUT_SHIPLOG_ID);
         const caption = document.getElementById("ask-about-shiplog-description");
         const row = action.parentNode;
-        assert.ok(row === route.parentNode
+        assert.ok((route && row === route.parentNode)
           || (row.getAttribute("id") === "ask-about-shiplog-intents"
-            && caption.parentNode.childElements.indexOf(row) === caption.parentNode.childElements.indexOf(caption) + 1),
-        `${file}: the action is not beside Ask about Shiplog`);
+            && caption.parentNode.childElements.indexOf(row) === caption.parentNode.childElements.indexOf(caption) + 1
+            && action.getAttribute("aria-describedby") === "ask-about-shiplog-description"),
+        `${file}: the action is not beside the follow-up caption`);
         assert.ok(tabSequence(document).includes(action), `${file}: the action is not a tab stop`);
 
         // One form, the existing one, and the radios the action targets are in it.

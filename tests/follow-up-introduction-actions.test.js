@@ -11,13 +11,56 @@ import {
 } from "../src/ask-about-shiplog.js";
 
 // The third entry identifies the contact region; the fourth its action row.
-// Lab tools keep their existing links together in the footer, after the tool.
 const pages = [
-  ["coach", "follow_up_coach", "#ask-about-shiplog-actions", "hero-actions"],
-  ["social", "follow_up_social", "#site-footer", "hero-actions"],
-  ["profile", "follow_up_people", "#site-footer", "hero-actions"],
   ["agents", "follow_up_agents", "#ask-about-shiplog-actions", "hero-actions"],
 ];
+
+// #3231: the lab footers on Prompt coach, Social and People carry no route to
+// their own form. It sat under the heading and pointed a few lines down, so the
+// block named one form three ways. What remains under the heading is one line
+// saying who replies, then the demonstration and pilot asks it describes.
+const LAB_CAPTION = "A person on the Wawalu team replies by email, usually within two working days.";
+for (const [name, purpose] of [
+  ["coach", "follow_up_coach"], ["social", "follow_up_social"], ["profile", "follow_up_people"],
+]) {
+  test(`${name}: the footer names its follow-up once and still sends this page's request`, async (t) => {
+    const page = await loadPage(new URL(`../src/${name}.html`, import.meta.url));
+    t.after(() => page.restore());
+    const { document } = page;
+    const footer = document.querySelector("#site-footer");
+    assert.equal(document.querySelectorAll("#ask-about-shiplog").length, 0, `${name}: the route to the form is back`);
+    const actions = footer.querySelector("#ask-about-shiplog-actions");
+    assert.ok(actions.classList.contains("hero-actions"));
+    const described = document.querySelectorAll("p")
+      .filter((node) => node.getAttribute("id") === ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
+    assert.equal(described.length, 1, `${name}: the caption is painted ${described.length} times`);
+    assert.equal(textOf(described[0]), LAB_CAPTION);
+    assert.ok(described[0].parentNode === actions, `${name}: the caption left the row under the heading`);
+    assert.ok(!tabSequence(document).includes(described[0]));
+    // Painted footer text, so "one name" is checked where a reader meets it.
+    assert.doesNotMatch(textOf(footer), /Shiplog follow-up request/);
+    assert.deepEqual(actions.querySelectorAll("a").map(textOf),
+      ["Request a Shiplog demonstration", "Discuss a Shiplog pilot"]);
+
+    await importPageModule("/ask-about-shiplog-page.js");
+    const calls = [];
+    initSiteFooter(document, async (_url, options) => {
+      calls.push(JSON.parse(options.body));
+      return new Response(JSON.stringify({ ok: true }), { status: 201 });
+    });
+    const form = document.querySelector("#site-footer-form");
+    const replies = document.querySelectorAll("p").filter((node) => textOf(node) === FOLLOW_UP_REPLY);
+    assert.equal(replies.length, 1, `${name}: the reply promise is painted ${replies.length} times`);
+    assert.ok(form.querySelector("#site-footer-reply") === replies[0]);
+    assert.equal(form.querySelectorAll("button").filter((button) => textOf(button) === "Request a follow-up").length, 1);
+    document.querySelector("#site-footer-email").value = "reader@example.com";
+    document.querySelector("#site-footer-intent-pilot").click();
+    form.querySelector('button[type="submit"]').click();
+    await waitFor(() => calls.length === 1, "follow-up request");
+    assert.equal(calls[0].purpose, purpose);
+    assert.equal(calls[0].topic, FOLLOW_UP_TOPICS[purpose]);
+  });
+}
 
 for (const [name, purpose, heroSelector, containerClass] of pages) {
   for (const activation of ["keyboard", "click"]) {

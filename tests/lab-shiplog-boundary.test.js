@@ -40,7 +40,9 @@ for (const route of ["social", "profile", "post", "coach"]) {
       assert.ok(Number(node.getAttribute("tabindex")) <= 0);
       if (node.closest("main")) assert.ok(i < firstFooterStop, `${node.id} follows Shiplog`);
     }
-    for (const id of ["ask-about-shiplog", "ask-about-shiplog-demo", "ask-about-shiplog-pilot"]) {
+    // #3231: no footer carries a route to its own form under its heading.
+    assert.equal(document.querySelectorAll("#ask-about-shiplog").length, 0);
+    for (const id of ["ask-about-shiplog-demo", "ask-about-shiplog-pilot"]) {
       const link = document.querySelector(`#${id}`);
       if (route === "post") assert.equal(link, null); // Preserve this route's existing controls.
       else assert.equal(link.closest("footer"), footer);
