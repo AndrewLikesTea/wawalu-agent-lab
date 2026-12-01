@@ -40,10 +40,12 @@ for (const route of ["social", "profile", "post", "coach"]) {
       assert.ok(Number(node.getAttribute("tabindex")) <= 0);
       if (node.closest("main")) assert.ok(i < firstFooterStop, `${node.id} follows Shiplog`);
     }
-    for (const id of ["ask-about-shiplog", "ask-about-shiplog-demo", "ask-about-shiplog-pilot"]) {
-      const link = document.querySelector(`#${id}`);
-      if (route === "post") assert.equal(link, null); // Preserve this route's existing controls.
-      else assert.equal(link.closest("footer"), footer);
+    // #3231: no lab footer carries the route link; the heading names the request.
+    assert.equal(document.querySelectorAll("#ask-about-shiplog").length, 0);
+    for (const id of ["ask-about-shiplog-demo", "ask-about-shiplog-pilot"]) {
+      const links = document.querySelectorAll(`#${id}`);
+      if (route === "post") assert.equal(links.length, 0); // Preserve this route's existing controls.
+      else assert.equal(links[0].closest("footer"), footer);
     }
   });
 }

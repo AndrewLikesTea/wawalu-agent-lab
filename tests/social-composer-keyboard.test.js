@@ -299,7 +299,7 @@ const RENDERED_ORDER = [
   "#post-report-route", "#post-compose-panel", "#post-form-title", "#post-body",
   // #2883: the Shiplog asks follow the reporting explanation, so "How
   // reporting works" in #post-report-route lands on its own answer, not a pitch.
-  "#post-report-about", "#ask-about-shiplog", "#ask-about-shiplog-description",
+  "#post-report-about", "#ask-about-shiplog-description",
   "#ask-about-shiplog-demo", "#ask-about-shiplog-pilot",
 ];
 
@@ -356,7 +356,8 @@ test("the composer is read after the feed and before the contact route, and adds
   const answer = text.indexOf("How reporting works", route + 1);
   assert.ok(route >= 0 && answer > route, "the reporting route or its answer is missing");
   assert.doesNotMatch(text.slice(route, answer), /Shiplog demonstration|Shiplog pilot|Shiplog follow-up request/);
-  for (const ask of ["Send a Shiplog follow-up request","Request a Shiplog demonstration", "Discuss a Shiplog pilot"])
+  assert.doesNotMatch(text, /Shiplog follow-up request/, "#3231: the footer gives the request one name");
+  for (const ask of ["Request a Shiplog demonstration", "Discuss a Shiplog pilot"])
     assert.ok(text.indexOf(ask) > answer, `${ask} is read before the reporting explanation`);
 
   // "After the feed region" means after the cards, not merely after the element
@@ -384,13 +385,15 @@ test("the composer is read after the feed and before the contact route, and adds
   // still a count that has to move for this to stay green.
   assert.equal(above.length, above.filter((node) => !node.closest("#main-content")).length + 1);
 
-  // The contact route is still a stop, just a later one: it moved below the
-  // composer rather than out of the tab order.
-  assert.ok(stops.indexOf(document.querySelector("#ask-about-shiplog")) > stops.indexOf(id("post-compose-open")));
-  // The caption travels with the label it explains, in one container.
+  // The contact asks are still stops, just later ones: they sit below the
+  // composer rather than out of the tab order. #3231 removed the footer's own
+  // route link, so the demonstration ask opens the footer's stops.
+  assert.equal(document.querySelectorAll("#ask-about-shiplog").length, 0);
+  assert.ok(stops.indexOf(document.querySelector("#ask-about-shiplog-demo")) > stops.indexOf(id("post-compose-open")));
+  // The opening sentence and the asks share one container.
   assert.equal(document.querySelector("#ask-about-shiplog-description").parentNode
-    === document.querySelector("#ask-about-shiplog").parentNode, true,
-  "the follow-up caption drifted out of the container its label sits in");
+    === document.querySelector("#ask-about-shiplog-intents").parentNode, true,
+  "the follow-up opening drifted out of the container its asks sit in");
 });
 
 // The composer closed is the `hidden` attribute and nothing else: textOf reads

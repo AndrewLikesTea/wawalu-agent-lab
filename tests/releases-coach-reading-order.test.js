@@ -35,6 +35,7 @@ import {
   ASK_ABOUT_SHIPLOG_HREF, ASK_ABOUT_SHIPLOG_ID, ASK_ABOUT_SHIPLOG_LABEL,
 } from "../src/ask-about-shiplog.js";
 import { FOLLOW_UP_TOPICS } from "../src/leads.js";
+import { LAB_FOLLOW_UP_OPENING } from "../src/lab-shiplog-followup.js";
 import { FIRST_RUN_GRADED_TITLE } from "../src/prompt-coaching-entry-view.js";
 import { RELEASE_STORAGE_KEY } from "../src/releases.js";
 import { initReleasesPage } from "../src/releases-page.js";
@@ -117,6 +118,7 @@ const surfaces = [
     before: ["#page-title", "#releases-promise", "#record-release-link", "#shiplog-proof-title", "#releases-title",
       "#shipped-build-title", "#evaluation-path-title"],
     after: ["#reasoning-proof-title"],
+    route: true,
   },
   {
     name: "coach",
@@ -126,6 +128,9 @@ const surfaces = [
     // region that holds the bundled example, and the example's own score.
     before: ["#page-title", "#page-tagline", "#prompt-coaching-question", "#prompt-coach-sample-result", "#coach-neighbour-title"],
     after: [],
+    // #3231: the coach footer's heading names the request, so it carries no
+    // route link; its caption opens the block and says who replies.
+    route: false,
   },
 ];
 
@@ -143,7 +148,7 @@ for (const surface of surfaces) {
     };
 
     let previous = -1;
-    for (const selector of [...surface.before, `#${ASK_ABOUT_SHIPLOG_ID}`,
+    for (const selector of [...surface.before, ...(surface.route ? [`#${ASK_ABOUT_SHIPLOG_ID}`] : []),
       `#${ASK_ABOUT_SHIPLOG_DESCRIPTION_ID}`, ...surface.after]) {
       const index = at(selector);
       assert.ok(index > previous,
@@ -165,14 +170,16 @@ for (const surface of surfaces) {
     // One route, named by its visible text, in the tab order exactly once.
     const routes = document.querySelectorAll("a")
       .filter((link) => link.getAttribute("id") === ASK_ABOUT_SHIPLOG_ID);
-    assert.equal(routes.length, 1, `${surface.name}: the page paints ${routes.length} routes, not one`);
+    assert.equal(routes.length, surface.route ? 1 : 0, `${surface.name}: the page paints ${routes.length} routes`);
     const [route] = routes;
-    assert.equal(textOf(route), ASK_ABOUT_SHIPLOG_LABEL);
-    assert.equal(route.getAttribute("href"), ASK_ABOUT_SHIPLOG_HREF);
-    assert.equal(route.getAttribute("aria-label"), null);
     const sequence = tabSequence(document);
-    assert.equal(sequence.filter((node) => node === route).length, 1,
-      `${surface.name}: the route is not reached by Tab exactly once`);
+    if (surface.route) {
+      assert.equal(textOf(route), ASK_ABOUT_SHIPLOG_LABEL);
+      assert.equal(route.getAttribute("href"), ASK_ABOUT_SHIPLOG_HREF);
+      assert.equal(route.getAttribute("aria-label"), null);
+      assert.equal(sequence.filter((node) => node === route).length, 1,
+        `${surface.name}: the route is not reached by Tab exactly once`);
+    }
 
     // The first focusable after the skip link is untouched by the move: the
     // wordmark, the way it is on every page of this site.
@@ -184,10 +191,10 @@ for (const surface of surfaces) {
     const described = document.querySelectorAll("p")
       .filter((node) => node.getAttribute("id") === ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
     assert.equal(described.length, 1, `${surface.name}: the description is painted ${described.length} times`);
-    assert.equal(textOf(described[0]), ASK_ABOUT_SHIPLOG_DESCRIPTION);
-    assert.equal(route.getAttribute("aria-describedby"), ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
+    assert.equal(textOf(described[0]), surface.route ? ASK_ABOUT_SHIPLOG_DESCRIPTION : LAB_FOLLOW_UP_OPENING);
+    if (surface.route) assert.equal(route.getAttribute("aria-describedby"), ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
     const row = document.getElementById(ROW_ID);
-    assert.equal(row.querySelectorAll(`#${ASK_ABOUT_SHIPLOG_ID}`).length, 1,
+    assert.equal(row.querySelectorAll(`#${ASK_ABOUT_SHIPLOG_ID}`).length, surface.route ? 1 : 0,
       `${surface.name}: the route left the row that carries its description`);
     assert.equal(row.querySelectorAll(`#${ASK_ABOUT_SHIPLOG_DESCRIPTION_ID}`).length, 1,
       `${surface.name}: the description left the row its label sits in`);
@@ -212,6 +219,7 @@ for (const surface of surfaces) {
     // position — this harness models no layout, and the focus move is the half a
     // keyboard or screen-reader visitor depends on.
     const panel = document.getElementById(PANEL_ID);
+    if (!surface.route) return;
     assert.equal(panel.getAttribute("tabindex"), "-1");
     assert.equal(sequence.filter((node) => node === panel).length, 0,
       `${surface.name}: the landing target became a tab stop of its own`);

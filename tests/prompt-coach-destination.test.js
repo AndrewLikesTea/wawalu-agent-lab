@@ -25,9 +25,8 @@ import { COACHING_ENTRY_EXAMPLE } from "../src/prompt-coaching-entry.js";
 import { FIRST_RUN_GRADED_TITLE, applyCoachingFirstRun } from "../src/prompt-coaching-entry-view.js";
 import { COPY_LABEL } from "../src/coaching-summary-view.js";
 import { SPECIMEN_CASES } from "../src/coaching-specimen.js";
-import {
-  ASK_ABOUT_SHIPLOG_DESCRIPTION, ASK_ABOUT_SHIPLOG_DESCRIPTION_ID,
-} from "../src/ask-about-shiplog.js";
+import { ASK_ABOUT_SHIPLOG_DESCRIPTION_ID } from "../src/ask-about-shiplog.js";
+import { LAB_FOLLOW_UP_OPENING } from "../src/lab-shiplog-followup.js";
 
 const PAGE = fileURLToPath(new URL("../src/coach.html", import.meta.url));
 const read = (file) => readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
@@ -491,10 +490,11 @@ test("the page names itself, says what it does, and offers a follow-up", async (
   const described = document.querySelectorAll("p")
     .filter((node) => node.getAttribute("id") === ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
   assert.equal(described.length, 1, `the route's description is painted ${described.length} times`);
-  assert.equal(textOf(described[0]), ASK_ABOUT_SHIPLOG_DESCRIPTION);
+  // #3231: the footer heading names the request, so there is no route link and
+  // the caption is the block's opening: who replies, how and when.
+  assert.equal(textOf(described[0]), LAB_FOLLOW_UP_OPENING);
   assert.equal(described[0].querySelectorAll("a").length, 0, "the description drew a link");
-  assert.equal(byId(document, "ask-about-shiplog").getAttribute("aria-describedby"),
-    ASK_ABOUT_SHIPLOG_DESCRIPTION_ID);
+  assert.equal(document.querySelectorAll("#ask-about-shiplog").length, 0);
 
   const purpose = textOf(byId(document, "page-tagline"));
   assert.match(purpose, /Grade a prompt/, "the sentence under the name must say what the page does");
@@ -540,10 +540,11 @@ test("Personal AI history is pitched once, in the card under the grade, with a d
     "the introduction offers no destination of its own, and no second history pitch");
   // The follow-up route the introduction used to carry is below the grade now
   // (#2654). Every link in the row it moved to goes to the follow-up form: the
-  // route, then the two direct asks that each land on one of its answers (#2807).
+  // two direct asks that each land on one of its answers (#2807). #3231 removed
+  // the route link itself; the footer heading names the request.
   assert.deepEqual(document.querySelector("#ask-about-shiplog-actions").querySelectorAll("a")
     .map((link) => link.getAttribute("href")),
-  ["#site-footer-panel", "#site-footer-intent-demo", "#site-footer-intent-pilot"],
+  ["#site-footer-intent-demo", "#site-footer-intent-pilot"],
     "the follow-up row offers something other than the follow-up");
 
   // The surviving pitch carries every fact the deleted one had, so nothing a

@@ -30,10 +30,11 @@ import { readFile } from "node:fs/promises";
 
 import { initDecisionLog, STORAGE_KEY } from "../src/app.js";
 import {
-  ASK_ABOUT_SHIPLOG_DESCRIPTION, ASK_ABOUT_SHIPLOG_DESCRIPTION_ID,
+  ASK_ABOUT_SHIPLOG_ACTIONS, ASK_ABOUT_SHIPLOG_DESCRIPTION, ASK_ABOUT_SHIPLOG_DESCRIPTION_ID,
   ASK_ABOUT_SHIPLOG_HREF, ASK_ABOUT_SHIPLOG_ID, ASK_ABOUT_SHIPLOG_LABEL,
 } from "../src/ask-about-shiplog.js";
 import { FOLLOW_UP_INTENTS, FOLLOW_UP_REPLY } from "../src/lead-capture.js";
+import { LAB_FOLLOW_UP_OPENING } from "../src/lab-shiplog-followup.js";
 import { initReleasesPage } from "../src/releases-page.js";
 import { RELEASE_STORAGE_KEY } from "../src/releases.js";
 import { OFFER } from "../src/site-footer.js";
@@ -194,12 +195,16 @@ for (const [name, open] of CARRIERS) {
 // #2556. "Ask about Shiplog" is a errand with no destination in it: a reader
 // who had not already scrolled to the foot of the page could reasonably expect
 // a mail client, a pricing page, or a new tab. Since #2964 the line below the
-// label says who replies and when — the same line, from one constant, on the
-// five pages besides the home page, which keeps its own. The form's own reply
+// label says who replies and when — the same line, from one constant, on
+// Releases and Agents; the home page keeps its own. The form's own reply
 // sentence is still painted once per page, which is what #2689 counts below.
-const CARRYING_PAGES = [
-  "index.html", "releases.html", "coach.html", "social.html", "profile.html", "agents.html",
-];
+const CARRYING_PAGES = ["index.html", "releases.html", "agents.html"];
+
+// #3231: the lab footers on these three pages carry no route. Their heading
+// already names the request and the form sits a few lines below, so a "Send a
+// Shiplog follow-up request" link there gave one form three names in four
+// lines. The caption stays as the block's opening and says only who replies.
+const LAB_FOOTER_PAGES = ["coach.html", "social.html", "profile.html"];
 
 const readPage = async (file) => parseHtml(
   await readFile(new URL(`../src/${file}`, import.meta.url), "utf8"));
@@ -247,7 +252,45 @@ test("the sentence itself says who replies and when — and promises nothing els
   }
 });
 
-test("all six pages carry their follow-up description once at the label", async () => {
+test("the three lab footers name the request once, from heading to button", async () => {
+  for (const file of LAB_FOOTER_PAGES) {
+    const document = await readPage(file);
+    const band = document.getElementById("site-footer");
+
+    // No route link: counted, not fetched, so a stray copy anywhere fails.
+    assert.equal(document.querySelectorAll("a")
+      .filter((link) => link.getAttribute("id") === ASK_ABOUT_SHIPLOG_ID).length, 0,
+    `${file}: the footer still carries the "${ASK_ABOUT_SHIPLOG_LABEL}" link`);
+    assert.doesNotMatch(textOf(band), /Shiplog follow-up request/,
+      `${file}: the footer still calls the request a "Shiplog follow-up request"`);
+
+    // The opening says who replies, how and when — once, in one sentence, and
+    // not as a byte copy of the form's own reply line.
+    const described = describedBy(document);
+    assert.equal(described.length, 1, `${file}: the opening ships ${described.length} times`);
+    const opening = textOf(described[0]);
+    assert.equal(opening, LAB_FOLLOW_UP_OPENING);
+    assertSaysWhoAndWhen(opening, file);
+    assert.ok(opening.includes("replies by email"));
+    const actions = document.getElementById("ask-about-shiplog-actions");
+    assert.equal(textOf(actions).split(REPLY_WINDOW).length - 1, 1,
+      `${file}: the opening states the reply window more than once`);
+    assert.ok(band.querySelectorAll("p").includes(described[0]), `${file}: the opening left the footer`);
+    assert.equal(document.getElementById("site-footer-form")
+      .querySelectorAll(`#${ASK_ABOUT_SHIPLOG_DESCRIPTION_ID}`).length, 0);
+    const replies = document.querySelectorAll("p").filter((node) => textOf(node) === FOLLOW_UP_REPLY);
+    assert.deepEqual(replies.map((node) => node.getAttribute("id")), ["site-footer-reply"]);
+
+    // The two asks follow it, in the same order, and the submit is untouched.
+    assert.deepEqual(actions.querySelectorAll("a").map(textOf),
+      [ASK_ABOUT_SHIPLOG_ACTIONS.demo, ASK_ABOUT_SHIPLOG_ACTIONS.pilot]);
+    const submits = document.getElementById("site-footer-form").querySelectorAll("button")
+      .filter((button) => button.getAttribute("type") === "submit");
+    assert.deepEqual(submits.map(textOf), ["Request a follow-up", "Retry your follow-up request"]);
+  }
+});
+
+test("the three route pages carry their follow-up description once at the label", async () => {
   for (const file of CARRYING_PAGES) {
     const document = await readPage(file);
 
@@ -415,7 +458,7 @@ test("the line promises no schedule, price, customer or result", () => {
 });
 
 test("only the home page carries it, because only the home page carries the scorecard", async () => {
-  for (const file of CARRYING_PAGES) {
+  for (const file of [...CARRYING_PAGES, ...LAB_FOOTER_PAGES]) {
     const document = await readPage(file);
     assert.equal(offersIn(document).length, file === "index.html" ? 1 : 0,
       `${file}: the line describes a scorecard this page does not carry`);

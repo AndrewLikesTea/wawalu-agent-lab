@@ -11,11 +11,11 @@ import {
 } from "../src/ask-about-shiplog.js";
 
 // The third entry identifies the contact region; the fourth its action row.
-// Lab tools keep their existing links together in the footer, after the tool.
+// #3231: coach, Social and People no longer carry the route — their footer
+// heading names the request and the form is lines below. Their opening and
+// direct asks are pinned in tests/ask-about-shiplog.test.js and
+// tests/ask-about-shiplog-actions.test.js, which also checks request identity.
 const pages = [
-  ["coach", "follow_up_coach", "#ask-about-shiplog-actions", "hero-actions"],
-  ["social", "follow_up_social", "#site-footer", "hero-actions"],
-  ["profile", "follow_up_people", "#site-footer", "hero-actions"],
   ["agents", "follow_up_agents", "#ask-about-shiplog-actions", "hero-actions"],
 ];
 

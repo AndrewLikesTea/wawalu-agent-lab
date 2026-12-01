@@ -56,12 +56,12 @@ for (const [file, purpose] of PAGES) {
         assert.equal(textOf(action), label);
         assert.equal(action.getAttribute("href"), `#site-footer-intent-${intent}`,
           `${file}: the no-script fallback does not land on the matching answer`);
-        // In the route's own row, or — on Social, where the route sits loose in
-        // <main> — in a row of its own straight after the route's caption.
+        // In the route's own row, or — on the lab footers, which carry no route
+        // since #3231 — in a row of its own straight after the opening caption.
         const route = document.getElementById(ASK_ABOUT_SHIPLOG_ID);
         const caption = document.getElementById("ask-about-shiplog-description");
         const row = action.parentNode;
-        assert.ok(row === route.parentNode
+        assert.ok(row === route?.parentNode
           || (row.getAttribute("id") === "ask-about-shiplog-intents"
             && caption.parentNode.childElements.indexOf(row) === caption.parentNode.childElements.indexOf(caption) + 1),
         `${file}: the action is not beside Ask about Shiplog`);
