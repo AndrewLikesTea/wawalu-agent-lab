@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { loadPage, textOf, pressEnter, pressSpace, pressTab, tabSequence } from "./support/browser.js";
-import { SEED_DECISIONS, SEED_RELEASES, SAMPLE_DECISION_ID, SAMPLE_RELEASE_ID } from "../src/seed-records.js";
+import { SEED_DECISIONS, SEED_RELEASES, SAMPLE_DECISION_ID, SAMPLE_RELEASE_ID, REPOSITORY_DECISIONS } from "../src/seed-records.js";
 import { initDecisionLog } from "../src/app.js";
 import { PILOT_SCORECARD_CRITERIA } from "../src/shiplog-pilot-scorecard.js";
 
@@ -44,7 +44,9 @@ test("homepage presents the promise, demo and proof before evaluation material",
   }
   const hero = doc.getElementById("top");
   assert.deepEqual(hero.querySelectorAll("a").map((a) => a.getAttribute("href")),
-    ["#site-footer-form", "#title", "/release.html?id=demo-r-1-3-0&example=1", "#site-footer-form", "/decision.html?id=shiplog-pr-2547", "https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547", "https://github.com/AndrewLikesTea/wawalu-agent-lab/blob/a1dc0a2dd45b24f8c114dfabed2a31f095f75557/src/build-stamp.js", "#shiplog-evaluation-brief"]);
+    ["#site-footer-form", "#title", "/release.html?id=demo-r-1-3-0&example=1", "#site-footer-form", "/decision.html?id=shiplog-pr-2547", "https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547", "https://github.com/AndrewLikesTea/wawalu-agent-lab/blob/a1dc0a2dd45b24f8c114dfabed2a31f095f75557/src/build-stamp.js",
+      // #3230: the decision's full record, one new hero link.
+      "/decision.html?id=shiplog-pr-2547", "#shiplog-evaluation-brief"]);
   const sections = doc.getElementById("main-content").children.filter((node) => node.tagName === "SECTION");
   assert.deepEqual(sections.slice(0, 5).map((node) => node.id),
     ["top", "record-history", "shiplog-entry", "shiplog-evaluation-brief", "shiplog-pilot-scorecard"]);
@@ -335,6 +337,8 @@ test("repository proof links its decision source and release evidence separately
     ["Mark every record row with whose record it is", "/decision.html?id=shiplog-pr-2547"],
     ["pull request #2547 on GitHub", "https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547"],
     ["Open the build stamp for 28b2398ff49c on GitHub", "https://github.com/AndrewLikesTea/wawalu-agent-lab/blob/a1dc0a2dd45b24f8c114dfabed2a31f095f75557/src/build-stamp.js"],
+    // #3230: one new stop, the decision's full record, after the build stamp.
+    ["Open the full record of this decision", "/decision.html?id=shiplog-pr-2547"],
   ]);
   assert.equal(links[0].parentNode, links[1].parentNode, "PR source sits beside the decision claim");
   assert.notEqual(links[1].parentNode, links[2].parentNode, "release evidence has its own paragraph");
@@ -354,4 +358,65 @@ test("repository proof links its decision source and release evidence separately
   const css = await readFile(file("styles.css"), "utf8");
   assert.match(css, /\.release-followup-lead \{[^}]*overflow-wrap:anywhere/);
   assert.match(css, /a:focus-visible \{ outline:3px solid var\(--focus-ring\)/);
+});
+
+// #3230: the band says why the decision shipped, in the record's own words.
+const NO_ALTERNATIVES = "No alternatives recorded";
+// What a labelled excerpt must show: the recorded text, or the fallback when nothing was recorded.
+const expectedExcerpt = (recorded, fallback) => String(recorded ?? "").trim() || fallback;
+// An excerpt is the whole text or a word-boundary prefix ending in an ellipsis; never a rewording.
+function isExcerptOf(shown, full) {
+  if (shown === full) return true;
+  if (!shown.endsWith("…")) return false;
+  const prefix = shown.slice(0, -1).trimEnd();
+  return prefix.length > 0 && full.startsWith(prefix) && /\s/.test(full[prefix.length] ?? "");
+}
+
+test("an excerpt with no alternatives recorded keeps its label and says so", () => {
+  const fixture = { ...REPOSITORY_DECISIONS.at(-1), alternatives: "" };
+  assert.equal(expectedExcerpt(fixture.alternatives, NO_ALTERNATIVES), NO_ALTERNATIVES);
+  assert.equal(expectedExcerpt("   ", NO_ALTERNATIVES), NO_ALTERNATIVES);
+  assert.equal(expectedExcerpt(undefined, NO_ALTERNATIVES), NO_ALTERNATIVES);
+  assert.equal(isExcerptOf("A stored field…", "A stored field on the decision"), true);
+  assert.equal(isExcerptOf("A stored fi…", "A stored field on the decision"), false, "cut mid-word");
+  assert.equal(isExcerptOf("A kept field…", "A stored field on the decision"), false, "reworded");
+});
+
+test("repository proof quotes the decision's why and alternatives from its record", async (t) => {
+  const page = await loadPage(file("index.html"));
+  t.after(() => page.restore());
+  const doc = page.document;
+  const proof = doc.getElementById("repository-last-verified");
+  const decision = REPOSITORY_DECISIONS.find(({ id }) => id === "shiplog-pr-2547");
+  assert.ok(decision, "the band's decision is in the repository-backed records");
+  const excerpts = doc.getElementById("repository-decision-excerpts");
+  assert.equal(excerpts.tagName, "DL");
+  assert.ok(excerpts.parentNode === proof, "the excerpts sit inside the band");
+  const terms = excerpts.querySelectorAll("dt");
+  const details = excerpts.querySelectorAll("dd");
+  assert.deepEqual(terms.map((term) => textOf(term)), ["Why", "Alternatives considered"]);
+  assert.equal(details.length, 2);
+  assert.ok(isExcerptOf(textOf(details[0]), expectedExcerpt(decision.context, "No context recorded")), "Why is the record's context");
+  assert.ok(isExcerptOf(textOf(details[1]), expectedExcerpt(decision.alternatives, NO_ALTERNATIVES)), "Alternatives is the record's alternatives");
+  assert.equal(excerpts.querySelectorAll("a").length + excerpts.querySelectorAll("button").length, 0, "excerpts add no tab stop");
+
+  // The existing claim, source, build, date and caveat are unchanged.
+  const text = textOf(proof);
+  assert.ok(text.includes(decision.title));
+  assert.ok(text.includes(`pull request #${decision.repository.pullRequest} on GitHub`));
+  assert.ok(text.includes("28b2398ff49c"));
+  assert.equal(proof.querySelectorAll("time").length, 1);
+  assert.equal(proof.querySelector("time").getAttribute("datetime"), "2026-09-25T09:08:40.330Z");
+  assert.ok(text.includes("not a customer outcome or testimonial"));
+
+  // One link to the full record, after every other link in the band, opening the record page.
+  const record = doc.getElementById("repository-decision-record");
+  const links = proof.querySelectorAll("a");
+  assert.ok(links.at(-1) === record, "the full-record link is the band's last link");
+  assert.equal(record.getAttribute("href"), `/decision.html?id=${decision.id}`);
+  assert.equal(proof.querySelectorAll("details").length, 0);
+  assert.ok(tabSequence(doc).includes(record));
+  record.focus();
+  pressEnter(doc);
+  assert.deepEqual(doc.navigations, [`/decision.html?id=${decision.id}`]);
 });
