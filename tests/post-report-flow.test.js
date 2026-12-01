@@ -237,7 +237,9 @@ test("Social: reporting a post is a headed list of steps, then what happens afte
   assert.match(textOf(id("post-report-outcome")), /The post stays up unless the team decides after review to remove it\.$/);
   const shiplog = id("post-report-not-shiplog");
   assert.equal(textOf(shiplog),
-    "Questions about Social or Shiplog that are not about one post go to the follow-up request at the foot of this page.");
+    "Questions about Social or Shiplog that are not about one post go to Request a follow-up about Shiplog or Social at the foot of this page.");
+  // #3228: the link names the request exactly as the band it lands on is headed.
+  assert.equal(textOf(shiplog.querySelector("a")), textOf(id("site-footer-title")));
   const links = shiplog.querySelectorAll("a");
   assert.equal(links.length, 1);
   assert.equal(links[0].getAttribute("href"), "#site-footer-panel");

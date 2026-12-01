@@ -40,8 +40,10 @@ for (const file of ["social.html", "profile.html"]) {
 // what src/post-page.js writes into the paragraph once there is a post to
 // report and a link to copy. The two are held apart here rather than in the
 // markup tables, because only a driven page can show the switch happening.
-const waiting = "Questions about Shiplog? Send the Wawalu team that operates it a follow-up request. The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. Nothing about the post is attached to the request automatically.";
-const invitation = "Questions about Shiplog? Send the Wawalu team that operates it a follow-up request. The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. To ask the Wawalu team to review this post, select Report post. Nothing about the post is attached to the request automatically. Select Copy link to this post above, then paste the link into the Anything else we should know? field so the team knows which post you mean.";
+// #3228: the post page, Social and People open on the request and its two subjects.
+const OPENER = (tool) => `Send the Wawalu team that operates Shiplog a follow-up request with a question about Shiplog or about ${tool}.`;
+const waiting = OPENER("Social") + " The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. Nothing about the post is attached to the request automatically.";
+const invitation = OPENER("Social") + " The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. To ask the Wawalu team to review this post, select Report post. Nothing about the post is attached to the request automatically. Select Copy link to this post above, then paste the link into the Anything else we should know? field so the team knows which post you mean.";
 const post = { id: "p-copy", author: "Mina Okafor", body: "Focus rings landed everywhere.", createdAt: "2026-07-14T09:00:00.000Z", likes: 0, comments: 0 };
 
 for (const state of ["loading", "loaded"]) {
@@ -143,7 +145,7 @@ test("Social feed keeps its general invitation and fixed topic", async () => {
     assert.equal(document.getElementById("site-footer-form").dataset.followUpTopic, topic);
     assert.equal(textOf(document.getElementById("site-footer-topic-note")), `This request is sent about the ${topic}.`);
     const heading = textOf(document.querySelector(".site-footer-invitation"));
-    assert.equal(heading, `${INVITATION} Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose Social (a separate lab tool) to ask about Social; those topics do not apply to it, so the form switches them off. To ask the Wawalu team to review a post, select Report post on that post.`);
+    assert.equal(heading, `${OPENER("Social")} Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose Social (a separate lab tool) to ask about Social; those topics do not apply to it, so the form switches them off. To ask the Wawalu team to review a post, select Report post on that post.`);
     assert.ok(heading.includes(`select ${REPORT_POST_LABEL} on that post`),
       `Social names the reporting control something other than "${REPORT_POST_LABEL}"`);
     assert.doesNotMatch(heading, /Copy link to this post|this post itself/,
@@ -194,8 +196,9 @@ test("the post page opens on Social's heading line and names no control before o
   const page = await loadPage(new URL("../src/post.html", import.meta.url));
   try {
     const paragraph = textOf(page.document.querySelector(".site-footer-invitation"));
-    assert.ok(paragraph.startsWith(`${INVITATION} `),
-      "the post page no longer opens on the invitation every other page carries");
+    assert.ok(paragraph.startsWith(`${OPENER("Social")} `),
+      "the post page no longer opens on the invitation Social carries");
+    assert.ok(!paragraph.startsWith(INVITATION), "the post page reverted to the Shiplog-only opener");
     assert.equal(paragraph, waiting, "the shipped heading line changed");
     for (const label of [REPORT_POST_LABEL, POST_COPY_LABEL]) {
       assert.equal(paragraph.includes(label), false,

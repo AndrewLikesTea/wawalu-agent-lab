@@ -23,6 +23,14 @@ test("boundary text and focus tokens meet AA on their light and dark surfaces", 
   ]) assert.ok(contrast(ink, surface) >= minimum, `${ink} on ${surface}`);
 });
 
+// #3228: the feed, People and post bands are headed by the request they make.
+const FOOTER_TITLE = {
+  social: "Request a follow-up about Shiplog or Social",
+  profile: "Request a follow-up about Shiplog or People",
+  post: "Request a follow-up about Shiplog or Social",
+  coach: "About Shiplog",
+};
+
 test("four rendered boundaries at desktop and 390px, both themes and keyboard order", {
   skip: !process.env.RUN_LAB_BOUNDARY_BROWSER && "Requires workspace Playwright/Chromium",
 }, async () => {
@@ -48,7 +56,7 @@ test("four rendered boundaries at desktop and 390px, both themes and keyboard or
         await page.route("**/api/**", (route) => route.fulfill({ status: 200, json: {} }));
         await page.goto(`http://127.0.0.1:${server.address().port}/${route}.html`);
         assert.equal(await page.getByRole("main").count(), 1);
-        assert.equal(await page.getByRole("contentinfo", { name: "About Shiplog" }).count(), 1);
+        assert.equal(await page.getByRole("contentinfo", { name: FOOTER_TITLE[route], exact: true }).count(), 1);
         const geometry = await page.evaluate(() => {
           const main = document.querySelector("main").getBoundingClientRect();
           const footer = document.querySelector("footer");
@@ -85,7 +93,7 @@ test("four rendered boundaries at desktop and 390px, both themes and keyboard or
         assert.ok(enteredFooter && reachedSubmit);
         // Removing colour leaves the heading, whitespace, border and order intact.
         await page.addStyleTag({ content: "html { filter: grayscale(1); }" });
-        assert.ok(await page.getByRole("heading", { name: "About Shiplog", exact: true }).isVisible());
+        assert.ok(await page.getByRole("heading", { name: FOOTER_TITLE[route], exact: true }).isVisible());
         await page.close();
       }
     }

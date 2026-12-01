@@ -54,8 +54,11 @@ const OPEN_PAGES = ["index.html", "evolution.html", "agent-trace.html"];
 
 // The pages whose heading line says more than INVITATION, and exactly what each
 // of them says. Every other page is held to INVITATION alone.
-const TOOL_INVITATION = (tool) => `${INVITATION} Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose ${tool} (a separate lab tool) to ask about ${tool}; those topics do not apply to it, so the form switches them off.`;
-const FEED_INVITATION = (tool) => `${TOOL_INVITATION(tool)} To ask the Wawalu team to review a post, select Report post on that post.`;
+const TOOL_CHOICES = (tool) => `Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose ${tool} (a separate lab tool) to ask about ${tool}; those topics do not apply to it, so the form switches them off.`;
+const TOOL_INVITATION = (tool) => `${INVITATION} ${TOOL_CHOICES(tool)}`;
+// #3228: Social, People and the post page open on the request and both subjects.
+const TOOL_OPENER = (tool) => `Send the Wawalu team that operates Shiplog a follow-up request with a question about Shiplog or about ${tool}.`;
+const FEED_INVITATION = (tool) => `${TOOL_OPENER(tool)} ${TOOL_CHOICES(tool)} To ask the Wawalu team to review a post, select Report post on that post.`;
 const EXPECTED_INVITATION = {
   // #3110: the coach lists no posts, so it routes the subject without Report post.
   "coach.html": TOOL_INVITATION("Prompt coach"),
@@ -64,7 +67,7 @@ const EXPECTED_INVITATION = {
   // paragraph by src/post-page.js once a post loads, and only then, because
   // neither button is drawn before one does (#2603). The loaded wording is held
   // in tests/post-follow-up-copy.test.js, which drives the page through both.
-  "post.html": `${INVITATION} The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. Nothing about the post is attached to the request automatically.`,
+  "post.html": `${TOOL_OPENER("Social")} The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. Nothing about the post is attached to the request automatically.`,
   "social.html": FEED_INVITATION("Social"),
   "profile.html": FEED_INVITATION("People"),
   // #3114: the observatory lists no posts either, so it matches the coach.
@@ -82,7 +85,8 @@ test("on the tool pages the heading line names the subjects the form offers", as
       .map((label) => textOf(label));
     assert.deepEqual(labels, ["Shiplog", `${tool} (a separate lab tool)`], `${file}: the subject choices changed`);
     const invitation = textOf(document.querySelector(".site-footer-invitation"));
-    assert.ok(invitation.startsWith("Questions about Shiplog?"), `${file}: the heading line no longer names Shiplog`);
+    const opener = file === "agents.html" ? INVITATION : TOOL_OPENER(tool);
+    assert.ok(invitation.startsWith(opener) && opener.includes("Shiplog"), `${file}: the heading line no longer names Shiplog`);
     // #3108: each choice is named as its label reads.
     for (const label of labels) {
       assert.ok(invitation.includes(`Choose ${label} to ask about`),

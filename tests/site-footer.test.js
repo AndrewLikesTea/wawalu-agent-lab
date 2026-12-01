@@ -127,8 +127,15 @@ const describedBy = (document) => byId(document, "site-footer-email").getAttribu
 // subject choice offers instead of calling the form Shiplog-only.
 // #3110: Prompt coach takes the same subject choice, so it carries the routing
 // sentences without the Report post one: the coach page lists no posts.
-const TOOL_INVITATION = (tool) => `${INVITATION} Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose ${tool} (a separate lab tool) to ask about ${tool}; those topics do not apply to it, so the form switches them off.`;
-const FEED_INVITATION = (tool) => `${TOOL_INVITATION(tool)} To ask the Wawalu team to review a post, select Report post on that post.`;
+const TOOL_CHOICES = (tool) => `Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose ${tool} (a separate lab tool) to ask about ${tool}; those topics do not apply to it, so the form switches them off.`;
+const TOOL_INVITATION = (tool) => `${INVITATION} ${TOOL_CHOICES(tool)}`;
+// #3228: Social, People and the post page head the band and open its first
+// paragraph with the request the submit button makes and the two subjects the
+// form takes, so a Social question sent "to the follow-up request" lands under
+// a heading that says Social. Every other page keeps "About Shiplog" and INVITATION.
+const TOOL_TITLE = (tool) => `Request a follow-up about Shiplog or ${tool}`;
+const TOOL_OPENER = (tool) => `Send the Wawalu team that operates Shiplog a follow-up request with a question about Shiplog or about ${tool}.`;
+const FEED_INVITATION = (tool) => `${TOOL_OPENER(tool)} ${TOOL_CHOICES(tool)} To ask the Wawalu team to review a post, select Report post on that post.`;
 
 const FOOTER_VARIANT = new Map([
   // #2995: the home page's form stays email-only, so it alone asks no name or organization.
@@ -171,7 +178,8 @@ const FOOTER_VARIANT = new Map([
     // names both choices instead of sending a Social question back to the feed
     // (#3093). It stays its own paragraph because src/post-page.js rewrites the
     // first one as text once a post loads.
-    invitation: 'Questions about Shiplog? Send the Wawalu team that operates it a follow-up request. The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. Nothing about the post is attached to the request automatically.</p>\n        <p class="site-footer-invitation" id="post-social-questions">Choose Shiplog to ask about those Shiplog topics. Choose Social (a separate lab tool) to ask about Social; those topics do not apply to it, so the form switches them off.',
+    title: TOOL_TITLE("Social"),
+    invitation: `${TOOL_OPENER("Social")} ` + 'The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. Nothing about the post is attached to the request automatically.</p>\n        <p class="site-footer-invitation" id="post-social-questions">Choose Shiplog to ask about those Shiplog topics. Choose Social (a separate lab tool) to ask about Social; those topics do not apply to it, so the form switches them off.',
     collapsedDemos: true, askMessage: true, offer: true, tool: FOLLOW_UP_TOOL_TOPICS.follow_up_social,
   }],
   ["releases.html", {
@@ -192,13 +200,13 @@ const FOOTER_VARIANT = new Map([
   ["social.html", {
     labBoundary: true, followUpActions: LAB_SHIPLOG_ACTIONS,
     followUpType: "follow_up_social", followUpTopic: FOLLOW_UP_TOPICS.follow_up_social,
-    invitation: FEED_INVITATION("Social"),
+    title: TOOL_TITLE("Social"), invitation: FEED_INVITATION("Social"),
     collapsedDemos: true, askMessage: true, offer: true, assets: true, tool: FOLLOW_UP_TOOL_TOPICS.follow_up_social,
   }],
   ["profile.html", {
     labBoundary: true, followUpActions: LAB_SHIPLOG_ACTIONS,
     followUpType: "follow_up_people", followUpTopic: FOLLOW_UP_TOPICS.follow_up_people,
-    invitation: FEED_INVITATION("People"),
+    title: TOOL_TITLE("People"), invitation: FEED_INVITATION("People"),
     collapsedDemos: true, askMessage: true, offer: true, assets: true, tool: FOLLOW_UP_TOOL_TOPICS.follow_up_people,
   }],
   // #2470: the observatory carried every other flag the task pages do but this
@@ -319,7 +327,7 @@ test("the footer is a contentinfo landmark with an accessible name, after the co
 
       const name = footer.getAttribute("aria-labelledby");
       assert.ok(name, `${file}: the landmark needs an accessible name`);
-      assert.equal(textOf(byId(document, name)), "About Shiplog", `${file}: the name must be a real heading`);
+      assert.equal(textOf(byId(document, name)), FOOTER_VARIANT.get(file)?.title ?? "About Shiplog", `${file}: the name must be a real heading`);
 
       // After the content region, in the document — not merely painted below it.
       assert.ok(html.indexOf("</main>") < html.indexOf('<footer class="site-footer"'), `${file}: the footer precedes the content`);
