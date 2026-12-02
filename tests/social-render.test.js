@@ -127,13 +127,13 @@ test("a post without an image keeps the plain body paragraph", () => {
   assert.equal(first(card, "post-body").textContent, "No picture on this one.");
 });
 
-test("an off-origin image is dropped at render time, but its post survives", () => {
+test("an off-origin image is unavailable at render time, and its description survives", () => {
   const container = createElement("div");
   renderPosts(container, [{ ...imagePost, image: { src: "https://cdn.example.com/tracker.gif", alt: "tracker" } }]);
 
   const card = first(container, "post-card");
   assert.equal(tags(card, "IMG").length, 0, "no off-origin request is ever issued");
-  assert.equal(first(card, "post-body").textContent, "Focus rings landed everywhere.");
+  assert.equal(first(card, "post-caption").textContent, "Focus rings landed everywhere.");
 });
 
 test("a broken image degrades the tile instead of the card", () => {

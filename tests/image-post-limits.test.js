@@ -33,6 +33,8 @@ const BODY = `${"Long post words ".repeat(20).slice(0, MAX_POST_LENGTH - TOKEN.l
 const DESCRIPTION = `${"A described image, said in full. ".repeat(10).slice(0, MAX_IMAGE_ALT_LENGTH - 1).trimEnd().padEnd(MAX_IMAGE_ALT_LENGTH - 1, "x")}.`;
 const NAME = "N".repeat(MAX_AUTHOR_LENGTH);
 const SHAPES = [
+  { name: "tiny", width: 2, height: 3 },
+  { name: "ultra wide", width: 20000, height: 1 },
   { name: "portrait", width: 900, height: 1200 },
   { name: "landscape", width: 1600, height: 900 },
   { name: "very narrow", width: 40, height: 1200 },
@@ -150,7 +152,7 @@ for (const surface of SURFACES) {
       // Every string whole: nothing truncated by the renderer.
       assert.equal(byClass(container, text)[0].textContent, BODY);
       assert.ok(byClass(container, description)[0].textContent.endsWith(DESCRIPTION));
-      assert.ok(container.textContent.includes(NAME) || surface.name === "People",
+      assert.ok(container.textContent.includes(NAME),
         "the display name is printed whole");
 
       // The image keeps its intrinsic shape, so the frame reserves it.
@@ -174,6 +176,9 @@ for (const surface of SURFACES) {
       img.dispatch("error");
       assert.equal(byClass(container, image).length, 0);
       assert.equal(exposures(container, DESCRIPTION), 1, `${surface.name}: failed`);
+      img.dispatch("load");
+      assert.equal(exposures(container, DESCRIPTION), 1, "late load cannot erase the fallback");
+      assert.ok(container.textContent.includes("Image unavailable"));
 
       // Every action is a native control with words on it, reachable by Tab.
       for (const className of surface.actions) {
@@ -182,6 +187,33 @@ for (const surface of SURFACES) {
         assert.ok(["A", "BUTTON"].includes(control.tagName), `.${className} is not keyboard reachable`);
         assert.notEqual(control.getAttribute("tabindex"), "-1");
         assert.ok(control.textContent.trim().length > 0, `.${className} has no text label`);
+      }
+    });
+  }
+}
+
+for (const surface of SURFACES) {
+  for (const source of ["", "https://unavailable.example/image.png"]) {
+    test(`${surface.name}: unavailable source retains long description and native action order (${source || "missing"})`, () => {
+      const post = wire(SHAPES[0], 0);
+      post.image_url = source;
+      post.image_alt = "D".repeat(300);
+      const container = createElement("div");
+      surface.draw(container, { posts: [post] });
+      assert.equal(byClass(container, surface.steps.image).length, 0);
+      assert.ok(container.textContent.includes("Image unavailable"));
+      assert.ok(container.textContent.includes(post.image_alt));
+      assert.ok(container.textContent.includes(NAME));
+      assert.ok(container.textContent.includes(BODY));
+      assert.equal(exposures(container, post.image_alt), 1);
+      const order = documentOrder(container);
+      const controls = surface.actions.map((name) => byClass(container, name)[0]);
+      assert.ok(controls.every(Boolean));
+      assert.deepEqual(controls.map((node) => order.indexOf(node)),
+        controls.map((node) => order.indexOf(node)).sort((a, b) => a - b));
+      for (const node of controls) {
+        assert.ok(["A", "BUTTON"].includes(node.tagName));
+        assert.equal(node.getAttribute("tabindex"), null);
       }
     });
   }
@@ -220,7 +252,7 @@ test("every post image is capped to its column, bounded in height, and shown who
     // Bounded: either the frame fixes an aspect ratio the image fills, or the
     // image caps its own height and keeps its ratio with height:auto.
     const ratio = last(bodyOf(sheet, frame), "aspect-ratio");
-    if (ratio) assert.equal(last(img, "height"), "100%", `${page}: ${image} escapes its frame`);
+    if (ratio && ratio !== "auto") assert.equal(last(img, "height"), "100%", `${page}: ${image} escapes its frame`);
     else {
       assert.ok(last(img, "max-height"), `${page}: ${image} has no height bound`);
       assert.equal(last(img, "height"), "auto", `${page}: ${image} distorts its aspect ratio`);
@@ -257,4 +289,44 @@ test("every post action keeps a visible focus ring in the site's token, and neve
         `${page}: ${label} can clip its label`);
     }
   }
+});
+
+// Responsive contracts follow the repository's DOM/CSS testing approach. No
+// viewport shim is presented as a browser layout or pixel measurement.
+test("390px and desktop share intrinsic sizing and open focus ancestors", async () => {
+  for (const [page, { image, frame }] of Object.entries(IMAGES)) {
+    const sheet = await pageRules(page);
+    assert.equal(last(bodyOf(sheet, image), "width"), "auto");
+    assert.equal(last(bodyOf(sheet, image), "height"), "auto");
+    assert.equal(last(bodyOf(sheet, frame), "aspect-ratio"), "auto");
+    assert.equal(last(bodyOf(sheet, frame), "grid-template-columns"), "minmax(0,1fr)");
+    for (const selector of [".post-card", ".profile-cell", ".profile-tile", ".detail-post"]) {
+      assert.equal(last(bodyOf(sheet, selector), "overflow"), "visible");
+      assert.equal(last(bodyOf(sheet, selector), "min-width"), "0");
+      assert.equal(last(bodyOf(sheet, selector), "overflow-wrap"), "anywhere");
+    }
+  }
+});
+
+function luminance(hex) {
+  const channels = hex.match(/[a-f0-9]{2}/gi).map((part) => parseInt(part, 16) / 255)
+    .map((v) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+}
+function contrast(a, b) {
+  const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (values[0] + .05) / (values[1] + .05);
+}
+test("shipped card text, failure and focus palette clears AA under either OS preference", async () => {
+  const css = await src("styles.css");
+  const tokens = await src("evolution.css");
+  const token = (name) => (css + tokens).match(new RegExp(`${name}:(#[a-f0-9]{6})`))[1];
+  // The product intentionally forces light; a dark OS preference uses these
+  // same colors. Do not imply a second theme that the product does not ship.
+  assert.match(css, /color-scheme:light/);
+  assert.ok(contrast(token("--state-error-ink"), token("--state-error-wash")) >= 4.5);
+  for (const ink of [token("--ink-muted"), "#62625d", "#333330", "#282824", "#1f5fa8"])
+    assert.ok(contrast(ink, "#ffffff") >= 4.5, ink);
+  for (const background of ["#ffffff", "#f3f1eb", token("--state-error-wash")])
+    assert.ok(contrast(token("--focus-ring"), background) >= 3);
 });

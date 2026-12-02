@@ -203,10 +203,11 @@ test("hostile post text stays text and an active image URL is rejected at the re
     image: { src: "javascript:globalThis.pwned=true", alt: hostile },
   });
 
-  assert.equal(first(container, "detail-body").textContent, hostile);
+  assert.equal(first(container, "detail-caption").textContent, hostile);
   assert.equal(tags(container, "SCRIPT").length, 0, "caption markup must not create executable nodes");
   assert.equal(tags(container, "IMG").length, 0, "an active image scheme must not reach the browser");
-  assert.equal(tags(container, "FIGURE").length, 0, "a rejected image must degrade to a text-only post");
+  assert.equal(tags(container, "FIGURE").length, 1, "a rejected image retains its description");
+  assert.ok(first(container, "detail-media-fallback").textContent.includes(hostile));
   assert.equal(globalThis.pwned, false);
   delete globalThis.pwned;
 });

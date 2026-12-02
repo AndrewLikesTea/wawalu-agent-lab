@@ -311,7 +311,6 @@ function renderMedia(image, description) {
 
   const img = document.createElement("img");
   img.className = "detail-image";
-  img.src = image.src;
   img.alt = description;
   img.decoding = "async";
   if (image.width && image.height) {
@@ -322,6 +321,8 @@ function renderMedia(image, description) {
   fallback.hidden = true;
 
   const settle = (state) => {
+    // Failure is terminal: a queued load must not hide the textual fallback.
+    if (frame.dataset.state === "error") return;
     frame.dataset.state = state;
     fallback.hidden = state !== "error";
     if (state === "error") img.remove();
@@ -329,6 +330,7 @@ function renderMedia(image, description) {
   img.addEventListener("load", () => settle("ready"), { once: true });
   img.addEventListener("error", () => settle("error"), { once: true });
   frame.append(img, fallback);
+  img.src = image.src;
   if (img.complete) settle(img.naturalWidth > 0 ? "ready" : "error");
   return frame;
 }

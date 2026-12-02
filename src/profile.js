@@ -618,7 +618,6 @@ function renderTileMedia(image, description) {
 
   const img = document.createElement("img");
   img.className = "profile-image";
-  img.src = image.src;
   // A supplied alt always wins. A post that carries none is a row written
   // before a description was required, and the shared read-path fallback
   // (src/image-description.js — the same one the feed uses) still gives it a
@@ -634,6 +633,8 @@ function renderTileMedia(image, description) {
   fallback.hidden = true;
 
   const settle = (state) => {
+    // Failure is terminal: a queued load must not hide the textual fallback.
+    if (frame.dataset.state === "error") return;
     frame.dataset.state = state;
     fallback.hidden = state !== "error";
     if (state === "error") img.remove();
@@ -643,6 +644,7 @@ function renderTileMedia(image, description) {
   // A cached image can already be decoded before those listeners attach.
   // Attach first so a cached failure can remove the image permanently.
   frame.append(img, fallback);
+  img.src = image.src;
   if (img.complete) settle(img.naturalWidth > 0 ? "ready" : "error");
   return frame;
 }
@@ -705,7 +707,7 @@ function renderTile(post, index, onReport = null) {
   const when = formatDate(post.createdAt);
   const time = el("time", "profile-tile-date", when);
   time.dateTime = post.createdAt;
-  meta.append(time);
+  meta.append(el("span", "profile-tile-author", post.author), time);
   meta.append(el("span", "profile-tile-stat", `${countLabel(post.likes, "like")} · ${countLabel(post.comments, "comment")}`));
   // The same two words Social's cards and the permalink print, in the same
   // badge, and only on an invented post — a tile for a post somebody published
