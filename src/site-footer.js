@@ -633,7 +633,7 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       const topic = form.dataset.followUpTopic;
       // Blank stays off the wire: an empty optional field sends exactly the
       // request this form sent before it existed.
-      const note = message?.value.trim() || null;
+      const note = form.elements.message?.value.trim() || null;
       const who = Object.fromEntries(IDENTITY_FIELDS.map(([key]) => [key, form.elements[key]?.value.trim()]).filter(([, value]) => value));
       const body = await postLeadEmail(request, email.value, form.dataset.followUpType || "follow_up", CONTACT_COPY, tool || topic, note,
         chosen?.value ?? null, who);

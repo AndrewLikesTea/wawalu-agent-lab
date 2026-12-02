@@ -4,11 +4,11 @@
 // The home page's request type is `follow_up_homepage`, which is not in
 // `FOLLOW_UP_INTENT_PURPOSES` in src/leads.js, so an `intent` key sent with it
 // is a field `handleLeadRequest` refuses whole as `invalid_request`; it is not
-// in `FOLLOW_UP_MESSAGE_PURPOSES` either, so there is no free-text field to
-// carry the reason instead. Adding the purpose to either list is not a widening
-// — it makes the key REQUIRED on this purpose, so every plain homepage
-// submission that does not carry one starts failing with `invalid_intent`. That
-// is a two-sided contract change and it is not this module's to make.
+// in `FOLLOW_UP_MESSAGE_PURPOSES` until #3236 — and the only message it carries
+// is the completed-demo note below, drawn by one link. Adding it to the intent
+// list is not a widening — it makes `intent` REQUIRED on this purpose, so every
+// plain homepage submission that does not carry one starts failing with
+// `invalid_intent`. That is a two-sided contract change and not this module's.
 //
 // So the choice is local state this page keeps: it records what the visitor came
 // for, offers an editable selector beside the form, and puts them in the field. The
@@ -26,7 +26,7 @@
 // footer forms that do ask this question already render, so "A product
 // demonstration" has one wording across the site.
 
-import { FOLLOW_UP_INTENTS } from "/lead-capture.js";
+import { FOLLOW_UP_INTENTS, MAX_FOLLOW_UP_MESSAGE_LENGTH } from "/lead-capture.js";
 
 /** The two a buyer chooses between, in the order the section offers them. */
 export const BUYER_INTENTS = Object.freeze(["demo", "pilot"]);
@@ -50,6 +50,44 @@ export const CARRIED_SUFFIX = "This request sends only your work email, so name 
 
 /** The same choice, where the visitor is about to type the address. */
 export const carriedLine = (intent) => `${choiceLine(intent)}. ${CARRIED_SUFFIX}`;
+
+// THE COMPLETED-DEMO NOTE (#3236). Only the pilot link in the finished-demo
+// panel (`data-demo-note` on #evaluation-path-pilot) draws it: a visible,
+// labelled, editable field named `message`, which site-footer.js reads at
+// submit time and `follow_up_homepage` may carry since #3236. It is prefilled
+// with this sentence and nothing the browser holds: no decision title, release
+// or record id is read here, so none can reach the request. Cleared, the
+// request goes without a message, exactly as before.
+export const DEMO_NOTE = "I completed the four-step Shiplog demo and would like to discuss a pilot evaluation.";
+export const DEMO_NOTE_LABEL = "Note for the team (optional)";
+// Replaces the footer's "nothing else on this page is sent" while the note is
+// drawn, because with a note that sentence is no longer the whole truth.
+export const DEMO_NOTE_PRIVACY = "The work email address you type here and the note above go to the Wawalu"
+  + " team that operates Shiplog. No decision titles, release details or other records stored in this"
+  + " browser are included automatically.";
+// The topic still does not travel; the note says it in words the team reads.
+export const DEMO_NOTE_CARRIED = "The topic itself is not sent: the note below says it, and you can edit"
+  + " or clear the note. Changing the discussion topic replaces it.";
+
+function demoNoteField(document) {
+  const field = document.createElement("div");
+  field.setAttribute("class", "site-footer-field");
+  const label = document.createElement("label");
+  label.setAttribute("for", "buyer-intent-note");
+  label.textContent = DEMO_NOTE_LABEL;
+  // An input, not a textarea: the footer's field rule styles inputs only, and
+  // styles.css has no room for another rule.
+  const input = document.createElement("input");
+  input.setAttribute("id", "buyer-intent-note");
+  input.setAttribute("name", "message");
+  input.setAttribute("type", "text");
+  input.setAttribute("autocomplete", "off");
+  input.setAttribute("maxlength", String(MAX_FOLLOW_UP_MESSAGE_LENGTH));
+  input.setAttribute("aria-describedby", "site-footer-note");
+  input.value = DEMO_NOTE;
+  field.append(label, input);
+  return field;
+}
 
 /** What the polite region says: the change, then where the reader now is. */
 export const announcement = (intent) =>
@@ -102,10 +140,11 @@ export function initBuyerIntent(document) {
   // a gap a reader has to account for.
   let carried = null;
   let topic = null;
+  let note = null;
   function carry(intent) {
     if (!panel || !form) return;
     carried ??= panel.insertBefore(carriedNote(document), form);
-    carried.textContent = carriedLine(intent);
+    carried.textContent = note ? `${choiceLine(intent)}. ${DEMO_NOTE_CARRIED}` : carriedLine(intent);
     if (!topic) {
       const field = document.createElement("div");
       field.setAttribute("class", "site-footer-field");
@@ -126,6 +165,16 @@ export function initBuyerIntent(document) {
       form.insertBefore(field, form.children[0]);
     }
     topic.value = intent;
+  }
+
+  // Drawn once, after the email field. A second arrival keeps whatever the
+  // visitor already edited or cleared rather than refilling it.
+  function drawNote() {
+    if (note || !form || !email) return;
+    note = demoNoteField(document);
+    form.insertBefore(note, document.getElementById("site-footer-error"));
+    const privacy = document.getElementById("site-footer-note");
+    if (privacy) privacy.textContent = DEMO_NOTE_PRIVACY;
   }
 
   function choose(intent, moveFocus = true) {
@@ -151,6 +200,7 @@ export function initBuyerIntent(document) {
   for (const link of document.querySelectorAll("[data-buyer-intent]")) {
     link.addEventListener("click", (event) => {
       if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (link.hasAttribute("data-demo-note")) drawNote();
       choose(link.dataset.buyerIntent);
       // Keep native fragment navigation/history and the no-script fallback.
     });
@@ -172,7 +222,7 @@ export function initBuyerIntent(document) {
       form.scrollIntoView?.({ block: "start" });
     });
   }
-  return { buttons, choose };
+  return { buttons, choose, drawNote };
 }
 
 const page = globalThis.document ?? null;

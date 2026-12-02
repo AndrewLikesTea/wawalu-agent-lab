@@ -18,9 +18,14 @@ export const MAX_EMAIL_LENGTH = 254;
  * whose forms render the optional question (`askMessage` in src/site-footer.js);
  * until #2365 only Social was listed, so a question typed on coach, releases,
  * People or agents was refused as an unreadable request.
+ *
+ * `follow_up_homepage` joined in #3236: its form ships no message field, but
+ * the completed-demo pilot link draws one (src/homepage-buyer-intent.js),
+ * prefilled with an editable note. The key stays optional, so a plain homepage
+ * request with no note is unchanged.
  */
 export const FOLLOW_UP_MESSAGE_PURPOSES = Object.freeze([
-  "follow_up_finops_example", "follow_up_coach", "follow_up_releases", "follow_up_social", "follow_up_people",
+  "follow_up_homepage", "follow_up_finops_example", "follow_up_coach", "follow_up_releases", "follow_up_social", "follow_up_people",
   "follow_up_agents",
 ]);
 /**

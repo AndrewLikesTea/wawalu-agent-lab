@@ -2,7 +2,8 @@
 // one thing it deliberately does not do.
 //
 // The shipped follow-up form on this page is email-only. `follow_up_homepage` is
-// not in `FOLLOW_UP_INTENT_PURPOSES` and not in `FOLLOW_UP_MESSAGE_PURPOSES`, so
+// not in `FOLLOW_UP_INTENT_PURPOSES`, and these controls draw no message (only
+// the completed-demo note does, tests/homepage-demo-note.test.js), so
 // there is no key the chosen topic could travel on and no field it could be
 // typed into; both facts are asserted below rather than left in a comment,
 // because they are the reason the submitted payload is unchanged and a future
@@ -269,13 +270,16 @@ test("the request this page sends is unchanged, because no key exists to carry a
   tabTo(document, "buyer-intent-demo");
   pressEnter(document);
 
-  // The two facts that make the submitted-purpose half of #2593 undeliverable
-  // without a schema decision. A widening of either list makes the key REQUIRED
+  // The fact that makes the submitted-purpose half of #2593 undeliverable
+  // without a schema decision: widening the intent list makes the key REQUIRED
   // on this purpose, so every plain submission here would start failing.
   assert.ok(!FOLLOW_UP_INTENT_PURPOSES.includes(HOMEPAGE_PURPOSE),
     "the home page's purpose now asks an intent: wire the choice into the payload");
-  assert.ok(!FOLLOW_UP_MESSAGE_PURPOSES.includes(HOMEPAGE_PURPOSE),
-    "the home page's form now offers a message: carry the topic in it");
+  // A message is optional on it since #3236, and only the completed-demo pilot
+  // link draws the field; these topic controls draw none.
+  assert.ok(FOLLOW_UP_MESSAGE_PURPOSES.includes(HOMEPAGE_PURPOSE));
+  assert.equal(byId(document, "site-footer-form").querySelectorAll('input[name="message"]').length, 0,
+    "a topic control drew the demo note");
 
   // So the wire values the form declares are exactly the two it declared
   // before, and the chosen topic is on neither of them.
