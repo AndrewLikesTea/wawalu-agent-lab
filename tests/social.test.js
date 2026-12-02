@@ -177,7 +177,7 @@ test("normalizeImage accepts same-origin assets and rejects everything else", ()
   });
   // Alt is optional; the caption describes the image when it is absent.
   assert.deepEqual(normalizeImage({ src: "/media/a.png" }), { src: "/media/a.png", alt: "" });
-  assert.equal(normalizeImage({ src: "/media/a.png", alt: "x".repeat(MAX_IMAGE_ALT_LENGTH + 40) }).alt.length, MAX_IMAGE_ALT_LENGTH);
+  assert.equal(normalizeImage({ src: "/media/a.png", alt: "x".repeat(MAX_IMAGE_ALT_LENGTH + 40) }).alt.length, MAX_IMAGE_ALT_LENGTH + 40);
 
   // Dimensions are only kept as a usable pair, and only when sane.
   assert.equal("width" in normalizeImage({ src: "/media/a.png", width: 800 }), false);
@@ -257,7 +257,7 @@ test("carries image posts through the API normalizer in either field shape", () 
   assert.equal("image" in normalizeSocialApiPosts({ posts: [base] })[0], false);
 });
 
-test("a rejected image drops the image, never the post", () => {
+test("a rejected image preserves its description without fetching the source", () => {
   const posts = normalizeSocialApiPosts({ posts: [{
     id: "social-2",
     author: "Priya",
@@ -268,7 +268,7 @@ test("a rejected image drops the image, never the post", () => {
   }] });
   assert.equal(posts.length, 1);
   assert.equal(posts[0].body, "The caption still has to survive.");
-  assert.equal("image" in posts[0], false);
+  assert.deepEqual(posts[0].image, { src: "", alt: "off-origin" });
 });
 
 test("social page is wired, labeled, and linked from the other pages", async () => {

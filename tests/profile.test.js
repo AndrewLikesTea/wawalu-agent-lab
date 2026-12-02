@@ -91,7 +91,7 @@ test("a malformed row is dropped, and its neighbours still render", () => {
 
 test("an off-origin image is refused, but the post it came with survives", () => {
   const [post] = normalizeProfileApiPosts({ posts: [{ ...apiPost, image_url: "https://cdn.example.com/tracker.gif" }] });
-  assert.equal(post.image, undefined);
+  assert.deepEqual(post.image, { src: "", alt: apiPost.image_alt });
   assert.equal(post.body, "Focus rings landed everywhere.");
 });
 

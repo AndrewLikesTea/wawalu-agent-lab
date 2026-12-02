@@ -541,7 +541,7 @@ function readImageFields(post) {
 export function normalizeImage(raw) {
   if (!raw || typeof raw !== "object") return null;
   const src = typeof raw.src === "string" ? raw.src.trim() : "";
-  const alt = typeof raw.alt === "string" ? raw.alt.trim().slice(0, MAX_IMAGE_ALT_LENGTH) : "";
+  const alt = typeof raw.alt === "string" ? raw.alt.trim() : "";
   // A post can carry a described image and no source to fetch: a row whose blob
   // expired, a write that stored the description and lost the upload. Dropping
   // the whole field here used to render that post as a plain text post, which
@@ -557,7 +557,7 @@ export function normalizeImage(raw) {
   // Social would claim a missing image. Dimensions are dropped: there is no
   // image to reserve a box for.
   if (!src) return alt ? { src: "", alt } : null;
-  if (!isSameOriginAssetPath(src)) return null;
+  if (!isSameOriginAssetPath(src)) return alt ? { src: "", alt } : null;
 
   const image = { src, alt };
   // Intrinsic dimensions are optional but reserve layout space when present, so
@@ -680,7 +680,6 @@ function renderMedia(image, description) {
 
   const img = document.createElement("img");
   img.className = "post-image";
-  img.src = image.src;
   // A supplied alt always wins. A post that carries none is a row written
   // before a description was required, and it still gets a real alt from the
   // shared read-path fallback (src/image-description.js) — never alt="", which
@@ -696,6 +695,8 @@ function renderMedia(image, description) {
   fallback.hidden = true;
 
   const settle = (state) => {
+    // Failure is terminal: a queued load must not hide the textual fallback.
+    if (frame.dataset.state === "error") return;
     frame.dataset.state = state;
     fallback.hidden = state !== "error";
     if (state === "error") img.remove();
@@ -705,6 +706,7 @@ function renderMedia(image, description) {
   // A cached image can already be decoded before the listeners above attach.
   // Attach first so a cached failure can remove the image permanently.
   frame.append(img, fallback);
+  img.src = image.src;
   if (img.complete) settle(img.naturalWidth > 0 ? "ready" : "error");
   return frame;
 }

@@ -34,9 +34,8 @@
    words, the image, its description as the figure's caption, then the actions.
    A People tile therefore opens on its date row and caption above the image, so
    the inset paddings swap ends, and the row wraps rather than clipping a stat.
-   Every image is bounded by its frame and shown whole: the tile frames have a
-   fixed aspect ratio, the permalink caps the height, and contain keeps a
-   40x1200 or 1200x40 image legible instead of cropping it to a strip. */
+   Every image is bounded by its frame and shown whole. The intrinsic sizing
+   rules below cap the height and contain keeps extreme ratios uncropped. */
 .profile-tile-meta { flex-wrap:wrap; padding:14px 14px 0; }
 .profile-tile-caption { padding:8px 14px 14px; }
 .profile-tile-link-label { margin-top:10px; }
@@ -99,3 +98,40 @@
 #profile-name-picker[aria-disabled="true"] { opacity:1; }
 /* Example is a static classification, not a dynamic collection state. */
 .profile-tile .badge-example { background:transparent; color:inherit; border:1px solid currentColor; }
+
+/* Published media uses intrinsic proportions, never an intrinsic grid minimum
+   or 100% height in an auto-sized track. Tiny assets are not enlarged. These
+   rules apply at both desktop and the 390px single-column breakpoint. */
+.post-media,.profile-media,.detail-media {
+  grid-template-columns:minmax(0,1fr);
+  aspect-ratio:auto;
+  min-width:0;
+  min-height:120px;
+}
+.post-image,.profile-image,.detail-image {
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:min(70vh,620px);
+  object-fit:contain;
+}
+/* Error copy determines its own height; no aspect-ratio box or clipping. */
+.post-media[data-state="error"],.profile-media[data-state="error"],.detail-media[data-state="error"] {
+  overflow:visible;
+  background:var(--state-error-wash);
+  box-shadow:inset 0 0 0 1px var(--state-error-line);
+}
+.post-media-fallback,.profile-media-fallback,.detail-media-fallback {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  padding:16px;
+  color:var(--state-error-ink);
+  overflow-wrap:anywhere;
+}
+/* Native links and buttons retain DOM order and the global focus ring. Keep
+   their ancestors open; clipping belongs only to the non-interactive media. */
+.post-card,.profile-cell,.profile-tile,.detail-post { min-width:0; overflow:visible; overflow-wrap:anywhere; }
+.profile-tile-author { flex-basis:100%; min-width:0; overflow-wrap:anywhere; }
+.post-date,.profile-tile-meta { color:var(--ink-muted); }
+.detail-stats { flex-wrap:wrap; }
