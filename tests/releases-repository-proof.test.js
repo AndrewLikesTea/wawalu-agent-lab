@@ -12,6 +12,7 @@ import {
   LAST_VERIFIED_BUILD, LAST_VERIFIED_ON, LAST_VERIFIED_STAMP_COMMIT, REPOSITORY_PROOF_FAILED, REPOSITORY_PROOF_LOADED, REPOSITORY_PROOF_NOT_LIVE, repositoryProofPair,
 } from "../src/releases-repository-proof.js";
 import { REPOSITORY_DECISIONS } from "../src/seed-records.js";
+import { RELEASE_STORAGE_KEY } from "../src/releases.js";
 import { SHIPPED_BUILD_FAILED_NOTE } from "../src/deployed-release-view.js";
 import { loadPage, pressTab, tabSequence, textOf } from "./support/browser.js";
 
@@ -195,5 +196,69 @@ test("the invented story beside it keeps its Example label and stays apart from 
   assert.equal(demo.classList.contains("shiplog-real"), false);
   assert.equal(demo.querySelectorAll("#repository-proof").length, 0);
   const ids = [...demo.parentNode.children].filter((node) => node.getAttribute).map((node) => node.getAttribute("id"));
-  assert.ok(ids.indexOf("repository-proof") > ids.indexOf("shiplog-proof"), "repository evidence remains below the introductory example");
+  assert.ok(ids.indexOf("repository-proof") < ids.indexOf("shiplog-proof"), "the real decision leads; the invented example follows it");
 });
+
+// --- the real decision leads the page (#3242) ---------------------------------
+
+// Index of the <main> child holding `selector`, so order compares numbers,
+// never harness elements. Text nodes carry no getAttribute and are skipped.
+const mainIndexOf = (page, selector) => {
+  const sections = [...byId(page, "main-content").children].filter((node) => node.getAttribute);
+  return sections.findIndex((node) => node.matches?.(selector) || node.querySelectorAll(selector).length > 0);
+};
+const PROVENANCE = "This decision comes from Shiplog’s own public development history. It is not invented, and not data from any team using Shiplog.";
+
+for (const [state, open] of [
+  ["before any script runs", async (t) => { const page = await loadPage(RELEASES_PAGE, { storage: {} }); t.after(() => page.restore()); return page; }],
+  ["after the page renders", (t) => openPage(t)],
+  ["when the release log fails to load", async (t) => {
+    const page = await loadPage(RELEASES_PAGE, { storage: {} });
+    t.after(() => page.restore());
+    const { getItem } = page.storage;
+    page.storage.getItem = (key) => { if (key === RELEASE_STORAGE_KEY) throw new Error("storage refused the read"); return getItem(key); };
+    initReleasesPage(page.document, page.storage, { seed: NO_SEED, readHealth: () => new Promise(() => {}) });
+    assert.equal(page.document.querySelectorAll(".list-state-error").length, 1, "the log reached its error state");
+    return page;
+  }],
+]) {
+  test(`the real decision comes straight after the hero, ahead of the example, log, form and check, ${state}`, async (t) => {
+    const page = await open(t);
+    const doc = page.document;
+    const real = mainIndexOf(page, "#repository-proof");
+    assert.equal(mainIndexOf(page, "#top"), 0);
+    assert.equal(real, 1, "the real decision is the first block after the hero");
+    assert.equal(mainIndexOf(page, `a[href="${REPO}/pull/2547"]`), real);
+    for (const [selector, name] of [
+      ["#shiplog-proof", "the invented example"],
+      ["#releases-title", "the release log"],
+      ["#release-list", "the release list"],
+      ["#record-release", "the Record a release form"],
+      ["#deployment-status", "the deployment check"],
+    ]) assert.ok(mainIndexOf(page, selector) > real, `${name} comes after the real decision`);
+
+    // Moved, not copied: one pull request link, one short sha, one provenance line.
+    assert.equal(doc.querySelectorAll(`a[href="${REPO}/pull/2547"]`).length, 1);
+    assert.equal(doc.querySelectorAll("#repository-proof").length, 1);
+    const body = textOf(byId(page, "main-content"));
+    assert.equal(body.split("28b2398ff49c").length - 1, 2, "the record row and the commit link name the sha; nothing else does");
+    assert.equal(textOf(byId(page, "repository-proof")).split("28b2398ff49c").length - 1, 2);
+    assert.equal(body.split(PROVENANCE).length - 1, 1);
+    // Nothing above the coverage-gap definition may say "uncovered".
+    assert.doesNotMatch(textOf(byId(page, "repository-proof")), /uncovered/i);
+
+    // The invented example stays, labelled, and below.
+    const demo = byId(page, "shiplog-proof");
+    assert.match(textOf(demo), /These example records are invented: no such decision or release shipped/);
+    assert.deepEqual(demo.querySelectorAll("a").map((a) => a.getAttribute("aria-label")).filter((label) => /Adopt a durable job queue/.test(label ?? "")),
+      ["View example decision: Adopt a durable job queue"]);
+
+    // The hero keeps its three actions, in order.
+    const hero = byId(page, "top");
+    assert.deepEqual(hero.querySelectorAll("a").filter((a) => a.getAttribute("class") === "text-link").map((a) => [a.getAttribute("href"), textOf(a)]), [
+      ["#record-release", "Open the form to record a release"],
+      ["#deployment-status", "Go to the deployment check"],
+      ["#site-footer-intent-demo", "Request a Shiplog demonstration"],
+    ]);
+  });
+}
