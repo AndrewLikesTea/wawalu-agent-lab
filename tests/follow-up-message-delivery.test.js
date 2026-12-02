@@ -33,7 +33,7 @@ import { importPageModule, waitFor } from "./support/page-module.js";
 import { createTestD1 } from "./support/d1-sqlite.js";
 import { onRequest } from "../functions/api/leads.js";
 import {
-  createMemoryLeadStore, FOLLOW_UP_MESSAGE_PURPOSES, FOLLOW_UP_TOPICS, handleLeadRequest, POST_FOLLOW_UP_TOPIC,
+  createMemoryLeadStore, FOLLOW_UP_INTENT_PURPOSES, FOLLOW_UP_MESSAGE_PURPOSES, FOLLOW_UP_TOPICS, handleLeadRequest, POST_FOLLOW_UP_TOPIC,
 } from "../src/leads.js";
 import { CONTACT_COPY, MAX_FOLLOW_UP_MESSAGE_LENGTH, resolveFailure } from "../src/lead-capture.js";
 import {
@@ -120,6 +120,11 @@ const settled = (document) => waitFor(
 
 /* ------------------------- the invariant, directly ------------------------- */
 
+// A purpose whose form ships no message field, because a script draws one
+// only on a named action: the home page's completed-demo pilot link (#3236).
+// tests/homepage-demo-note.test.js submits through that drawn field.
+const DRAWN_MESSAGE = Object.freeze({ "index.html": "follow_up_homepage" });
+
 test("every form that renders the message field sends a purpose the endpoint accepts a message on", async () => {
   const files = (await readdir(SRC)).filter((name) => name.endsWith(".html")).sort();
   const asking = new Map();
@@ -137,7 +142,8 @@ test("every form that renders the message field sends a purpose the endpoint acc
         assert.equal(asks, false, `${file}: a form with no follow-up purpose cannot offer a question`);
         continue;
       }
-      assert.equal(asks, FOLLOW_UP_MESSAGE_PURPOSES.includes(purpose),
+      const drawn = DRAWN_MESSAGE[file] === purpose;
+      assert.equal(asks, FOLLOW_UP_MESSAGE_PURPOSES.includes(purpose) && !drawn,
         `${file}: the message field disagrees with FOLLOW_UP_MESSAGE_PURPOSES for ${purpose}`);
       if (!asks) continue;
       asking.set(file, purpose);
@@ -152,7 +158,8 @@ test("every form that renders the message field sends a purpose the endpoint acc
     }
   }
 
-  assert.deepEqual([...new Set(asking.values())].sort(), [...FOLLOW_UP_MESSAGE_PURPOSES].sort(),
+  assert.deepEqual([...new Set([...asking.values(), ...Object.values(DRAWN_MESSAGE)])].sort(),
+    [...FOLLOW_UP_MESSAGE_PURPOSES].sort(),
     "a purpose the endpoint accepts a message on has no form offering one");
   // Named, so a new page joining this set is a decision somebody wrote down.
   assert.deepEqual([...asking.keys()],
@@ -236,7 +243,7 @@ test("the endpoint holds every message purpose to the limit its field states, an
     topic: FOLLOW_UP_TOPICS[purpose],
     message,
     // Only the purposes whose form asks may send this, and they must.
-    ...(purpose === FINOPS_EXAMPLE_FOLLOW_UP_PURPOSE ? {} : { intent: "pilot" }),
+    ...(FOLLOW_UP_INTENT_PURPOSES.includes(purpose) ? { intent: "pilot" } : {}),
   });
   const post = (payload) => onRequest({
     request: new Request("https://labs.wawalu.org/api/leads", {
@@ -255,7 +262,7 @@ test("the endpoint holds every message purpose to the limit its field states, an
     const accepted = await post(body(purpose, "y".repeat(MAX_FOLLOW_UP_MESSAGE_LENGTH)));
     assert.equal(accepted.status, 201, `${purpose}: ${JSON.stringify(await accepted.clone().json())}`);
     assert.deepEqual(await accepted.json(),
-      { captured: true, created: true, purpose, ...(purpose === FINOPS_EXAMPLE_FOLLOW_UP_PURPOSE ? {} : { intent: "pilot" }) });
+      { captured: true, created: true, purpose, ...(FOLLOW_UP_INTENT_PURPOSES.includes(purpose) ? { intent: "pilot" } : {}) });
 
     // A non-string is not a short message; it is a body no form produced.
     const shaped = await post(body(purpose, { text: "hello" }));
@@ -273,14 +280,13 @@ test("a purpose whose form offers no question cannot carry one", async () => {
   const response = await handleLeadRequest(new Request("https://test.invalid/api/leads", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      email: EMAIL, purpose: "follow_up_homepage", topic: FOLLOW_UP_TOPICS.follow_up_homepage,
-      message: "Smuggled question",
-    }),
+    // The generic follow-up type renders no question anywhere. (The homepage's
+    // type could not carry one either until #3236's drawn demo note.)
+    body: JSON.stringify({ email: EMAIL, purpose: "follow_up", message: "Smuggled question" }),
   }), { store });
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error.code, "invalid_request");
-  assert.equal(store.has(EMAIL, "follow_up_homepage"), false, "a refused body stores nothing");
+  assert.equal(store.has(EMAIL, "follow_up"), false, "a refused body stores nothing");
 });
 
 test("a refused message reads as a refused message, not as a page to reload", async () => {

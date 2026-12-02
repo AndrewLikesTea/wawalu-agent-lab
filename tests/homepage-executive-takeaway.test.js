@@ -693,16 +693,14 @@ test("the endpoint refuses the same limit the field states, and stores nothing",
 });
 
 test("a message sent for a purpose whose form has no such field is refused, not stored", async () => {
-  // The homepage footer's request type has no message field. A `message` key on
+  // The generic follow-up type has no message field anywhere. A `message` key on
   // it is a field no surface invited, so it is an unsupported body rather than a
-  // column to quietly fill. (Coach's footer does offer one, since #2129.)
+  // column to quietly fill. (Coach's footer offers one since #2129, and the
+  // homepage's type takes the completed-demo note since #3236.)
   const response = await handleLeadRequest(new Request("https://test.invalid/api/leads", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      email: "director@example.com", purpose: "follow_up_homepage",
-      topic: FOLLOW_UP_TOPICS.follow_up_homepage, message: "Smuggled",
-    }),
+    body: JSON.stringify({ email: "director@example.com", purpose: "follow_up", message: "Smuggled" }),
   }), { store: createMemoryLeadStore() });
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error.code, "invalid_request");
