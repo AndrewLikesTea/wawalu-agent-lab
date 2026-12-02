@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadPage, DomEvent, pressEnter, textOf } from './support/browser.js';
-import { initReleaseDiscussion } from '../src/releases-discussion.js';
+import { DEMO_COMPLETION_NOTE, initReleaseDiscussion } from '../src/releases-discussion.js';
 import { initSiteFooter, NOTE_GUIDANCE } from '../src/site-footer.js';
-import { FOLLOW_UP_TOPICS } from '../src/leads.js';
+import { createMemoryLeadStore, handleLeadRequest, FOLLOW_UP_TOPICS } from '../src/leads.js';
 
 async function setup(t, hash = '') {
   const page = await loadPage(new URL('../src/releases.html', import.meta.url));
@@ -24,12 +24,13 @@ async function setup(t, hash = '') {
     addEventListener(name, fn) { listeners[name] = fn; },
   };
   const calls = [];
+  const store = createMemoryLeadStore();
   initSiteFooter(page.document, async (_, options) => {
     calls.push(JSON.parse(options.body));
-    return new Response(JSON.stringify({ captured: true, created: true, intent: calls.at(-1).intent }), { status: 201 });
+    return handleLeadRequest(new Request('https://test.invalid/api/leads', options), { store });
   });
   initReleaseDiscussion(page.document, view);
-  return { ...page, view, calls, navigate(hash) { view.location.hash = hash; listeners.hashchange(); } };
+  return { ...page, view, calls, store, navigate(hash) { view.location.hash = hash; listeners.hashchange(); } };
 }
 
 for (const [intent, label] of [['demo', 'Request a Shiplog demonstration'], ['pilot', 'Discuss a Shiplog pilot']]) {
@@ -204,4 +205,59 @@ test('intro CTA keeps the release log next and inherits wrapping and visible key
   assert.match(css, /\.hero-actions\s*\{[^}]*flex-wrap:wrap/);
   assert.match(css, /\.hero-actions\{[^}]*flex-direction:column/);
   assert.match(css, /a:focus-visible\s*\{[^}]*outline:3px solid/);
+});
+
+for (const note of [DEMO_COMPLETION_NOTE, 'Our team needs a two-week pilot.', '']) {
+  test(`completed demo qualification is editable and stored exactly: ${JSON.stringify(note)}`, async (t) => {
+    const { document, calls, store, storage, navigate } = await setup(t, '#completed-demo-evaluation');
+    storage.setItem('shiplog.decisions.v1', JSON.stringify([{ title: 'PRIVATE DECISION', context: 'PRIVATE CONTEXT' }]));
+    storage.setItem('shiplog.releases.v1', JSON.stringify([{ title: 'PRIVATE RELEASE' }]));
+    const message = document.getElementById('site-footer-message');
+    assert.equal(message.value, DEMO_COMPLETION_NOTE);
+    assert.equal(document.activeElement?.id, message.id);
+    assert.equal(document.getElementById('site-footer-intent-pilot').checked, true);
+    const privacy = document.getElementById('demo-evaluation-privacy');
+    assert.equal(privacy.hidden, false);
+    assert.match(textOf(privacy), /edit or delete/);
+    assert.match(textOf(privacy), /Decision titles, release details, and all other browser-local record content are not included automatically/);
+    assert.ok(message.getAttribute('aria-describedby').includes(privacy.id));
+    message.value = note;
+    message.dispatchEvent(new DomEvent('input', { bubbles: true }));
+    navigate('#unknown');
+    navigate('#completed-demo-evaluation');
+    assert.equal(message.value, note, 'navigation must preserve edits and deletion');
+    document.getElementById('site-footer-email').value = 'buyer@example.com';
+    document.getElementById('site-footer-form').dispatchEvent(new DomEvent('submit'));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(calls, [{ email: 'buyer@example.com', purpose: 'follow_up_releases',
+      topic: FOLLOW_UP_TOPICS.follow_up_releases, intent: 'pilot', ...(note ? { message: note } : {}) }]);
+    assert.deepEqual(store.read('buyer@example.com', 'follow_up_releases'), {
+      topic: FOLLOW_UP_TOPICS.follow_up_releases, intent: 'pilot', message: note || null,
+      name: null, organization: null,
+    });
+    const receipt = textOf(document.getElementById('site-footer-confirmation'));
+    assert.match(receipt, /Request received/);
+    assert.match(receipt, /A person replies by email, usually within two working days/);
+  });
+}
+
+test('ordinary pilot entry has no completion note or completion disclosure', async (t) => {
+  const { document } = await setup(t, '#site-footer-intent-pilot');
+  assert.equal(document.getElementById('site-footer-message').value, '');
+  assert.equal(document.getElementById('demo-evaluation-privacy'), null);
+});
+
+// A prospect who asked for a demonstration earlier is the likeliest to finish
+// the demo; their repeat request must still promise the reply time.
+test('a returning prospect who completes the demo still gets the reply-time receipt', async (t) => {
+  const { document, store, calls } = await setup(t, '#completed-demo-evaluation');
+  await store.capture('buyer@example.com', 'follow_up_releases', null, null, null, 'demo');
+  document.getElementById('site-footer-email').value = 'buyer@example.com';
+  document.getElementById('site-footer-form').dispatchEvent(new DomEvent('submit'));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls.length, 1);
+  const status = textOf(document.getElementById('site-footer-status'));
+  assert.match(status, /^Request received\. That work email was already recorded/);
+  assert.match(status, /A person replies by email, usually within two working days\./);
+  assert.match(textOf(document.getElementById('site-footer-confirmation')), /the note in this submission did not replace it/);
 });

@@ -1261,7 +1261,7 @@ test("a submission goes through the shared capture path, and the confirmation sa
 
     assert.equal(byId(document, "site-footer-form").dataset.state, "success");
     const confirmation = shownText(document, "site-footer-status");
-    assert.match(confirmation, /^Request sent to the Wawalu team\./);
+    assert.match(confirmation, /^Request received\..*A person replies by email, usually within two working days\./);
     assert.match(confirmation, /Your submitted work email was recorded/);
     // Nothing promised that this demo does not do.
     assert.doesNotMatch(confirmation, /business days?|within \d|hours?\b/i);
@@ -1278,7 +1278,7 @@ test("a submission goes through the shared capture path, and the confirmation sa
     // that was pressed, so it has to name which request succeeded.
     await waitFor(
       () => shownText(document, "site-footer-status")
-        .startsWith("Request sent to the Wawalu team. That work email was already recorded"),
+        .startsWith("Request received. That work email was already recorded"),
       "the already-recorded confirmation");
     assert.equal(calls.length, 2);
   } finally {
@@ -1458,7 +1458,7 @@ test("a failed submission keeps the typed address, says it can be retried, and t
     assert.deepEqual(JSON.parse(calls[1].options.body), {
       email: TYPED_EMAIL, purpose: "follow_up_social", topic: POST_FOLLOW_UP_TOPIC, intent: "pilot",
     });
-    assert.match(shownText(document, "site-footer-status"), /^Request sent to the Wawalu team\./);
+    assert.match(shownText(document, "site-footer-status"), /^Request received\..*A person replies by email, usually within two working days\./);
 
     // And the failure is gone, not merely outranked. A page that had failed and
     // then succeeded is the one place both states can end up rendered at once,

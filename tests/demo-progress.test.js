@@ -214,7 +214,7 @@ test("a release linked to that decision finishes the demo on the home page", asy
   assert.match(textOf(byId(page, "evaluation-path-scope")), /This is a demo workflow, not a customer result\./);
   const block = textOf(done(page));
   assert.match(block, /not a customer outcome, benchmark, or testimonial/);
-  assert.equal(done(page).querySelectorAll("a").length, DONE_LINKS.length + 2);
+  assert.equal(done(page).querySelectorAll("a").length, DONE_LINKS.length + 3);
 });
 
 test("the finished state's links are reached by Tab in reading order and follow with Enter", async (t) => {
@@ -620,4 +620,19 @@ test("the handoff file holds only the demo pair, linked, and the home page impor
   } finally {
     third.restore();
   }
+});
+
+test("evaluation action belongs only to the completed four-step panel", async (t) => {
+  const page = await openHome(t, { decisions: [DECISION] });
+  const action = byId(page, 'demo-evaluation');
+  assert.equal(action.closest('#evaluation-path-done')?.id, 'evaluation-path-done');
+  assert.equal(tabSequence(page.document).includes(action), false);
+  page.storage.setItem(RELEASE_STORAGE_KEY, JSON.stringify([RELEASE]));
+  recordsChanged(page.document);
+  assert.equal(tabSequence(page.document).includes(action), true);
+  assert.equal(textOf(action), 'Discuss a Shiplog evaluation');
+  assert.equal(action.getAttribute('href'), '/releases.html#completed-demo-evaluation');
+  page.storage.setItem(RELEASE_STORAGE_KEY, '[]');
+  recordsChanged(page.document);
+  assert.equal(tabSequence(page.document).includes(action), false);
 });

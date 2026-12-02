@@ -175,10 +175,10 @@ export const OFFER = "There is no self-serve signup and no published price. Whet
 //
 // One string on every page that ships this footer, so it can only claim the
 // field all of them send. A topic goes only from the pages that declare one, and
-// is named in the receipt, which knows whether there was one. Neither promises a
-// reply, a response time, or an action: nothing here guarantees any of them.
-const CAPTURED = "Request sent to the Wawalu team. Your submitted work email was recorded.";
-const ALREADY_CAPTURED = "Request sent to the Wawalu team. That work email was already recorded, so no duplicate row was added.";
+// is named in the receipt, which knows whether there was one. Both end on the
+// form's own reply line, so a repeat request is promised the same reply time.
+const CAPTURED = `Request received. Your submitted work email was recorded. ${FOLLOW_UP_REPLY}`;
+const ALREADY_CAPTURED = `Request received. That work email was already recorded, so no duplicate row was added. ${FOLLOW_UP_REPLY}`;
 
 const SUBMITTING = "Requesting a follow-up — sending your email address…";
 const SENDING_LABEL = "Sending follow-up request…";

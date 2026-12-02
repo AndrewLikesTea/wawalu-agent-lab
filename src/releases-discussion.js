@@ -1,3 +1,5 @@
+export const DEMO_COMPLETION_NOTE = "I completed the four-step Shiplog demo.";
+
 // Native fragments remain usable without scripting and when opened in a new
 // tab. The existing radios own selection and the footer owns submission.
 export function initReleaseDiscussion(root = document, view = window) {
@@ -19,7 +21,28 @@ export function initReleaseDiscussion(root = document, view = window) {
     root.querySelector('#site-footer-email')?.focus({ preventScroll: true });
     return true;
   }
-  const navigate = () => select(view.location.hash);
+  // A fixed marker carries only explicit qualification, never record content.
+  // Apply once so Back/Forward cannot restore a note the prospect edited/deleted.
+  let completionApplied = false;
+  const navigate = () => {
+    if (view.location.hash !== '#completed-demo-evaluation') return select(view.location.hash);
+    if (completionApplied) return;
+    completionApplied = true;
+    select('#site-footer-intent-pilot');
+    const message = root.querySelector('#site-footer-message');
+    if (!message) return;
+    message.value = DEMO_COMPLETION_NOTE;
+    const doc = root.ownerDocument ?? root;
+    const privacy = doc.createElement('p');
+    privacy.id = 'demo-evaluation-privacy';
+    privacy.className = 'hint';
+    privacy.textContent = 'You can edit or delete the completion note before sending. Decision titles, release details, and all other browser-local record content are not included automatically.';
+    message.parentNode.append(privacy);
+    message.setAttribute('aria-describedby', `${message.getAttribute('aria-describedby')} ${privacy.id}`);
+    message.dispatchEvent(new view.Event('input', { bubbles: true }));
+    message.focus({ preventScroll: true });
+    message.scrollIntoView?.({ block: 'center' });
+  };
   for (const link of links) {
     link.addEventListener('click', (event) => {
       if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
