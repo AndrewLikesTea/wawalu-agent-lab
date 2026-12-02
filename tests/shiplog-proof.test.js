@@ -348,7 +348,9 @@ test("introductory proof matches the canonical example pair and precedes all log
   const main = page.document.querySelector("#main-content");
   const sections = [...main.children].filter((node) => node.getAttribute);
   assert.equal(sections[0].getAttribute("id"), "top");
-  assert.equal(sections[1].getAttribute("id"), "shiplog-proof");
+  // The real repository decision leads (#3242); the invented example follows it.
+  assert.equal(sections[1].getAttribute("id"), "repository-proof");
+  assert.equal(sections[2].getAttribute("id"), "shiplog-proof");
   const links = proof.querySelector("dl").querySelectorAll("a");
   assert.equal(links.length, 2);
   for (const [index, path, id, label] of [
