@@ -12,7 +12,10 @@ test('composer sections preserve visible warnings, associations and reading orde
   const form = id('post-form');
   const sections = form.querySelectorAll('section');
   assert.deepEqual(sections.map(section => textOf(id(section.getAttribute('aria-labelledby')))),
-    ['Post content', 'Publisher identity', 'Publishing consequences', 'Removal and reporting guidance']);
+    ['Post content', 'Publisher identity', 'Publishing consequences']);
+  // The consequences are the last thing read before Publish post (#3249): no
+  // reporting section restating the review stands between them.
+  assert.doesNotMatch(textOf(form), /reviews reports|does not immediately remove/);
   for (const section of sections) {
     assert.equal(id(section.getAttribute('aria-labelledby')).tagName, 'H3');
     assert.equal(section.getAttribute('tabindex'), null);
@@ -22,6 +25,12 @@ test('composer sections preserve visible warnings, associations and reading orde
   const visit = node => { for (const child of node.children) { order.push(child); visit(child); } };
   visit(form);
   const submitIndex = order.indexOf(id('post-submit'));
+  const consequences = sections.at(-1);
+  const inside = node => { for (let at = node; at; at = at.parentNode) if (at === consequences) return true; return false; };
+  const between = order.slice(order.indexOf(consequences) + 1, submitIndex)
+    .filter(node => typeof node.getAttribute === 'function' && !inside(node));
+  assert.deepEqual(between.map(node => node.id), ['post-publish-blocker', 'post-publish-reason']);
+  assert.ok(between.every(node => node.hidden), 'something visible stands between the consequences and Publish post');
   const warnings = [
     ['post-author-hint', /Display names are not verified/],
     ['post-storage-scope', /Anyone can read a published post/],

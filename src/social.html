@@ -426,8 +426,10 @@
                publishes here and outside the composer panel on purpose: the
                composer's tab order is pinned stop by stop, and this link is not
                a step in publishing. It points at the explanation below the feed,
-               which the report panel is mounted directly after. -->
-          <p class="hint" id="post-report-route">Select Report post to ask the Wawalu team to review that post. <a class="text-link" href="#post-report-about">How reporting works</a></p>
+               which the report panel is mounted directly after. Only the link
+               now (#3249): its sentence restated that explanation's first step
+               and its review, so the process is said once, below the feed. -->
+          <p class="hint" id="post-report-route"><a class="text-link" href="#post-report-about">How reporting works</a></p>
         </div>
 
         <!-- Ships collapsed, and is revealed by the hero's Write a post
@@ -815,10 +817,10 @@
                  the paragraph rather than one clause later in the sentence. -->
             <p class="hint publish-consequence" id="post-consequence"><span class="composer-warning">A published post is public and cannot be edited or deleted by the person who published it.</span> <span>To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. Anyone can select Report post on it.</span> <strong class="composer-warning">Do not include customer or production data.</strong></p>
             </section>
-            <section class="composer-section" aria-labelledby="post-reporting-title">
-              <h3 id="post-reporting-title">Removal and reporting guidance</h3>
-              <p class="hint">The Wawalu team reviews reports; submitting a report does not immediately remove a post.</p>
-            </section>
+            <!-- No reporting section here (#3249). It said the team reviews
+                 reports and a report does not remove a post at once, which
+                 the reporting region below the feed already says, and
+                 it stood between the consequences and Publish post. -->
             <p class="field-error compose-error" id="post-publish-blocker" hidden></p>
             <!-- Ships empty. src/social.js writes the one step Publish post is
                  still waiting for here while a chosen image has no description,
