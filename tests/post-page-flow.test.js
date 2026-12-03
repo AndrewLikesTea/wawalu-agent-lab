@@ -406,12 +406,10 @@ test("the permalink's reporting explanation is Social's, and none of it ships in
   assert.ok(REPORT_EMAIL_NOTE.includes("the Wawalu team uses it only to contact you about this report"),
     `the report note no longer names who uses the address: ${REPORT_EMAIL_NOTE}`);
   assert.equal(note.includes("Shiplog"), false, `Social's report note ties report emails to Shiplog: ${note}`);
-  // Social keeps the route that belongs to a page with the button on it. This
-  // page must not ship it: it names a control that is not here, about "a post"
-  // rather than the one being read.
-  const socialRoute = html.match(/Select Report post to ask the Wawalu team[^<]*/)?.[0]?.trim();
-  assert.equal(socialRoute, "Select Report post to ask the Wawalu team to review that post.",
-    `Social's own route to its button changed: ${socialRoute}`);
+  // Social's route to the explanation is only its link since #3249: the
+  // sentence before it restated the first step and the review.
+  const socialRoute = html.match(/<p class="hint" id="post-report-route">([\s\S]*?)<\/p>/)?.[1]?.replace(/<[^>]+>/g, "").trim();
+  assert.equal(socialRoute, REPORT_SUMMARY, `Social's route says more than its link: ${socialRoute}`);
 
   // And not one of those sentences is in the permalink's shipped markup, which
   // is the page a reader whose script never runs is left holding: no control on
@@ -422,7 +420,6 @@ test("the permalink's reporting explanation is Social's, and none of it ships in
     handle: REPORT_SUMMARY,
     "follow-up route": INVITATION_REPORT,
     "follow-up copy step": INVITATION_COPY,
-    "Social route": socialRoute,
   };
   for (const [name, clause] of Object.entries(shippedClauses)) {
     assert.equal(post.includes(clause), false,

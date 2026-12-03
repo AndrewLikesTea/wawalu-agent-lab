@@ -83,7 +83,7 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
         });
         assert.ok(ratio >= 3, `${selector}: control contrast ${ratio}`);
       }
-      for (const selector of ['#post-author-hint', '#post-storage-scope', '#post-consequence', '#post-reporting-title', '#post-submit']) {
+      for (const selector of ['#post-author-hint', '#post-storage-scope', '#post-consequence', '#post-consequences-title', '#post-submit']) {
         await page.locator(selector).scrollIntoViewIfNeeded();
         assert.equal(await page.locator(selector).evaluate(node => {
           const rect = node.getBoundingClientRect();
