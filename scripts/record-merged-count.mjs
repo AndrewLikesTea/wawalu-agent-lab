@@ -27,16 +27,12 @@
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import {
-  EVENTS_URLS,
-  countMergedPullRequests,
-  liveGithubEvents,
-  responseTimestamp,
-} from "../src/agents.js";
+import { readPublicEvents } from "../src/public-merges.js";
+import { createEvidence } from "../src/merge-evidence.js";
 
 const root = resolve(import.meta.dirname, "..");
 export const RECORD_PATH = resolve(root, "src", "merged-pull-request-count.json");
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /**
  * Fetch the public event feeds and record the merged count on success.
@@ -46,48 +42,14 @@ export const SCHEMA_VERSION = 1;
  * and the record is untouched either way.
  */
 export async function recordMergedCount({ fetcher = fetch, path = RECORD_PATH } = {}) {
-  let responses;
+  let record;
   try {
-    responses = await Promise.all(EVENTS_URLS.map((url) => fetcher(url, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        "User-Agent": "wawalu-agent-lab-merged-count-recorder",
-      },
-    })));
+    const { payloads, asOf } = await readPublicEvents(fetcher, undefined, { requireComplete: true });
+    record = createEvidence(payloads, asOf);
   } catch (error) {
-    return { written: false, reason: "request-failed", detail: String(error?.message ?? error) };
+    return { written: false, reason: "verification-failed", detail: String(error?.message ?? error) };
   }
-  // The moment the responses arrived, taken once here rather than at write time.
-  const receivedAt = new Date();
-  const answered = responses.filter((response) => response?.ok);
-  if (!answered.length) {
-    // 403 is what rate limiting looks like from here, and it is a status like
-    // any other: nothing is written, and the reason is reported rather than
-    // swallowed.
-    return {
-      written: false,
-      reason: "not-ok",
-      detail: `GitHub returned ${responses.map((response) => response?.status ?? "no status").join(", ")}`,
-    };
-  }
-
-  let payloads;
-  try {
-    payloads = await Promise.all(answered.map((response) => response.json()));
-  } catch (error) {
-    return { written: false, reason: "unreadable-payload", detail: String(error?.message ?? error) };
-  }
-  // The same admissibility rule the page uses, from the same module: only live
-  // public GitHub events are countable, and a response carrying none of them is
-  // not a count of zero — it is nothing to count from.
-  const events = liveGithubEvents(payloads.flatMap((payload) => (Array.isArray(payload) ? payload : [])));
-  if (!events.length) return { written: false, reason: "nothing-countable" };
-
-  const record = {
-    schemaVersion: SCHEMA_VERSION,
-    count: countMergedPullRequests(events),
-    takenAt: responseTimestamp(answered, receivedAt).toISOString(),
-  };
+  if (!record) return { written: false, reason: "nothing-countable" };
   await writeFile(path, `${JSON.stringify(record, null, 2)}\n`);
   return { written: true, record };
 }

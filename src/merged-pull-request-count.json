@@ -1,5 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "count": null,
-  "takenAt": null
+  "takenAt": null,
+  "status": "unavailable",
+  "reason": "No verified repository response snapshot has been recorded. Run npm run record:merged-count to record both public feeds with provenance; a failed verification leaves this file unchanged."
 }
