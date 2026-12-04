@@ -260,7 +260,11 @@ test("the painted front door leads with the promise, then names the log", async 
   assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-demonstration"),
     ...document.getElementById("repository-last-verified").querySelectorAll("a"),
     // #3054: the card's route to Shiplog's own decisions, last in the card, once the log has loaded.
-    document.getElementById("show-repository-decisions"), document.getElementById("hero-evaluation-link")].map((node) => node.id || node.getAttribute("href")));
+    document.getElementById("show-repository-decisions"), document.getElementById("hero-evaluation-link"),
+    // #3256: the team summary's public source link. Its copy button is drawn by
+    // evaluation-team-summary.js, which this boot does not run; that file's own
+    // test pins the button as the very next stop.
+    document.getElementById("evaluation-team-summary-source")].map((node) => node.id || node.getAttribute("href")));
   const demoAt = sequence.indexOf(demo);
   assert.equal(sequence[demoAt - 1].id, "hero-security-inquiry", "the storage inquiry comes immediately before recording");
   assert.ok(ancestorIds(sequence[sequence.indexOf(heroStops.at(-1)) + 1]).includes("record-history"), "the recorder follows the evidence links");

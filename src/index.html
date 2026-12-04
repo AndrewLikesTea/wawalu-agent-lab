@@ -103,6 +103,26 @@
               <p>Compare browser-local storage, retention controls, and export behavior with your team’s requirements. Record what you checked and any gaps.</p>
             </li>
           </ol>
+          <!-- #3256: a summary to forward before any demo step, assembled only
+               from sentences this page already carries (the evaluation brief's
+               problem sentences, the hero's storage sentence, repository proof
+               and the kit's four areas; never the hero's counted promise, nor a
+               stays-in-this-browser claim, which must name the archive);
+               tests/evaluation-team-summary.test.js holds
+               each one equal to its source. The text is authored so it shows
+               without script; the copy button and its status line are drawn by
+               src/evaluation-team-summary.js, which copies these nodes. -->
+          <section id="evaluation-team-summary" aria-labelledby="evaluation-team-summary-title">
+            <div id="evaluation-team-summary-text">
+              <h3 id="evaluation-team-summary-title">Evaluation summary for your team</h3>
+              <p>Engineering teams need to explain why work shipped without reconstructing decisions from chat history. Shiplog records the context, alternatives, and owner of a decision and links it to the release it shaped, so teammates can trace shipped work back to its reasoning.</p>
+              <p>Product-development proof, not a customer result: the decision “Mark every record row with whose record it is” comes from Shiplog's own public development history: not a customer outcome or testimonial, not data from any team using Shiplog, and not a claim about what runs today. Source: <a class="text-link" id="evaluation-team-summary-source" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547">https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547</a></p>
+              <p>In this build, records are saved in your browser and move between teammates as a file.</p>
+              <p>Pilot evaluation areas: Release reasoning retrieval; Record completeness; Team handoff; Data-handling requirements.</p>
+              <p>This summary contains no customer result, benchmark, guarantee or testimonial.</p>
+            </div>
+            <div class="share-control" id="evaluation-team-summary-actions"></div>
+          </section>
         </section>
         <p class="hero-boundary">Record a decision, then link it to the release it shaped. The example records are invented and use no customer or production data.</p>
       </section>
@@ -1477,6 +1497,7 @@
     <script type="module" src="/homepage-executive-takeaway.js"></script>
     <script type="module" src="/security-boundaries.js"></script>
     <script type="module" src="/shiplog-evaluation-brief.js"></script>
+    <script type="module" src="/evaluation-team-summary.js"></script>
     <script type="module" src="/shiplog-pilot-scorecard.js"></script>
     <script type="module" src="/homepage-bootstrap.js"></script>
     <script type="module" src="/shiplog-export-page.js"></script>
