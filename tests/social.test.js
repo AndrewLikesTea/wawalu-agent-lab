@@ -1916,9 +1916,10 @@ const foldedAway = (node) => {
 // promised twice that the draft is kept. One noun, one sentence, both exits.
 // #2976: "this tab" left a reader drawing in Paint unsure which tab, and did
 // not say the draft ends with the tab.
-const COMPOSER_KEPT_HINT = "Escape or Close hides the composer. Your draft stays in this Social tab, "
-  + "even with the composer closed or while you draw in Paint in another tab. "
-  + "Closing this tab or leaving the page discards it.";
+// #3257: the draft's fate leads; "hides the composer" is gone.
+const COMPOSER_KEPT_HINT = "Your draft stays in this Social tab when you close the composer with Close "
+  + "or Escape, and while you use Paint in another tab. "
+  + "Leaving this page or closing this tab discards it.";
 
 // Read with the composer open because that is the state in which both the flow
 // opener and the final submit action are on screen at once — and the state in
@@ -2604,7 +2605,7 @@ test("the composer says once, in its own name and beside Close, that the draft i
   // It names the tab the draft lives in, and says closing that tab ends it
   // rather than implying the draft outlives it (#2976).
   assert.equal(textOf(note).split("this Social tab").length - 1, 1);
-  assert.match(textOf(note), /Closing this tab or leaving the page discards it\.$/);
+  assert.match(textOf(note), /Leaving this page or closing this tab discards it\.$/);
   assert.doesNotMatch(textOf(note), /after (?:you )?clos|reopen|come back|next visit/i,
     "the sentence claims the draft survives the tab");
 });

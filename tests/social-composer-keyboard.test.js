@@ -157,8 +157,19 @@ test("closing a dirty draft preserves every field and returns to the actual open
   for (const name of ["post-body", "post-author", "post-image-alt"]) assert.equal(id(name).value, `Draft ${name}`);
   id("post-compose-cancel").click();
   assert.equal(document.activeElement === origin, true, "Close did not return focus to the opener");
-  assert.equal(textOf(id("post-keyboard-hint")),
-    "Escape or Close hides the composer. Your draft stays in this Social tab, even with the composer closed or while you draw in Paint in another tab. Closing this tab or leaving the page discards it.");
+  // The note says the same three things whether the composer is closed or open
+  // (#3257): closing keeps the draft, Paint does not touch it, leaving ends it.
+  for (const state of ["closed", "open"]) {
+    if (state === "open") feed.composer.open({ opener: origin });
+    const note = textOf(id("post-keyboard-hint"));
+    assert.equal(note,
+      "Your draft stays in this Social tab when you close the composer with Close or Escape, and while you use Paint in another tab. Leaving this page or closing this tab discards it.",
+      `the draft note differs with the composer ${state}`);
+    assert.match(note, /stays in this Social tab when you close the composer with Close or Escape/);
+    assert.match(note, /while you use Paint in another tab/);
+    assert.match(note, /Leaving this page or closing this tab discards it\./);
+    assert.doesNotMatch(note, /Close Escape or Close hides the composer|hides the composer/);
+  }
 });
 
 test("composer tab order follows its fields and actions without positive tabindex", async (t) => {
