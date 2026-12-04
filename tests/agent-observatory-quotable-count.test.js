@@ -193,7 +193,7 @@ test("a count that could not be retrieved is unavailable, never a number", async
   assertEvidenceAdjacent(document, "a count that could not be retrieved");
 });
 
-test("a failed refresh takes the previous count and its window off the page together", async (t) => {
+test("a failed refresh preserves the dated count and its window together", async (t) => {
   const page = await loadPage(PAGE_URL, { storage: {} });
   t.after(() => page.restore());
   const { document } = page;
@@ -212,9 +212,9 @@ test("a failed refresh takes the previous count and its window off the page toge
 
   const { figure } = figureOf(document);
   const source = textOf(document.querySelector(".merged-figure-source"));
-  assert.equal(figure.dataset.state, "unavailable");
-  assert.equal(document.querySelector(".merged-figure-count"), null);
-  assert.match(source, /could not fetch/);
+  assert.equal(figure.dataset.state, "fallback");
+  assert.ok(document.querySelector(".merged-figure-count"));
+  assert.match(source, /Dated last-verified fallback, not live/);
   assert.ok(SOURCE_REPOSITORIES.every((repository) => source.includes(repository)),
     "the stored count names neither repository it was counted from");
   assertEvidenceAdjacent(document, "a stored count");

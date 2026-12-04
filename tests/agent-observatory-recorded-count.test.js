@@ -101,7 +101,7 @@ function observatoryRoot() {
   return { nodes, querySelector: (selector) => nodes[selector] ?? null };
 }
 
-test("a live response shows the live count and no recorded date, even with a record on file", async () => {
+test("a live response shows its own verification date, even with a legacy record on file", async () => {
   const root = observatoryRoot();
   await loadActivity(root, observatoryFetcher({
     record: () => okResponse(RECORDED),
@@ -116,7 +116,7 @@ test("a live response shows the live count and no recorded date, even with a rec
   // The as-of date label is gone from the figure entirely, not hidden or greyed:
   // no element, and no date anywhere in the text a reader can see.
   assert.equal(first(readout, "merged-figure-recorded-date"), null);
-  assert.doesNotMatch(readout.textContent, /\d{4}-\d{2}-\d{2}/, "a live count carries no recorded date");
+  assert.match(readout.textContent, /Last verification: 2025-07-30T14:32:00.000Z/);
   assert.doesNotMatch(readout.textContent, /412/, "the recorded count is not shown beside a live one");
 });
 
@@ -251,7 +251,7 @@ test("the page reads the record from its own origin", () => {
 
 test("the record published with the repository is either a real record or none", async () => {
   const payload = JSON.parse(await readFile(RECORD_URL, "utf8"));
-  assert.equal(payload.schemaVersion, 1);
+  assert.equal(payload.schemaVersion, 2);
   const record = parseRecordedCount(payload);
   if (record === null) {
     // Never recorded is a state, spelled out rather than left to an absent key.
@@ -280,11 +280,13 @@ test("the recorder writes the count GitHub returned, with that response's own da
   const result = await recordMergedCount({ fetcher: async (url) => feed(LIVE_EVENTS)(url), path });
 
   assert.equal(result.written, true);
-  assert.deepEqual(JSON.parse(await readFile(path, "utf8")), {
-    schemaVersion: 1,
-    count: 3,
-    takenAt: new Date(RESPONSE_DATE).toISOString(),
-  });
+  const saved = JSON.parse(await readFile(path, "utf8"));
+  assert.equal(saved.schemaVersion, 2);
+  assert.equal(saved.count, 3);
+  assert.equal(saved.takenAt, new Date(RESPONSE_DATE).toISOString());
+  assert.deepEqual(saved.sources, EVENTS_URLS);
+  assert.deepEqual(saved.payloads.map((batch) => batch.length), [LIVE_EVENTS.length, 0]);
+  assert.ok(saved.payloads[0].every((event) => !("actor" in event)), "raw payload fields are not recorded");
   assert.equal(result.record.count, 3);
 });
 
@@ -333,13 +335,13 @@ test("the recorder counts merges only, from the live records of the feeds the pa
   assert.equal(JSON.parse(await readFile(path, "utf8")).count, 2);
 });
 
-test("one repository answering is still a real count", async (t) => {
+test("one repository answering cannot substantiate both repositories", async (t) => {
   const path = await recordFile(t, UNRECORDED);
   const result = await recordMergedCount({
     fetcher: async (url) => (url.includes("paint-lab") ? okResponse(LIVE_EVENTS) : RATE_LIMITED),
     path,
   });
 
-  assert.equal(result.written, true, "a count from the feeds that answered is still counted from GitHub");
-  assert.equal(JSON.parse(await readFile(path, "utf8")).count, 3);
+  assert.equal(result.written, false);
+  assert.equal(await readFile(path, "utf8"), UNRECORDED);
 });
