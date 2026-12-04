@@ -1,3 +1,4 @@
+import { setRepositoryProofState } from "./repository-proof-state.js";
 // Focus only an explicit check destination, before asynchronous data loading.
 // The heading persists across verdict updates; those updates never refocus it.
 export function bindDeploymentArrival(root, view = globalThis.window) {
@@ -12,18 +13,21 @@ export function bindDeploymentArrival(root, view = globalThis.window) {
   arrive();
 }
 
-// Keep the failure message independent of the page's module graph: the
-// authored decision stays, and only its status line says the
-// refresh failed (REPOSITORY_PROOF_FAILED, pinned equal by its test).
 export async function bootReleases(root, load = () => import("./releases-page.js")) {
   bindDeploymentArrival(root);
   try {
     await load();
   } catch {
     const proof = root.querySelector("#repository-proof");
-    if (proof?.dataset.state === "loading") {
-      proof.dataset.state = "failed";
-      root.querySelector("#repository-proof-status").textContent = "Refreshing this record from the repository failed, so it shows the proof last verified on 25 September 2026.";
+    if (proof?.dataset.state === "checking") {
+      setRepositoryProofState(root, "failed");
+      const retry = root.querySelector("#repository-proof-retry");
+      const retryLoad = () => {
+        retry.removeEventListener("click", retryLoad);
+        setRepositoryProofState(root, "checking");
+        bootReleases(root, load);
+      };
+      retry.addEventListener("click", retryLoad);
     }
     const panel = root.querySelector("#shipped-build");
     if (!panel || panel.dataset.shippedBuild !== "loading") return;

@@ -37,7 +37,7 @@ import { initReleaseViewSummary } from "./release-view-summary.js";
 import { initReleaseExport } from "./release-export.js";
 import { initReleaseReasoningProof } from "./release-reasoning-proof.js";
 import { initReleaseCoverageGaps } from "./release-coverage-gaps.js";
-import { renderRepositoryProof } from "./releases-repository-proof.js";
+import { initRepositoryProof } from "./releases-repository-proof.js";
 
 const SAVE_FAILED = "This release could not be saved in this browser. Your entries are still here; free some browser storage and try again.";
 export const LOG_UNREAD = "Couldn’t save: the release log didn’t load. Retry loading releases, then record again.";
@@ -709,12 +709,8 @@ export function initReleasesPage(root = document, storage = localStorage, option
     if (!deploymentChecking) checkDeployment();
   });
   checkDeployment();
-  // Same isolation: a pairing that throws is a failed refresh of that block.
-  try {
-    renderRepositoryProof(root, options.repositoryProof);
-  } catch {
-    renderRepositoryProof(root, null);
-  }
+  initRepositoryProof(root, options.repositoryProof === undefined ? undefined :
+    () => typeof options.repositoryProof === "function" ? options.repositoryProof() : options.repositoryProof);
 
   update();
   // The home page's coverage link (#2907) lands here with the uncovered list
