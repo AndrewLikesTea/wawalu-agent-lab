@@ -204,3 +204,12 @@
 #shiplog-proof { min-width:0; overflow-wrap:anywhere; }
 @media(max-width:760px) { #shiplog-proof .shiplog-proof-facts{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media(max-width:520px) { #shiplog-proof .shiplog-proof-facts{grid-template-columns:1fr} }
+
+/* Dynamic verification uses the existing status washes, always with text. */
+#repository-proof-status { padding:12px; border-radius:12px; overflow-wrap:anywhere; background:#e8e6e2; color:#5c5b56; }
+#repository-proof[data-state="verified"] #repository-proof-status { background:#dcefdc; color:#205d2b; }
+#repository-proof[data-state="failed"] #repository-proof-status { background:#f6dede; color:#8a2b2b; }
+#repository-proof-retry { justify-self:start; max-width:100%; margin:0; white-space:normal; overflow-wrap:anywhere; }
+#repository-proof-retry[aria-disabled="true"] { cursor:wait; }
+#repository-proof-title:focus { outline:3px solid var(--focus-ring); outline-offset:3px; }
+@media(max-width:520px) { #repository-proof-retry{width:100%;line-height:1.3} }

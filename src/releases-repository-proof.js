@@ -1,3 +1,5 @@
+import { setRepositoryProofState } from "./repository-proof-state.js";
+export { REPOSITORY_PROOF_FAILED, REPOSITORY_PROOF_LOADED } from "./repository-proof-state.js";
 // One real Shiplog decision and the recorded build that contains it, beside the
 // Releases page's invented decision-to-release story (#2908).
 //
@@ -6,9 +8,6 @@
 // historical build stamp the home page's "Last verified" block transcribes
 // (docs/repository-proof.md). That stamp is public and immutable at
 // LAST_VERIFIED_STAMP_COMMIT, so every value shown here can be checked there.
-// releases.html authors the same record (#3029), so it shows with no script
-// and survives a failed refresh: this module re-derives and confirms it, and a
-// pairing it cannot prove changes only the status line, never the record.
 import { repositoryReleasePair } from "./app.js";
 import { REPOSITORY_DECISIONS } from "./seed-records.js";
 import { REPOSITORY_URL, commitUrl, pullRequestUrl, shortCommit } from "./deployed-release.js";
@@ -21,7 +20,6 @@ export const LAST_VERIFIED_BUILD = Object.freeze({
   builtAt: "2026-09-25T09:08:40.330Z",
 });
 
-export const REPOSITORY_PROOF_LOADED = "Loaded: one decision from the Shiplog repository and the recorded build that contains it.";
 export const REPOSITORY_PROOF_NOT_LIVE = "This describes a recorded build, not the deployment running now.";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -30,9 +28,6 @@ const utcDay = (iso) => {
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 };
 export const LAST_VERIFIED_ON = utcDay(LAST_VERIFIED_BUILD.builtAt);
-// releases-bootstrap.js repeats this sentence so it needs no module graph.
-export const REPOSITORY_PROOF_FAILED = `Refreshing this record from the repository failed, so it shows the proof last verified on ${LAST_VERIFIED_ON}.`;
-
 export function repositoryProofPair(decisions = REPOSITORY_DECISIONS, stamp = LAST_VERIFIED_BUILD) {
   try {
     return repositoryReleasePair(decisions, stamp);
@@ -41,21 +36,20 @@ export function repositoryProofPair(decisions = REPOSITORY_DECISIONS, stamp = LA
   }
 }
 
-// Only #repository-proof-status is live; nothing here moves focus. A failed
-// pairing leaves the authored decision exactly as it was.
+// Build confirmation off-screen; no partial record can escape into a failed state.
 export function renderRepositoryProof(root, pair = repositoryProofPair()) {
   const section = root.querySelector("#repository-proof");
   const status = root.querySelector("#repository-proof-status");
   const target = root.querySelector("#repository-proof-record");
   if (!section || !status || !target) return;
   if (!pair) {
-    section.dataset.state = "failed";
-    status.textContent = REPOSITORY_PROOF_FAILED;
+    setRepositoryProofState(root, "failed");
     return;
   }
-  // Built off-screen and swapped in last, so a pair that throws mid-render
-  // leaves the authored record whole for the failed state to point at.
-  const nodes = [];
+  const provenance = root.createElement("p");
+  provenance.setAttribute("class", "shiplog-proof-note");
+  provenance.textContent = "This decision comes from Shiplog’s own public development history. It is not invented, and not data from any team using Shiplog.";
+  const nodes = [provenance];
   const { decision, release, pullNumber, status: decisionStatus } = pair;
   const commit = shortCommit(release.commitSha);
   const facts = root.createElement("dl");
@@ -97,6 +91,20 @@ export function renderRepositoryProof(root, pair = repositoryProofPair()) {
   }
   nodes.push(share);
   target.replaceChildren(...nodes);
-  section.dataset.state = "loaded";
-  status.textContent = REPOSITORY_PROOF_LOADED;
+  setRepositoryProofState(root, "verified");
+}
+
+// The initial pair is synchronous; retry yields to the event loop before repeating it.
+export function initRepositoryProof(root, readPair = repositoryProofPair) {
+  const retry = root.querySelector("#repository-proof-retry");
+  const verify = () => {
+    try { renderRepositoryProof(root, readPair()); }
+    catch { setRepositoryProofState(root, "failed"); }
+  };
+  retry?.addEventListener("click", () => {
+    if (root.querySelector("#repository-proof").dataset.state !== "failed") return;
+    setRepositoryProofState(root, "checking");
+    setTimeout(verify, 0);
+  });
+  verify();
 }
