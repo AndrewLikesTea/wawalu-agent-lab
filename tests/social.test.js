@@ -1916,9 +1916,22 @@ const foldedAway = (node) => {
 // promised twice that the draft is kept. One noun, one sentence, both exits.
 // #2976: "this tab" left a reader drawing in Paint unsure which tab, and did
 // not say the draft ends with the tab.
-const COMPOSER_KEPT_HINT = "Escape or Close hides the composer. Your draft stays in this Social tab, "
-  + "even with the composer closed or while you draw in Paint in another tab. "
-  + "Closing this tab or leaving the page discards it.";
+// #3257: "hides", "closed" and "closing" named one act three ways, and the
+// keep/discard split was buried mid-sentence. Two keeps, then the one discard.
+const COMPOSER_KEPT_HINT = "Closing the composer with Close (or Escape) keeps your draft in this Social tab. "
+  + "Using Paint in another tab keeps it too. "
+  + "Leaving the Social page or closing this tab discards it.";
+
+const assertDraftRetentionFacts = (text, state) => {
+  const sentences = text.split(/(?<=\.)\s+/);
+  assert.equal(sentences.length, 3, `${state}: the note is not three sentences: ${text}`);
+  assert.match(sentences[0], /^Closing the composer with Close \(or Escape\) keeps your draft/, state);
+  assert.match(sentences[1], /Paint in another tab keeps it/, state);
+  assert.match(sentences[2], /^Leaving the Social page or closing this tab discards it\.$/, state);
+  assert.equal(text.split("Escape").length - 1, 1, `${state}: Escape is named more than once`);
+  assert.doesNotMatch(text, /hides?|window|Close Escape|Escape or Close/i,
+    `${state}: the retired wording is back: ${text}`);
+};
 
 // Read with the composer open because that is the state in which both the flow
 // opener and the final submit action are on screen at once — and the state in
@@ -2590,7 +2603,7 @@ test("the composer says once, in its own name and beside Close, that the draft i
   assert.equal(page.split(COMPOSER_KEPT_HINT).length - 1, 1,
     "the draft sentence renders somewhere other than the composer");
   const composer = textOf(id("post-compose-panel"));
-  assert.equal(composer.split(/your draft stays/i).length - 1, 1,
+  assert.equal(composer.split(/keeps your draft/i).length - 1, 1,
     "the composer promises its draft is kept more than once");
   assert.doesNotMatch(composer, /hides this form|kept here|\bpanel\b/i,
     `the composer calls itself by a second name: ${composer}`);
@@ -2604,9 +2617,28 @@ test("the composer says once, in its own name and beside Close, that the draft i
   // It names the tab the draft lives in, and says closing that tab ends it
   // rather than implying the draft outlives it (#2976).
   assert.equal(textOf(note).split("this Social tab").length - 1, 1);
-  assert.match(textOf(note), /Closing this tab or leaving the page discards it\.$/);
+  assert.match(textOf(note), /closing this tab discards it\.$/);
   assert.doesNotMatch(textOf(note), /after (?:you )?clos|reopen|come back|next visit/i,
     "the sentence claims the draft survives the tab");
+  assertDraftRetentionFacts(textOf(note), "open composer");
+});
+
+// #3257: the note is read before the composer is ever opened too (Close's
+// description, and the rendered page); it must say the same three things then.
+test("the draft-retention note says what keeps and what discards the draft, composer closed and open", async (t) => {
+  const { document, id } = await socialDisclosure(t);
+  assert.equal(id("post-compose-panel").hidden, true, "the composer started open, so this proves nothing");
+  assertDraftRetentionFacts(textOf(id("post-keyboard-hint")), "closed composer");
+  assert.doesNotMatch(textOf(document.body), /Close Escape or Close|Escape or Close hides/);
+
+  id("post-compose-open").click();
+  assert.equal(id("post-compose-panel").hidden, false, "the composer did not open");
+  assertDraftRetentionFacts(textOf(id("post-keyboard-hint")), "opened composer");
+
+  id("post-compose-cancel").click();
+  assert.equal(id("post-compose-panel").hidden, true, "Close did not close the composer");
+  assertDraftRetentionFacts(textOf(id("post-keyboard-hint")), "reclosed composer");
+  assert.equal(textOf(document.body).split(COMPOSER_KEPT_HINT).length - 1, 1);
 });
 
 // #3057: a first-time publisher met a blank box and a character limit, and
