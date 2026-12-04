@@ -140,7 +140,10 @@ export async function readPublicEvents(fetcher = fetch, excluded = NOTHING_EXCLU
   const payloads = await Promise.all(responses.map((response) => (response.ok ? response.json() : [])));
   if (requireComplete && !payloads.every((payload) => Array.isArray(payload)
     && payload.every((event) => event && typeof event === "object"
-      && typeof event.type === "string" && Number.isFinite(Date.parse(event.created_at))))) {
+      && typeof event.type === "string" && typeof event.created_at === "string" && Number.isFinite(Date.parse(event.created_at))
+      && (event.type !== "PullRequestEvent" || (typeof event.payload?.action === "string"
+        && (event.payload.action !== "closed" || typeof event.payload?.pull_request?.merged === "boolean")
+        && Number.isSafeInteger(event.payload?.pull_request?.number)))))) {
     throw new SyntaxError("Incomplete repository event data");
   }
   const events = payloads

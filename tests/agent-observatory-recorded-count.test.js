@@ -101,7 +101,7 @@ function observatoryRoot() {
   return { nodes, querySelector: (selector) => nodes[selector] ?? null };
 }
 
-test("a live response shows the live count and no recorded date, even with a record on file", async () => {
+test("a verified response shows its own date, ignoring legacy records", async () => {
   const root = observatoryRoot();
   await loadActivity(root, observatoryFetcher({
     record: () => okResponse(RECORDED),
@@ -116,7 +116,7 @@ test("a live response shows the live count and no recorded date, even with a rec
   // The as-of date label is gone from the figure entirely, not hidden or greyed:
   // no element, and no date anywhere in the text a reader can see.
   assert.equal(first(readout, "merged-figure-recorded-date"), null);
-  assert.doesNotMatch(readout.textContent, /\d{4}-\d{2}-\d{2}/, "a live count carries no recorded date");
+  assert.match(readout.textContent, /\d{4}-\d{2}-\d{2}/, "a verified count carries its date");
   assert.doesNotMatch(readout.textContent, /412/, "the recorded count is not shown beside a live one");
 });
 
@@ -175,7 +175,7 @@ test("no record and no answer is the home page's two sentences, no figure, and t
   // what was being counted, in that order, for the clause this failure earned.
   assert.deepEqual(readout.querySelectorAll("p").map(textOf), [
     "Public GitHub activity unavailable.",
-    `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}.`,
+    `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}. No verified fallback is available in this browser.`,
   ]);
   assert.deepEqual(figure.querySelector(".merged-figure-sources").querySelectorAll("a").map((link) => link.href),
     EVENTS_URLS);

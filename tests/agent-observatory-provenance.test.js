@@ -56,7 +56,7 @@ for (const [name, second] of [
     await loadActivity(page.document, async (url) => url === EVENTS_URLS[0] ? ok([event]) : second, page.storage);
     assert.equal(page.document.querySelector("#merged-figure").dataset.state, "unavailable");
     assert.equal(page.document.querySelector(".merged-figure-count"), null);
-    assert.doesNotMatch(textOf(page.document.querySelector("#merged-figure-readout")), /Checked|verified|\d/i);
+    assert.doesNotMatch(textOf(page.document.querySelector("#merged-figure-readout")), /Checked|\d/i);
   });
 }
 

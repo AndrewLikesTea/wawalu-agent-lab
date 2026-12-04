@@ -204,7 +204,7 @@ test("no number survives a GitHub failure, whatever the failure is", async () =>
     assert.doesNotMatch(readout.textContent, /\d/, `${name}: no digit may stand in the headline slot`);
     assert.deepEqual(tags(readout, "P").map((node) => node.textContent), [
       "Public GitHub activity unavailable.",
-      `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}.`,
+      `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}. No verified fallback is available in this browser.`,
     ], `${name}: every fetch failure resolves to the same concise buyer-readable state`);
     assert.doesNotMatch(readout.textContent, /Loading/, `${name}: a failure is not still loading`);
   }
@@ -248,14 +248,13 @@ test("a count that cannot be sourced is not rendered as a number", () => {
   assert.equal(root.nodes["#merged-figure"].dataset.state, "unavailable");
 });
 
-test("a failed refresh clears the previous count instead of keeping a stale one", async () => {
+test("a failed refresh keeps the previous count labeled as a fallback", async () => {
   const root = observatoryRoot();
   await loadActivity(root, githubFetcher(LIVE_EVENTS));
   assert.equal(first(root.nodes["#merged-figure-readout"], "merged-figure-count").textContent, "3");
 
   await loadActivity(root, async () => ({ ok: false, status: 500 }));
-  assert.doesNotMatch(root.nodes["#merged-figure-readout"].textContent, /\d/,
-    "a previous response's count must not outlive the response");
+  assert.match(root.nodes["#merged-figure-readout"].textContent, /Last verified fallback/);
 });
 
 // What the counted merges are, and where to read what they shipped. The claim is
@@ -353,7 +352,7 @@ test("the figure leads the shipped observatory and is reachable by keyboard", as
 
   // This is the one figure on the site that is not an example, so it carries
   // none of the synthetic-example hedging the rest of the page needs.
-  assert.doesNotMatch(textOf(figure), /synthetic|illustrative|invented|representative|example/i);
+  assert.match(textOf(figure), /separate from the synthetic personas and prompt traces/);
 });
 
 test("a live response paints the figure on the shipped page without disturbing its links", async (t) => {

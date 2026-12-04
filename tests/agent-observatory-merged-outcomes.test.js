@@ -158,7 +158,7 @@ test("GitHub did not answer and nothing was ever counted: the home page's wordin
   assert.equal(document.querySelector("#merged-figure").dataset.state, "unavailable");
   assert.deepEqual(readout.querySelectorAll("p").map(textOf), [
     "Public GitHub activity unavailable.",
-    `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}.`,
+    `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}. No verified fallback is available in this browser.`,
   ]);
   // No zero, no dash, no remembered figure standing in for a count nobody took.
   assert.doesNotMatch(textOf(readout), /\d/, "something a reader could quote as a count was left behind");
@@ -239,7 +239,7 @@ test("the observatory turns the never-counted outcome into buyer-readable unavai
   assert.equal(home.state, "unavailable");
   assert.deepEqual(observatory.said, [
     "Public GitHub activity unavailable.",
-    `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}.`,
+    `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}. No verified fallback is available in this browser.`,
   ]);
   assert.notDeepEqual(observatory.said, home.said,
     "the observatory intentionally replaces transport-specific detail with one buyer-readable state");

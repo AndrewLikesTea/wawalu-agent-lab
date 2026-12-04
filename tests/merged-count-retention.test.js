@@ -303,7 +303,7 @@ test("the observatory with an unusable stored value states that nothing was ever
   // one module that holds them.
   assert.deepEqual(readout.querySelectorAll("p").map(textOf), [
     "Public GitHub activity unavailable.",
-    `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}.`,
+    `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}. No verified fallback is available in this browser.`,
   ]);
   assert.doesNotMatch(textOf(readout), /\d/, "an unreadable store became a number on the page");
   assert.deepEqual(figure.querySelector(".merged-figure-sources").querySelectorAll("a")

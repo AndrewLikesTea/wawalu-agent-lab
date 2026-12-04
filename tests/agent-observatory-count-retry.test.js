@@ -273,7 +273,7 @@ test("the retry is announced through the block's one live region, from outside i
   assert.equal(figure.querySelectorAll("details").length, 0);
 });
 
-test("a retry that fails clears the earlier count and offers recovery", async (t) => {
+test("a retry that fails retains dated evidence and offers recovery", async (t) => {
   const { page, document, github, load } = await observatory("ok");
   t.after(() => page.restore());
 
@@ -284,9 +284,9 @@ test("a retry that fails clears the earlier count and offers recovery", async (t
   await pressRetry(document);
 
   const { figure, readout, actions } = figureOf(document);
-  assert.equal(figure.dataset.state, "unavailable");
-  assert.equal(document.querySelector(".merged-figure-count"), null);
-  assert.equal(readout.querySelectorAll("time").length, 0);
+  assert.equal(figure.dataset.state, "retained");
+  assert.ok(document.querySelector(".merged-figure-count"));
+  assert.equal(readout.querySelectorAll("time").length, 1);
 
   // It is still a request that failed, so the way to ask again is still offered.
   assert.equal(actions.hidden, false);

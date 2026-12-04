@@ -1,3 +1,4 @@
+import { readEvidence, saveEvidence, EVIDENCE_SCOPE } from "./verified-merge-evidence.js";
 import { renderState } from "./state-ui.js";
 import { BUILD_STAMP } from "./build-stamp.js";
 // The count, the feeds it comes from, and what a merge is live in one module
@@ -20,7 +21,6 @@ import {
   liveGithubEvents as liveEvents,
   mergedCountUnit,
   readPublicEvents,
-  unavailableReason,
 } from "./public-merges.js";
 // What a browser remembers of that number between visits, shared with the home
 // page so one response cannot be remembered two ways.
@@ -577,14 +577,14 @@ const unavailableCopy = (reason) => {
   void reason;
   return {
     value: "Public GitHub activity unavailable.",
-    source: `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}.`,
+    source: `We could not fetch public GitHub activity from ${SOURCE_REPOSITORIES.join(" and ")}. No verified fallback is available in this browser.`,
   };
 };
 
 export const MERGED_FIGURE_COPY = Object.freeze({
   loading: Object.freeze({
     value: "Loading the merged pull request count",
-    source: "Counted from public GitHub activity, once GitHub answers.",
+    source: "No verified count is available yet. Checking public GitHub activity.",
   }),
   // The default reading of the empty state, for a render that was told nothing
   // about why the request produced no count. A load that does know says so
@@ -592,8 +592,8 @@ export const MERGED_FIGURE_COPY = Object.freeze({
   unavailable: Object.freeze(unavailableCopy(UNAVAILABLE_REASONS.unreachable)),
 });
 
-// A failed metric offers a retry without showing a saved number.
-const RETRIABLE_FIGURE_STATES = new Set(["unavailable"]);
+// Both absence and dated fallback offer recovery.
+const RETRIABLE_FIGURE_STATES = new Set(["unavailable", "retained"]);
 
 /**
  * The words on this block's control, in one place because it only ever says one
@@ -645,7 +645,7 @@ function appendCount(value, count) {
 
 /** Paint loading, unavailable, or a complete current count with its audit trail. */
 export function renderMergedFigure(root = document, state = "loading",
-  { count = 0, total = 0, asOf = null, reason = null } = {}) {
+  { count = 0, total = 0, asOf = null, reason = null, pending = false } = {}) {
   // A count with no response time behind it cannot be sourced, and an unsourced
   // number is not one this slot may show — so it falls to the empty state rather
   // than rendering a figure the line beneath it could not account for. A record
@@ -653,7 +653,7 @@ export function renderMergedFigure(root = document, state = "loading",
   // number either. Anything unrecognised falls the same way, never to a number.
   const sourced = asOf instanceof Date && !Number.isNaN(asOf.getTime());
   const name = state === "loading" ? "loading"
-    : state === "live" && sourced && Number.isInteger(count) && count >= 0 ? "live"
+    : ["live", "retained"].includes(state) && sourced && Number.isInteger(count) && count >= 0 ? state
       : "unavailable";
   const section = root.querySelector("#merged-figure");
   const readout = root.querySelector("#merged-figure-readout");
@@ -672,8 +672,10 @@ export function renderMergedFigure(root = document, state = "loading",
   // every repaint of the readout it lives in.
   source.id = "merged-figure-source";
 
-  if (name === "live") {
+  if (name === "live" || name === "retained") {
     appendCount(value, count);
+    if (name === "retained") appendText(source, "span", "", `Last verified fallback, not live.${pending ? "Verification in progress." : "Verification unavailable; keeping the prior evidence."} `);
+    appendText(source, "span", "", `${EVIDENCE_SCOPE} Last verification date: ${asOf.toISOString()}. `);
     // The scope is in the label, not in a reader's head: how many events were
     // returned, which repositories they were returned for, when they were
     // retrieved, and — because this is the number a reader will quote out of
@@ -715,6 +717,9 @@ export function renderMergedFigure(root = document, state = "loading",
 // so a test can hold a response open without holding the suite open with it.
 export const MERGED_FIGURE_SETTLE_MS = 8_000;
 
+const verifiedSessions = new WeakMap();
+const activityRequests = new WeakMap();
+
 export async function loadActivity(root = document, fetcher = fetch, storage = browserCountStorage(),
   { settleAfterMs = MERGED_FIGURE_SETTLE_MS } = {}) {
   const list = root.querySelector("#activity-list");
@@ -723,12 +728,12 @@ export async function loadActivity(root = document, fetcher = fetch, storage = b
   const updated = root.querySelector("#last-updated");
   const hasLiveEvents = Boolean(list.querySelector?.(".activity-item:not(.activity-item-representative)"));
   renderActivityState(root, "loading", { keptEvents: hasLiveEvents });
-  // Unconditionally, even on a refresh that keeps the events below on screen:
-  // the previous count belongs to the previous response, and holding it there
-  // while a new request is in flight would make a stale number look current. It
-  // is the state's only undated number, so it may not outlive its response —
-  // only a complete new response may replace the loading text with a number.
-  renderMergedFigure(root, "loading");
+  // Keep the last validated scope and date visible throughout verification.
+  const previous = verifiedSessions.get(root) ?? readEvidence(storage);
+  const fallback = (pending = false) => renderMergedFigure(root, previous ? "retained" : pending ? "loading" : "unavailable", { ...previous, pending });
+  const generation = {};
+  activityRequests.set(root, generation);
+  fallback(true);
   label.textContent = CONNECTION_LABELS.loading;
   if (!hasLiveEvents) {
     renderRepresentativeActivity(list, { reason: "loading" });
@@ -738,8 +743,8 @@ export async function loadActivity(root = document, fetcher = fetch, storage = b
   const deadline = setTimeout(() => {
     // Only a slot that is still waiting, so a count that did arrive is never
     // taken back off the page by a clock.
-    if (root.querySelector("#merged-figure")?.dataset.state !== "loading") return;
-    renderMergedFigure(root, "unavailable", { reason: UNAVAILABLE_REASONS.pending });
+    if (activityRequests.get(root) !== generation) return;
+    fallback();
   }, settleAfterMs);
   // Never the reason a Node process or a test run stays alive.
   deadline?.unref?.();
@@ -750,17 +755,21 @@ export async function loadActivity(root = document, fetcher = fetch, storage = b
     // them is not a zero — it is nothing to count from, which is the empty
     // headline, not a figure a reader could mistake for a real one.
     const { events, countable, asOf } = await readPublicEvents(fetcher, SYNTHETIC_RECORDS, { requireComplete: true });
+    if (activityRequests.get(root) !== generation) return;
     if (countable.length) {
       const count = countMergedPullRequests(countable);
-      renderMergedFigure(root, "live", { count, total: countable.length, asOf });
+      const evidence = { count, total: countable.length, asOf };
+      verifiedSessions.set(root, evidence);
+      saveEvidence(storage, evidence);
+      renderMergedFigure(root, "live", evidence);
       // Remembered only once GitHub has actually answered, and only with the
       // moment its response arrived. The home page can use this retained record;
-      // the observatory requires current repository evidence.
+      // the observatory uses its separately validated scope-bearing record.
       writeRetainedCount(storage, { count, asOf });
     } else {
       // A response that carried nothing countable is not a live count, so the
       // slot falls back rather than showing a zero this response did not say.
-      renderMergedFigure(root, "unavailable", { reason: UNAVAILABLE_REASONS.empty });
+      fallback();
     }
     const count = renderEvents(list, events);
     if (count) {
@@ -781,12 +790,13 @@ export async function loadActivity(root = document, fetcher = fetch, storage = b
     updated.textContent = `Updated ${formatClockTime(asOf)}`;
     updated.hidden = false;
   } catch (error) {
+    if (activityRequests.get(root) !== generation) return;
     renderActivityState(root, "error", { keptEvents: hasLiveEvents });
     // Why there is no count, in the reader's terms rather than the transport's,
     // read off what actually failed — the same clause on the same failure the
     // home page's block would show, because it is the same function reading the
     // same error from the same request.
-    renderMergedFigure(root, "unavailable", { reason: unavailableReason(error) });
+    fallback();
     signal.dataset.connected = "false";
     label.textContent = CONNECTION_LABELS.error;
     updated.textContent = "Not updated";
