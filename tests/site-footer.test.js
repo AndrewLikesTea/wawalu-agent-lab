@@ -1,4 +1,4 @@
-import { LAB_SHIPLOG_ACTIONS } from "../src/lab-shiplog-followup.js";
+import { LAB_SHIPLOG_ACTIONS, POST_FOLLOW_UP_ACTIONS } from "../src/lab-shiplog-followup.js";
 // One footer, on every page, with one way to reach a person.
 //
 // Two halves, for two different failure modes:
@@ -159,7 +159,8 @@ const FOOTER_VARIANT = new Map([
   // tests/footer-directory-order.test.js holds the order and the survival of
   // every row; the twelve remaining pages keep the open list.
   ["post.html", {
-    labBoundary: true,
+    // #3264: the promise and the button that unfolds the form.
+    labBoundary: true, followUpActions: POST_FOLLOW_UP_ACTIONS,
     followUpType: "follow_up_social", followUpTopic: POST_FOLLOW_UP_TOPIC,
     // #2436: the block used to be headed "Questions about this post from
     // Social?" while every topic under it is about Shiplog, so it promised
