@@ -291,8 +291,10 @@
                  presses in the order they are done, and the tab stop it adds is
                  inside the form, so nothing above the browser-tool entry links
                  lower down the page changes order. -->
-            <p class="hint field-wide" id="fill-example-decision-hint">Loads the example decision shown below the workflow. The fields stay editable afterwards, and nothing is recorded until you press “Record decision”.</p>
-            <button class="recorder-exit" id="fill-example-decision" type="button" aria-describedby="fill-example-decision-hint">Fill this form with the example decision</button>
+            <div class="decision-example field-wide">
+              <p class="hint" id="fill-example-decision-hint">Try the demo with an invented example decision containing no customer or production data. Loading it replaces the five required fields with the example shown below the workflow. The fields stay editable: clear or replace the text to write your own decision. Nothing is recorded until you press “Record decision”.</p>
+              <button class="recorder-exit" id="fill-example-decision" type="button" aria-describedby="fill-example-decision-hint">Fill this form with the example decision</button>
+            </div>
             <button type="submit">Record decision</button>
             <button class="recorder-exit" id="exit-decision-recorder" type="button">Back to decision history</button>
           </form>

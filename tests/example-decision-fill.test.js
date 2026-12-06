@@ -42,7 +42,7 @@ import {
   DECISION_ENTRY_STATUSES,
   validateDecisionEntry,
 } from "../src/decision-entry.js";
-import { SAMPLE_DECISION_ID, SEED_DECISIONS, exampleDecisionFormValues } from "../src/seed-records.js";
+import { REPOSITORY_DECISION_IDS, SAMPLE_DECISION_ID, SEED_DECISIONS, exampleDecisionFormValues } from "../src/seed-records.js";
 import {
   DEMO_PROGRESS_EMPTY_LEAD,
   DEMO_PROGRESS_STATUS,
@@ -181,7 +181,12 @@ test("the control ships inside the form, next to Record decision, and never subm
   assert.equal(control.getAttribute("aria-describedby"), `${FILL_ID}-hint`);
   const hint = textOf(byId(page, `${FILL_ID}-hint`));
   assert.match(hint, /fields stay editable/);
-  assert.match(hint, /nothing is recorded until you press “Record decision”/);
+  assert.match(hint, /nothing is recorded until you press “Record decision”/i);
+  assert.match(hint, /invented example decision containing no customer or production data/);
+  // That claim holds only while the sample comes from the invented seed set.
+  assert.ok(!REPOSITORY_DECISION_IDS.includes(SAMPLE_DECISION_ID), "the sample is a repository record");
+  assert.match(hint, /replaces the five required fields/);
+  assert.match(hint, /clear or replace the text to write your own decision/);
   // No focus trap and no second control: one press, one effect.
   assert.equal(byId(page, "decision-form").querySelectorAll("button").length, 3);
 });
@@ -232,10 +237,17 @@ test("filling writes the five fields and records nothing", async (t) => {
   const page = await openHome(t);
   assert.deepEqual(stored(page), [], "the test started with something already recorded");
   const before = textOf(byId(page, "decision-count"));
+  let submissions = 0;
+  let writes = 0;
+  byId(page, "decision-form").addEventListener("submit", () => { submissions += 1; });
+  const originalSetItem = page.storage.setItem;
+  page.storage.setItem = (...args) => { writes += 1; return originalSetItem(...args); };
 
   fillControl(page).click();
 
   assert.deepEqual(fieldValues(page), exampleDecisionFormValues());
+  assert.equal(submissions, 0, "loading the example submitted the form");
+  assert.equal(writes, 0, "loading the example persisted state");
   // Nothing written, nothing announced, nothing moved.
   assert.deepEqual(stored(page), [], "the fill wrote a record");
   assert.equal(textOf(byId(page, "decision-record-status")), "", "the fill claimed a record was kept");
@@ -290,6 +302,43 @@ test("every filled field stays editable, clearable and overwritable by hand", as
 });
 
 // --- and then step two ------------------------------------------------------
+
+test("the sample can be cleared and replaced with a complete manual decision", async (t) => {
+  const page = await openHome(t);
+  fillControl(page).click();
+  const manual = {
+    title: "Publish a weekly maintenance window",
+    context: "Our invented team needs a predictable time to update its test service.",
+    alternatives: "Unscheduled updates were considered but make testing harder to plan.",
+    owner: "Fictional maintenance team",
+    status: "pending",
+  };
+
+  for (const field of ["title", "context", "alternatives", "owner"]) {
+    const control = byId(page, field);
+    control.value = "";
+    control.dispatchEvent(new DomEvent("input", { bubbles: true }));
+  }
+  submitButton(page).click();
+  assert.deepEqual(shownErrors(page), ["title", "context", "alternatives", "owner"]);
+  assert.equal(page.document.activeElement.id, "title");
+  assert.deepEqual(stored(page), []);
+  assert.deepEqual(currentSteps(page), [STEPS[0]]);
+
+  for (const [field, value] of Object.entries(manual)) {
+    const control = byId(page, field);
+    control.value = value;
+    control.dispatchEvent(new DomEvent(field === "status" ? "change" : "input", { bubbles: true }));
+  }
+  assert.deepEqual(fieldValues(page), manual);
+  submitButton(page).click();
+  assert.equal(stored(page).length, 1);
+  for (const [field, value] of Object.entries(manual)) {
+    assert.equal(stored(page)[0][field], value);
+  }
+  assert.deepEqual(shownErrors(page), []);
+  assert.deepEqual(currentSteps(page), [STEPS[1]]);
+});
 
 test("fill, then Record decision, and the tracker is on step two", async (t) => {
   const page = await openHome(t);
