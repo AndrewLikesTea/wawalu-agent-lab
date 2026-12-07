@@ -2800,11 +2800,11 @@ section[data-workspace-current="true"] { box-shadow:-6px 0 0 0 var(--import-wash
 .prompt-coaching-answer { display:flex; gap:8px; margin:0; font-size:17px; font-weight:750; line-height:1.45; overflow-wrap:anywhere; }
 .prompt-coaching-shape { flex:none; font-weight:750; }
 .prompt-coaching-benchmark {
-  display:grid; gap:8px; border:1px solid var(--import-accent); border-left-width:5px;
-  border-radius:12px; padding:14px 16px; background:var(--import-wash);
+  display:grid; gap:8px; border:1px solid var(--panel-border); border-left-width:5px;
+  border-radius:12px; padding:14px 16px; background:transparent;
 }
 .prompt-coaching-figure { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
-.prompt-coaching-letter { margin:0; font-size:52px; line-height:.9; letter-spacing:-.05em; font-weight:750; color:var(--import-ink); }
+.prompt-coaching-letter { margin:0; font:700 26px/1.2 system-ui,sans-serif; font-variant-numeric:tabular-nums; color:var(--import-ink); overflow-wrap:anywhere; }
 .prompt-coaching-benchmark-text { margin:0; font:750 14px/1.5 ui-monospace,monospace; overflow-wrap:anywhere; }
 .prompt-coaching-basis { display:grid; gap:3px; margin:0; color:var(--ink-muted); font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
 .prompt-coaching-basis-label { color:var(--import-ink); font:700 12px/1.5 ui-monospace,monospace; }
@@ -2849,17 +2849,7 @@ section[data-workspace-current="true"] { box-shadow:-6px 0 0 0 var(--import-wash
 .prompt-coaching-turn[data-scored="false"] { border-top-style:dashed; }
 .prompt-coaching-rubric-version { margin:0; color:var(--ink-muted); font:400 11px/1.6 ui-monospace,monospace; overflow-wrap:anywhere; }
 
-/* Revise and re-grade: the cue before, the change after.
-   No new token, no new hue. The delta follows the chip rule the design mirror
-   states — filled wash for a dynamic signal, neutral outline for a static
-   classification — so the movement between two grades is a filled chip and the
-   rubric versions under it stay unfilled monospace. Every variant below pairs
-   its tint with a word (the materiality label and the direction word inside the
-   chip) and a silhouette, so the tint is the third cue and never the first.
-   The one motion this block can cause is the scroll when focus lands on the
-   region after a re-grade; `html { scroll-behavior:smooth }` in styles.css is
-   already reverted under prefers-reduced-motion, so that scroll is instant for
-   a reader who asked for less motion. */
+/* Revised scores and action precede the secondary rubric details. */
 /* The front door. Ordinary flow, one column, no card inside a card: it is the
    first thing read on the panel and nothing in it competes with the field. The
    attribution of the last grade is the only tinted line, because "this is our
@@ -2897,11 +2887,11 @@ section[data-workspace-current="true"] { box-shadow:-6px 0 0 0 var(--import-wash
 .prompt-coaching-change[data-status="pending"] { border-left-style:dashed; }
 .prompt-coaching-change[data-status="abstained"],.prompt-coaching-change[data-status="error"] { border-left-color:var(--state-warn-line); background:var(--state-warn-wash); }
 .prompt-coaching-change[data-implausible="true"] { border-left-color:var(--state-error-line); background:var(--state-error-wash); }
-.prompt-coaching-change-status { display:flex; gap:8px; margin:0; font-size:15px; line-height:1.5; overflow-wrap:anywhere; }
+.prompt-coaching-change-status { display:flex; gap:8px; margin:0; color:var(--ink-muted); font:700 11.5px/1.5 ui-monospace,Menlo,monospace; overflow-wrap:anywhere; border:1px solid var(--panel-border); border-radius:5px; padding:3px 8px; text-transform:lowercase; }
 .prompt-coaching-change-reason { max-width:70ch; margin:0; color:var(--state-warn-ink); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
-.prompt-coaching-change-scores { display:grid; grid-template-columns:minmax(0,auto) auto; gap:4px 16px; margin:0; justify-content:start; font-size:13px; }
+.prompt-coaching-change-scores { display:grid; grid-template-columns:minmax(0,1fr); gap:4px 16px; margin:0; justify-content:start; font-size:13px; }
 .prompt-coaching-change-scores dt { color:var(--ink-muted); font-weight:700; }
-.prompt-coaching-change-scores dd { margin:0; font:750 15px/1.4 ui-monospace,monospace; overflow-wrap:anywhere; }
+.prompt-coaching-change-scores dd { margin:0; font:700 26px/1.2 system-ui,sans-serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .prompt-coaching-change-scores dd[data-pending="true"] { color:var(--ink-muted); font-weight:400; }
 .prompt-coaching-change-delta {
   display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px;
@@ -3040,7 +3030,7 @@ section[data-workspace-current="true"] { box-shadow:-6px 0 0 0 var(--import-wash
 .coaching-result-status { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; margin:0; }
 .coaching-result-status-label { color:var(--ink-muted); font:700 11px/1.6 ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase; }
 .coaching-result-status-value { font:750 13px/1.5 ui-monospace,monospace; }
-.coaching-result-mark { margin:0; color:var(--import-ink); font-size:52px; font-weight:750; line-height:.9; letter-spacing:-.05em; }
+.coaching-result-mark { margin:0; color:var(--import-ink); font:700 26px/1.2 system-ui,sans-serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .coaching-result-answer { margin:0; max-width:70ch; font-size:17px; font-weight:750; line-height:1.45; overflow-wrap:anywhere; }
 .coaching-result-facts { display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr); gap:4px 14px; margin:0; font-size:13px; }
 .coaching-result-facts dt { color:var(--ink-muted); overflow-wrap:anywhere; }
@@ -3157,9 +3147,9 @@ section[data-workspace-current="true"] { box-shadow:-6px 0 0 0 var(--import-wash
   .coaching-result-assumptions { grid-template-columns:minmax(0,1fr); gap:2px; }
   .coaching-result-assumptions dd { margin-bottom:6px; }
   .coaching-result-facts dd { margin-bottom:6px; }
-  .coaching-result-mark { font-size:40px; }
+
   .coaching-result-toggle { width:100%; }
-  .prompt-coaching-letter { font-size:40px; }
+
   .prompt-coaching-actions button,.prompt-coaching-disclosure-toggle,.prompt-coaching-entry-example { width:100%; }
   .prompt-coaching-entry-block dl { grid-template-columns:minmax(0,1fr); gap:2px; }
   .prompt-coaching-entry-block dd { margin-bottom:6px; }
@@ -3922,3 +3912,10 @@ section[data-workspace-current="true"] { box-shadow:-6px 0 0 0 var(--import-wash
 .first-run-unit-label-input { flex:1 1 12rem; min-width:0; padding:.3rem .45rem; font:inherit; font-size:.85rem; }
 .first-run-unit-label-help { flex-basis:100%; font-size:.72rem; color:var(--muted); }
 .first-run-unit-label-input:focus-visible,.first-run-unit-label-save:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
+
+/* Result grouping; captions use the existing ink-3 role, --ink-muted. */
+.prompt-coaching-result-summary { display:grid; gap:14px; min-width:0; }
+.prompt-coaching-result-summary > *, .prompt-coaching-change > * { min-width:0; }
+.prompt-coaching-result-summary .eyebrow, .prompt-coaching-change .eyebrow { color:var(--ink-muted); text-transform:lowercase; }
+.prompt-coaching-success { display:grid; gap:8px; }
+.coaching-result-status,.coaching-result-status-label { color:var(--ink-muted); text-transform:lowercase; }

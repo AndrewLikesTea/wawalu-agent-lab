@@ -16,12 +16,12 @@
 //      answer. Answer, then benchmark, then the one thing to change; rubric
 //      detail and reason codes live behind a disclosure.
 //   2. **Nothing is signalled by tint alone.** Every state carries a word, and
-//      a shape beside it. The letter itself is `aria-hidden`: the line under it
-//      says the same thing in words, and a screen reader that read both would
+//      a shape beside it. The numeral is `aria-hidden`: the line under it
+//      says the same score in words, and a screen reader that read both would
 //      announce the grade twice.
 //   3. **A refusal is a state, not an empty panel.** Every reason code the
 //      contract can return renders its own title, its recovery guidance, and a
-//      focus move to the control that acts on it — and marks the field invalid
+//      explicit edit control — and marks the field invalid
 //      so the guidance is part of the field's accessible description.
 //   4. **Nothing pasted is ever written back to the document.** The contract
 //      returns numbers, identifiers, and static copy only, and this module
@@ -385,6 +385,12 @@ export function applyPromptCoaching(doc, result, { change = null } = {}) {
   // A refusal has no revised grade to compare, so it keeps whatever baseline the
   // caller holds and claims no movement.
   store.change = result.scored ? change : null;
+  if (store.change && result.benchmark.score === 100) {
+    store.change = { ...change, action: {
+      title: "No change needed — use this prompt as written.",
+      guidance: "The prompt fully meets this rubric.", rewrite: null, control: null,
+    } };
+  }
   // A new result always opens closed: the reader asked a question, and the
   // answer to it is three lines, not a rubric.
   section.dataset.expanded = "false";
@@ -398,6 +404,7 @@ export function applyPromptCoaching(doc, result, { change = null } = {}) {
   // the change region is reached the same way every other region is: by reading
   // on. Its tabindex="-1" keeps it addressable without putting it in the tab
   // sequence.
+  announce(doc, "");
   paint(doc, section);
   return result;
 }
@@ -423,8 +430,8 @@ export const EDIT_ID = "prompt-coaching-edit";
 /**
  * Drop the previous result and the previous change before a new grade starts, so
  * nothing on screen can be read as the answer to the question just asked. The
- * polite status line is the one loading label: the body is emptied and hidden
- * rather than given a second, unannounced copy of the same sentence.
+ * polite status line announces loading once; the body explains what is being
+ * checked without showing a stale score or an invented recommendation.
  */
 export function markPromptCoachingLoading(doc) {
   const section = byId(doc, SECTION_ID);
@@ -438,8 +445,10 @@ export function markPromptCoachingLoading(doc) {
   paintChange(doc, section);
   const body = byId(doc, RESULT_ID);
   if (body) {
-    body.replaceChildren();
-    body.hidden = true;
+    body.replaceChildren(element(doc, "h3", "eyebrow", "Grading in progress"),
+      element(doc, "p", "prompt-coaching-score-explanation",
+        "Checking intent, efficiency, and model fit. Your score and first recommended change will appear here."));
+    body.hidden = false;
     body.setAttribute("aria-busy", "true");
   }
   markField(doc, false);
@@ -522,19 +531,19 @@ function paint(doc, section) {
     body.replaceChildren(recoveryBlock(doc, result));
     markField(doc, true);
     announce(doc, `Not graded. ${result.recovery.title} ${result.recovery.guidance}`);
-    byId(doc, result.recovery.control)?.focus?.();
+    // The live region announces the refusal; Edit offers an explicit focus move.
     return;
   }
 
   delete section.dataset.reason;
   section.dataset.grade = result.benchmark.grade;
+  const summary = element(doc, "section", "prompt-coaching-result-summary");
+  summary.setAttribute("aria-label", "Prompt result and first recommended change");
+  summary.append(element(doc, "h3", "eyebrow", "Graded result"),
+    answerBlock(doc, result), benchmarkBlock(doc, result),
+    result.benchmark.score === 100 ? successBlock(doc) : improvementBlock(doc, result.improvement));
   body.replaceChildren(
-    answerBlock(doc, result),
-    benchmarkBlock(doc, result),
-    // Exactly one next move on the surface. When a comparison is painted above,
-    // the prioritised move is its own — it knows the revision regressed or that
-    // the same weakness went unaddressed, and this block does not.
-    ...(change ? [] : [improvementBlock(doc, result.improvement)]),
+    ...(change ? [] : [summary]),
     recommendationBlock(doc, result.recommendation),
     disclosure(doc, section, result),
   );
@@ -543,7 +552,9 @@ function paint(doc, section) {
   // reader who is not looking at the page needs the answer before the letter.
   // After a re-grade the change leads instead: they already heard the answer
   // once, and what they pressed the button to find out is whether it moved.
-  announce(doc, change
+  announce(doc, result.benchmark.score === 100
+    ? "Overall score: 100 / 100. Rubric fully met. No change needed; use this prompt as written."
+    : change
     ? `${change.announcement} ${result.answer}`
     : `${result.answer} ${result.benchmark.text} `
       + `Do this first: ${result.improvement.title}`);
@@ -601,13 +612,18 @@ function changeNodes(doc, section, model) {
   const status = element(doc, "p", "prompt-coaching-change-status");
   status.append(shapeSpan(doc, model.shape),
     element(doc, "strong", "prompt-coaching-change-status-word", model.statusWord));
+  const result = state(section).result;
   const nodes = [heading, status];
+  if (result?.scored && model.status !== REVISION_STATUS.pending) nodes.push(answerBlock(doc, result), benchmarkBlock(doc, result));
   if (model.reason) {
     nodes.push(element(doc, "p", "prompt-coaching-change-reason", model.reason));
   }
   if (model.scores.length) nodes.push(changeScores(doc, model.scores));
   if (model.delta) nodes.push(changeDelta(doc, model));
   if (model.notices.length) nodes.push(changeNotices(doc, model.notices));
+  if (model.status !== REVISION_STATUS.pending) {
+    nodes.push(result?.benchmark.score === 100 ? successBlock(doc) : changeAction(doc, model.action));
+  }
   if (model.basis) {
     const basis = element(doc, "p", "prompt-coaching-basis");
     basis.append(element(doc, "strong", "prompt-coaching-basis-label", model.basis.label),
@@ -617,7 +633,6 @@ function changeNodes(doc, section, model) {
   if (model.provenance) {
     nodes.push(element(doc, "p", "prompt-coaching-change-provenance", model.provenance));
   }
-  nodes.push(changeAction(doc, model.action));
   if (model.criteria) nodes.push(criteriaDisclosure(doc, section, model.criteria));
   return nodes;
 }
@@ -681,7 +696,7 @@ function changeAction(doc, action) {
   title.append(shapeSpan(doc, "▶"),
     element(doc, "span", "prompt-coaching-change-action-words", action.title));
   block.append(
-    element(doc, "h4", "eyebrow", "Do this next"),
+    element(doc, "h4", "eyebrow", "First recommended change"),
     title,
     element(doc, "p", "prompt-coaching-change-action-guidance", action.guidance),
   );
@@ -748,8 +763,8 @@ function benchmarkBlock(doc, result) {
   const block = element(doc, "div", "prompt-coaching-benchmark");
   block.dataset.grade = result.benchmark.grade;
 
-  // Decorative: the line below repeats it in words.
-  const letter = element(doc, "p", "prompt-coaching-letter", result.benchmark.grade);
+  // The stat numeral is repeated in the explicitly labelled score sentence.
+  const letter = element(doc, "p", "prompt-coaching-letter", result.benchmark.scoreText);
   letter.setAttribute("aria-hidden", "true");
 
   const figure = element(doc, "div", "prompt-coaching-figure");
@@ -766,6 +781,14 @@ function benchmarkBlock(doc, result) {
   return block;
 }
 
+function successBlock(doc) {
+  const block = element(doc, "div", "prompt-coaching-success");
+  block.append(element(doc, "h3", "eyebrow", "No change needed"),
+    element(doc, "p", "prompt-coaching-improvement-title", "Rubric fully met — use this prompt as written."),
+    element(doc, "p", "prompt-coaching-score-explanation", "100 / 100 is the highest overall score. This rubric does not guarantee a model’s answer."));
+  return block;
+}
+
 function improvementBlock(doc, improvement) {
   const block = element(doc, "div", "prompt-coaching-improvement");
   block.dataset.available = String(improvement.available);
@@ -774,7 +797,7 @@ function improvementBlock(doc, improvement) {
   title.append(shapeSpan(doc, improvement.available ? "▶" : "◇"),
     element(doc, "span", "prompt-coaching-improvement-words", improvement.title));
   block.append(
-    element(doc, "h3", "eyebrow", "Do this first"),
+    element(doc, "h3", "eyebrow", "First recommended change"),
     title,
     element(doc, "p", "prompt-coaching-improvement-guidance", improvement.guidance),
   );

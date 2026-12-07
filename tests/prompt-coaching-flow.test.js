@@ -272,7 +272,7 @@ test("the rubric detail starts closed and the toggle keeps focus when it opens",
   }
 });
 
-test("grading nothing explains the recovery, marks the field, and moves focus to it", async () => {
+test("grading nothing announces recovery once and preserves focus", async () => {
   const page = await openCoachingPage();
   try {
     const { document } = page;
@@ -290,12 +290,12 @@ test("grading nothing explains the recovery, marks the field, and moves focus to
     assert.ok(textOf(recovery).includes("There is nothing to grade yet."));
 
     // The guidance is part of the field's accessible description, so a screen
-    // reader reads it when focus lands — which is where focus was just sent.
+    // reader reads it when they choose to return to the field.
     const field = byId(document, "prompt-coaching-input");
     assert.equal(field.getAttribute("aria-invalid"), "true");
     assert.equal(field.getAttribute("aria-describedby"),
       "prompt-coaching-hint prompt-coaching-recovery-guidance");
-    assert.equal(document.activeElement.id, "prompt-coaching-input");
+    assert.equal(document.activeElement.id, "prompt-coaching-grade");
     assert.match(textOf(byId(document, "prompt-coaching-live")), /^Not graded\./);
   } finally {
     page.restore();

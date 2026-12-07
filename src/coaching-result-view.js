@@ -298,8 +298,13 @@ export function renderCoachingResult(doc, model, {
     regionLevel = headingLevel + 1;
   }
 
+  const summary = element(doc, "div", "prompt-coaching-result-summary");
+  summary.setAttribute("role", "region");
+  summary.setAttribute("aria-label", "Result summary");
+  root.append(summary);
   for (const region of model.regions) {
-    root.append(BLOCKS[region.kind](doc, region, regionLevel, idPrefix));
+    const parent = region.disclosure ? root : summary;
+    parent.append(BLOCKS[region.kind](doc, region, regionLevel, idPrefix));
   }
   return root;
 }
