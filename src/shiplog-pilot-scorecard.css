@@ -16,3 +16,15 @@
 #shiplog-evaluation-brief { overflow-wrap:anywhere; }
 #shiplog-evaluation-brief .share-button,
 #shiplog-pilot-scorecard .share-button { max-width:100%; min-height:44px; white-space:normal; line-height:1.4; }
+/* Results use the same reading order on narrow screens and with zoom. */
+#shiplog-pilot-results { overflow-wrap:anywhere; }
+#pilot-results-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+#pilot-results-fields fieldset { min-width:0; margin:0; padding:16px; border:1px solid #b9cec4; }
+#pilot-results-fields legend { font-weight:700; }
+#pilot-results-fields label { display:block; margin:12px 0 6px; }
+#shiplog-pilot-results textarea { width:100%; box-sizing:border-box; font:inherit; padding:10px; }
+#pilot-results-text { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+#shiplog-pilot-results :is(textarea,button,a):focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
+#shiplog-pilot-results .share-button { min-height:44px; max-width:100%; white-space:normal; }
+#shiplog-pilot-results button:disabled { opacity:.6; }
+@media(max-width:640px) { #pilot-results-fields { grid-template-columns:1fr; } }

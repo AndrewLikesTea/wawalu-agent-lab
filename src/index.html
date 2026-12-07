@@ -968,6 +968,32 @@
         </div>
       </section>
 
+      <section class="hero-proof" id="shiplog-pilot-results" aria-labelledby="pilot-results-title">
+        <h2 id="pilot-results-title">Your pilot results</h2>
+        <p>Record your own observations for the four evaluation areas above. Fields start blank; no outcome or target is assumed. Include the sample size, timing method, or review dates that apply. Partial entries are welcome: observations without a basis are labeled “Not provided by evaluator” in the summary; a basis alone is saved but is not evidence in the summary.</p>
+        <p id="pilot-results-boundary">Pilot entries are saved only in this browser’s local storage, separately from your Shiplog records. Reload restores saved entries in this browser; they do not sync to another device. Clearing browser data removes them. Nothing is sent or attached to a follow-up automatically. Copying puts the summary on your clipboard for you to share.</p>
+        <p id="pilot-results-unavailable">The pilot results editor requires JavaScript. You can use the blank scorecard above offline.</p>
+        <div id="pilot-results-controls" hidden>
+          <div id="pilot-results-fields"></div>
+          <div class="share-control">
+            <button class="share-button" id="clear-pilot-results" type="button">Clear all pilot results from this browser</button>
+            <button class="share-button" id="copy-pilot-results" type="button" disabled>Copy my pilot summary</button>
+          </div>
+          <p>Copy becomes available after you enter an observation.</p>
+          <div id="pilot-results-summary" hidden>
+            <h3>Buyer-authored pilot summary</h3>
+            <pre id="pilot-results-text"></pre>
+            <a class="text-link" id="pilot-results-follow-up" href="#site-footer-panel">Discuss a Shiplog pilot</a>
+            <p>This opens the existing follow-up form with “A pilot evaluation” selected. Your observations are not sent, attached, or transferred to the form.</p>
+          </div>
+          <div id="pilot-results-fallback" hidden>
+            <label for="pilot-results-manual">Pilot summary for manual copying</label>
+            <textarea id="pilot-results-manual" rows="10" readonly></textarea>
+          </div>
+        </div>
+        <p id="pilot-results-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+
       <!-- THE COUNTS FROM THIS BROWSER, AS PASTEABLE TEXT (#2582).
            The brief and the scorecard above are fixed editorial text and say so;
            neither can tell a buyer how much is actually in the log. This block
@@ -1501,6 +1527,7 @@
     <script type="module" src="/shiplog-evaluation-brief.js"></script>
     <script type="module" src="/evaluation-team-summary.js"></script>
     <script type="module" src="/shiplog-pilot-scorecard.js"></script>
+    <script type="module" src="/shiplog-pilot-results.js"></script>
     <script type="module" src="/homepage-bootstrap.js"></script>
     <script type="module" src="/shiplog-export-page.js"></script>
     <script type="module" src="/shiplog-import-page.js"></script>
