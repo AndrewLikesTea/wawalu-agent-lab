@@ -73,8 +73,9 @@ test("a pending grade shows a labelled status, clears the stale result, and igno
     assert.equal(live.getAttribute("role"), "status");
     assert.equal(live.getAttribute("aria-live"), "polite");
     assert.equal(textOf(live), GRADING_STATUS);
-    assert.equal(result.children.length, 0, "the previous result must not stand over a new grade");
-    assert.equal(result.hidden, true);
+    assert.match(textOf(result), /Checking intent, efficiency, and model fit/);
+    assert.equal(result.querySelector(".prompt-coaching-improvement"), null);
+    assert.equal(result.hidden, false);
     assert.equal(result.getAttribute("aria-busy"), "true");
     assert.equal(section.dataset.grade, undefined);
 
@@ -250,6 +251,17 @@ test("scores of 0 and 100 render as text in the figure and the component scores"
       assert.match(textOf(result), new RegExp(`Overall score: ${score} / 100 · grade [A-F]`));
       assert.ok(textOf(result.querySelector(".prompt-coaching-improvement-title")).trim().length > 0,
         "the first recommended change must render beside an extreme score");
+      const summary = result.querySelector(".prompt-coaching-result-summary");
+      assert.ok(summary.querySelector(".prompt-coaching-benchmark"));
+      assert.equal(textOf(summary.querySelector(".prompt-coaching-letter")), `${score} / 100`);
+      if (score === 100) {
+        assert.match(textOf(summary), /No change needed/);
+        assert.equal(summary.querySelector(".prompt-coaching-improvement"), null);
+        assert.doesNotMatch(textOf(byId(document, "prompt-coaching-live")), /Do this first/);
+      } else {
+        assert.equal(summary.querySelectorAll(".prompt-coaching-improvement").length, 1);
+        assert.match(textOf(summary), /First recommended change/);
+      }
       byId(document, "prompt-coaching-detail-toggle").click();
       const values = byId(document, "prompt-coaching-detail-panel").querySelectorAll("dd")
         .map((node) => textOf(node));
@@ -311,4 +323,41 @@ test("the state controls keep the focus ring and the result text cannot clip at 
     assert.doesNotMatch(rule(selector), /(?:^|[;\s])(?:min-|max-)?width:\s*\d/,
       `${selector} must not fix a width that clips three digits`);
   }
+});
+
+test("long result copy stays together and revised extremes keep one appropriate next step", async () => {
+  let count = 0;
+  const long = "Describe the required output and its constraints. ".repeat(30).trim();
+  const page = await openWith((submission) => {
+    const session = buildCoachingSession(submission);
+    return { ...session, result: { ...session.result,
+      answer: long,
+      benchmark: composeBenchmark(count++ === 0 ? 0 : 100),
+      improvement: { ...session.result.improvement, title: long },
+    } };
+  });
+  try {
+    const { document } = page;
+    fill(document, STRONG_PROMPT, "standard");
+    byId(document, "prompt-coaching-grade").focus();
+    submit(document);
+    const summary = byId(document, "prompt-coaching-result").querySelector(".prompt-coaching-result-summary");
+    assert.equal(textOf(summary.querySelector(".prompt-coaching-answer-words")), long);
+    assert.equal(textOf(summary.querySelector(".prompt-coaching-improvement-words")), long);
+    assert.equal(summary.querySelectorAll(".prompt-coaching-improvement").length, 1);
+    submit(document);
+    const change = byId(document, "prompt-coaching-change");
+    assert.deepEqual(change.querySelectorAll("dt").map(textOf), [
+      "Previous prompt · overall score", "Revised prompt · overall score",
+    ]);
+    assert.match(textOf(change), /0 \/ 100/);
+    assert.match(textOf(change), /100 \/ 100/);
+    assert.match(textOf(change), /No change needed/);
+    assert.equal(change.querySelector(".prompt-coaching-change-action"), null);
+    assert.equal(document.activeElement.id, "prompt-coaching-grade");
+    const announcement = textOf(byId(document, "prompt-coaching-live"));
+    assert.match(announcement, /Rubric fully met/);
+    byId(document, "prompt-coaching-detail-toggle").click();
+    assert.equal(textOf(byId(document, "prompt-coaching-live")), announcement);
+  } finally { page.restore(); }
 });

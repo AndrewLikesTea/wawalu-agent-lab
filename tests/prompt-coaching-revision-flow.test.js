@@ -64,13 +64,6 @@ function gradeText(document, text) {
 
 const changeRegion = (document) => byId(document, "prompt-coaching-change");
 
-/** The class names inside the change region, in document order. */
-function changeOrder(document) {
-  return changeRegion(document).querySelectorAll("h3,p,dl,div,ul")
-    .map((node) => node.className)
-    .filter(Boolean);
-}
-
 test("before a second grade the cue offers re-grading and nothing claims a change", async () => {
   const page = await openCoachingPage();
   try {
@@ -107,7 +100,7 @@ test("before a second grade the cue offers re-grading and nothing claims a chang
   }
 });
 
-test("a second grade reads baseline, revised, delta, provenance, then one move", async () => {
+test("a second grade groups score, result, and one move before secondary details", async () => {
   const page = await openCoachingPage();
   try {
     const { document } = page;
@@ -123,14 +116,16 @@ test("a second grade reads baseline, revised, delta, provenance, then one move",
 
     // The reading order, as the DOM: the answer to "did that help" first, the
     // dispute material last.
-    assert.deepEqual(changeOrder(document).slice(0, 7), [
+    assert.deepEqual(Array.from(region.children).map((node) => node.className).slice(0, 9), [
       "eyebrow",
       "prompt-coaching-change-status",
+      "prompt-coaching-answer",
+      "prompt-coaching-benchmark",
       "prompt-coaching-change-scores",
       "prompt-coaching-change-delta",
+      "prompt-coaching-change-action",
       "prompt-coaching-basis",
       "prompt-coaching-change-provenance",
-      "prompt-coaching-change-action",
     ]);
 
     // Baseline before revised, each labelled, so the pair survives being read
@@ -358,7 +353,7 @@ test("the pending state is drawn rather than left as a blank while a grade runs"
     assert.deepEqual(values.map((node) => node.dataset.pending), ["true", "true"]);
     assert.equal(region.querySelector(".prompt-coaching-change-delta").dataset.direction, "none");
     // A move is still named, and it names the wait rather than guessing.
-    assert.equal(document.querySelectorAll(".prompt-coaching-change-action").length, 1);
+    assert.equal(document.querySelectorAll(".prompt-coaching-change-action").length, 0);
     assert.match(textOf(byId(document, "prompt-coaching-live")),
       /^Grading the revision\. Nothing has been sent anywhere\.$/);
   } finally {

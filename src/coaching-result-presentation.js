@@ -245,7 +245,7 @@ function gradeRegion(status, session, notices) {
     shape: SHAPE_BY_STATUS[status],
     // The big glyph, decorative in the DOM: `statusValue` and `answer` below
     // say the same thing in words, and a reader hearing both hears it twice.
-    mark: scoreOk ? benchmark.grade : null,
+    mark: scoreOk ? benchmark.scoreText : null,
     statusLabel: "Status",
     statusValue: STATUS_LABEL[status],
     answer: graded
@@ -343,6 +343,12 @@ function actionRegion(status, session) {
       worth: null,
       control: recovery.control,
     });
+  }
+  if (session.result.benchmark.score === 100) {
+    return Object.freeze({ ...region, heading: "No change needed", available: false,
+      shape: "●", title: "Rubric fully met — use this prompt as written.",
+      guidance: "100 / 100 is the highest overall score. This rubric does not guarantee a model’s answer.",
+      rewrite: null, worth: null, control: null });
   }
   const improvement = session.result.improvement;
   return Object.freeze({
