@@ -201,7 +201,10 @@ test("Social: the reporting route sits outside the composer and points at the ex
   // re-list what pressing it asks for (#2626).
   assert.equal(main.split(REPORT_STEPS[1]).length - 1, 1, "Social describes what the report form asks for other than exactly once");
   const terms = textOf(id("post-consequence"));
-  assert.doesNotMatch(terms, /after review|may remove|review/i, "the publishing terms restate the reporting explanation's review process");
+  // Since #3277 the terms say what Report post is for ("to ask the Wawalu team to
+  // review it"), so the bare word is allowed; the process and outcome are not.
+  assert.doesNotMatch(terms, /after review|may remove|review each|decides/i, "the publishing terms restate the reporting explanation's review process");
+  assert.doesNotMatch(terms, /Anyone can select Report post on it/, "Social's terms keep the retired reporting sentence");
 });
 
 // #2932. The explanation was one paragraph of eight sentences. It is a headed
@@ -302,7 +305,7 @@ const SELF_SERVICE = /A published post is public and cannot be edited or deleted
 // Its own sentence since #2734, so the capital is not fixed: the terms before it
 // are the bytes the shared post page renders too, and the clause split off them
 // because that page draws a Report post button in one of its four states.
-const REMOVAL_PATH = /[Aa]nyone can select Report post on it\./;
+const REMOVAL_PATH = /Any visitor can select Report post on a published post to ask the Wawalu team to review it\./;
 // A promise of removal, and a second name for the one actor the site has.
 const OVERPROMISES = [/will be removed/i, /will remove/i, /we remove/i, /guarantee/i];
 const RIVAL_ACTORS = [/moderator/i, /\badmin\b/i, /support team/i, /\bstaff\b/i];
@@ -361,7 +364,7 @@ test("People: the helper points at the terms instead of restating them, once the
   assert.ok(helper.trim().endsWith(
     "A published post is public and cannot be edited or deleted by the person who published it. "
     + "To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. "
-    + "Anyone can select Report post on it. "
+    + "Any visitor can select Report post on a published post to ask the Wawalu team to review it. "
     + "Do not include customer or production data."),
   `People's helper no longer states both halves of the distinction: ${helper}`);
   assert.ok(helper.includes(REPORT_POST_LABEL), `People names the reporting control something other than "${REPORT_POST_LABEL}"`);

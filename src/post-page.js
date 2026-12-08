@@ -43,7 +43,7 @@ const INVITATION_COPY = "Select Copy link to this post above, then paste the lin
 // Social's and People's reporting clause, in their bytes, closing the terms
 // sentence in #post-published-terms on the same rule: only beside a drawn
 // Report post button (#2942). OWN_POST_REMOVAL rides on the same rule (#3115).
-const TERMS_REPORT = "Anyone can select Report post on it.";
+const TERMS_REPORT = "Any visitor can select Report post on a published post to ask the Wawalu team to review it.";
 
 async function fetchLivePost(id) {
   const response = await fetch(`/api/social-posts/${encodeURIComponent(id)}`, { cache: "no-store", headers: { accept: "application/json" } });

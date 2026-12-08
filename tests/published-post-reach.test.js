@@ -158,7 +158,7 @@ test("the wordings these replaced are gone from all three pages", async (t) => {
 // Publish post and People says it in the helper that hands a reader to that
 // composer; both pages draw a Report post button on every card they render.
 test("the reporting clause stays on the two pages that always draw the control", async () => {
-  const CLAUSE = "Anyone can select Report post on it.";
+  const CLAUSE = "Any visitor can select Report post on a published post to ask the Wawalu team to review it.";
   for (const file of ["social.html", "profile.html"]) {
     const markup = await read(file);
     assert.equal(times(markup, CLAUSE), 1, `${file} does not state the reporting clause exactly once`);

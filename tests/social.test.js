@@ -779,7 +779,7 @@ const PUBLISH_INSTRUCTION = "Do not include customer or production data.";
 // page renders them too, and that page draws a Report post button on a loaded
 // post and on none of its three other states — so the reporting clause could not
 // travel with them and became its own sentence here.
-const PUBLISH_TERMS = `${PUBLISHED_POST_TERMS} To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. Anyone can select Report post on it.`;
+const PUBLISH_TERMS = `${PUBLISHED_POST_TERMS} To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. Any visitor can select Report post on a published post to ask the Wawalu team to review it.`;
 const PUBLISH_CONSEQUENCE = PUBLISH_TERMS + " " + PUBLISH_INSTRUCTION;
 // The four sentences this replaced. They stacked two facts a reader had to add
 // up — public, and permanent — and then a third about reporting, and the first
@@ -789,6 +789,7 @@ const RETIRED_CONSEQUENCE = [
   "Anyone who visits Shiplog can read your post, its image, and the display name you publish it with.",
   "You cannot edit or delete your own post after you publish it",
   "Anyone can select Report post on a published post.",
+  "Anyone can select Report post on it.",
 ];
 
 test("the intro scopes the demo promise to the seeded posts, and the composer states the cost once", async (t) => {
@@ -1206,7 +1207,7 @@ test("the display name field explains where the name appears and that it cannot 
   // display name a second time (#2648) — a published post is public, and what
   // the name rides along with is this sentence's to say.
   assert.match(textOf(page.document.querySelector("#post-consequence")),
-    /^A published post is public and cannot be edited or deleted by the person who published it\. To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”\. Anyone can select Report post on it\./);
+    /^A published post is public and cannot be edited or deleted by the person who published it\. To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”\. Any visitor can select Report post on a published post to ask the Wawalu team to review it\./);
   assert.doesNotMatch(textOf(page.document.querySelector("#post-consequence")), /display name/,
     "the consequence names the display name again, in a second wording of this field's hint");
   assert.equal(page.document.querySelectorAll(".publish-consequence").length, 1);
