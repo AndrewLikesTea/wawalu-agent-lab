@@ -77,15 +77,31 @@
         <p class="hint" id="releases-demo-description">Opens the Shiplog follow-up form below with “A product demonstration” selected. A person on the Wawalu team replies by email, usually within two working days.</p>
       </section>
 
-      <!-- Confirmation details are rendered only after repository verification. -->
+      <!-- Repository evidence survives script and verification failures. -->
       <section class="shiplog-proof shiplog-real" id="repository-proof" aria-labelledby="repository-proof-title" data-state="checking">
         <div class="shiplog-proof-heading">
           <h2 id="repository-proof-title" tabindex="-1">Real decision from Shiplog's repository</h2>
           <span class="badge badge-repository">Repository record</span>
         </div>
-        <p class="shiplog-proof-note" id="repository-proof-status" role="status" aria-live="polite" aria-atomic="true">Checking repository record</p>
-        <div id="repository-proof-record"></div>
-        <button class="empty-action" id="repository-proof-retry" type="button" hidden>Retry repository verification</button>
+        <div id="repository-proof-record">
+          <p class="shiplog-proof-note">Shiplog product-development proof. This decision comes from Shiplog’s own public development history. It is not invented, and not data from any team using Shiplog. It is not a customer outcome or testimonial.</p>
+          <dl class="shiplog-proof-facts">
+            <div><dt>Decision</dt><dd>Mark every record row with whose record it is</dd></div>
+            <div><dt>Decision status</dt><dd>Accepted</dd></div>
+            <div><dt>Decision owner</dt><dd>Mina</dd></div>
+            <div><dt>Source repository</dt><dd>AndrewLikesTea/wawalu-agent-lab on GitHub</dd></div>
+            <div><dt>Recorded build</dt><dd>Commit 28b2398ff49c, which merged pull request #2547</dd></div>
+          </dl>
+          <p class="shiplog-proof-note">Last verified 25 September 2026.</p>
+          <p class="shiplog-proof-note">This describes a recorded build, not the deployment running now.</p>
+          <div class="shiplog-proof-share">
+            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547">Open pull request #2547, the source of this decision, on GitHub</a>
+            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/commit/28b2398ff49c1026182305c85b8a2ed715069ab6">Open commit 28b2398ff49c, the recorded build, on GitHub</a>
+            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/blob/a1dc0a2dd45b24f8c114dfabed2a31f095f75557/src/build-stamp.js">Inspect the recorded build stamp on GitHub</a>
+          </div>
+        </div>
+        <p class="shiplog-proof-note" id="repository-proof-status" role="status" aria-live="polite" aria-atomic="true">Repository verification pending: checking the bundled record against the recorded build. The running build has not been verified.</p>
+        <button class="empty-action" id="repository-proof-retry" type="button" aria-disabled="true">Retry repository verification</button>
         <noscript><p class="shiplog-proof-note">Enable JavaScript to verify the repository record.</p></noscript>
       </section>
 
