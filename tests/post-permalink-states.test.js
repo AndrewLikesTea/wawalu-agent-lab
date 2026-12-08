@@ -1004,7 +1004,7 @@ test("the onward row offers the feed, the display name and a post of your own", 
 // a clause promising one could not travel with them. What stays Social's alone is
 // this whole paragraph — its id, its class, the reporting clause and the
 // instruction to a publisher.
-const CONSEQUENCE = "A published post is public and cannot be edited or deleted by the person who published it. To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. Anyone can select Report post on it. Do not include customer or production data.";
+const CONSEQUENCE = "A published post is public and cannot be edited or deleted by the person who published it. To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. Any visitor can select Report post on a published post to ask the Wawalu team to review it. Do not include customer or production data.";
 const consequencesIn = (html) => [...html.matchAll(/<p class="[^"]*publish-consequence[^"]*"[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1].replace(/<[^>]+>/g, ""));
 
 test("the publication consequence is said once, at the button that publishes", async () => {
@@ -1037,7 +1037,7 @@ test("the publication consequence is said once, at the button that publishes", a
   assert.equal(post.includes(CONSEQUENCE), false, "the permalink must not repeat the whole paragraph unclassed");
   assert.equal(post.split(PUBLISHED_POST_TERMS).length - 1, 1,
     "the permalink must state the terms of publishing exactly once, in the shared wording");
-  assert.equal(post.includes("Anyone can select Report post on it."), false,
+  assert.equal(post.includes("Any visitor can select Report post on a published post to ask the Wawalu team to review it."), false,
     "the permalink promises a Report post control it draws in one of its four states");
 
   // It stands ahead of the control it is about, and the button names it, so it

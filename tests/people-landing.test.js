@@ -1733,6 +1733,7 @@ const RETIRED_CONTRACT = [
   "Anyone who visits Shiplog can read your post, its image, and the display name you publish it with.",
   "You cannot edit or delete your own post after you publish it",
   "Anyone can select Report post on a published post.",
+  "Anyone can select Report post on it.",
 ];
 // What both pages say instead: the same conditions, shorter, in one wording. It
 // used to be "Social’s publishing terms state the rest" here, a name Social's
@@ -1744,7 +1745,7 @@ const RETIRED_CONTRACT = [
 const PUBLISH_CONDITIONS = [
   "A published post is public",
   "cannot be edited or deleted by the person who published it",
-  "Anyone can select Report post on it",
+  "Any visitor can select Report post on a published post to ask the Wawalu team to review it",
   PUBLISH_INSTRUCTION,
 ];
 // Four sentences since #2734, where there were two. Who reads a published post
@@ -1755,7 +1756,7 @@ const PUBLISH_CONDITIONS = [
 // with them.
 const COMPOSER_CONSEQUENCE = "A published post is public and cannot be edited or deleted by the person who published it. "
   + "To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. "
-  + "Anyone can select Report post on it. "
+  + "Any visitor can select Report post on a published post to ask the Wawalu team to review it. "
   + PUBLISH_INSTRUCTION;
 // Social says who can read a published post in the storage block above its
 // composer; People says it here, because this paragraph is the whole of what

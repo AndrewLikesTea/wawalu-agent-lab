@@ -54,7 +54,7 @@ const NEARBY_INVITATION = { People: documents.People };
 const PEOPLE_CONSEQUENCE =
   "A published post is public and cannot be edited or deleted by the person who published it. "
   + "To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. "
-  + "Anyone can select Report post on it. "
+  + "Any visitor can select Report post on a published post to ask the Wawalu team to review it. "
   + "Do not include customer or production data.";
 // The longer second-person sentences this replaced, retired from every page.
 const RETIRED_WORDINGS = [

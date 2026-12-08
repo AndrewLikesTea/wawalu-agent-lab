@@ -6,9 +6,9 @@
 // reports with reason `no_build_stamp`.
 export const BUILD_STAMP = Object.freeze({
   schemaVersion: 1,
-  commitSha: "c98f605843cf9ef54643f7a2b031d0bf12294ce7",
-  commitSubject: "Agent: Mina — Keep Releases’ repository proof inspectable while verification is pending (#3274)",
-  builtAt: "2026-12-08T10:11:24.486Z",
+  commitSha: "dd644102470a7eac5f2574ac066cd3b1f866fb99",
+  commitSubject: "Agent: Jude — Stop labeling the recorded build date on Releases as \"Last verified\" (#3276)",
+  builtAt: "2026-12-08T12:14:38.940Z",
 });
 
 export default BUILD_STAMP;

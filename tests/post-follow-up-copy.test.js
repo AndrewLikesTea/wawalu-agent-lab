@@ -13,7 +13,7 @@ import { PUBLISHED_POST_TERMS } from "../src/social.js";
 // cannot drift from their bytes (#2942).
 // The removal route sits right after the terms on every page that says them
 // (#3115), in one wording.
-const REPORT_CLAUSE = "Anyone can select Report post on it.";
+const REPORT_CLAUSE = "Any visitor can select Report post on a published post to ask the Wawalu team to review it.";
 const REMOVAL = "To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”.";
 assert.equal(OWN_POST_REMOVAL, REMOVAL);
 assert.ok(REPORT_REASONS.some((reason) => reason.label === "Mistaken or posted in error"), "the removal route names a reason the form does not offer");
