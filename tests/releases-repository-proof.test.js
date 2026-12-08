@@ -11,6 +11,7 @@ import { bootReleases } from "../src/releases-bootstrap.js";
 import {
   LAST_VERIFIED_BUILD, LAST_VERIFIED_STAMP_COMMIT, REPOSITORY_PROOF_FAILED, REPOSITORY_PROOF_LOADED, REPOSITORY_PROOF_NOT_LIVE, repositoryProofPair, renderRepositoryProof,
 } from "../src/releases-repository-proof.js";
+import { REPOSITORY_PROOF_CHECKING, setRepositoryProofState } from "../src/repository-proof-state.js";
 import { REPOSITORY_DECISIONS } from "../src/seed-records.js";
 import { RELEASE_STORAGE_KEY } from "../src/releases.js";
 import { SHIPPED_BUILD_FAILED_NOTE } from "../src/deployed-release-view.js";
@@ -54,7 +55,7 @@ test("the real record names the decision, its status and owner, the recorded bui
   assert.equal(textOf(status), REPOSITORY_PROOF_LOADED);
   assert.equal(status.getAttribute("role"), "status");
   assert.equal(status.getAttribute("aria-live"), "polite");
-  assert.doesNotMatch(textOf(section), /customer/i);
+  assert.match(textOf(section), /not a customer outcome or testimonial/);
 
   const links = byId(page, "repository-proof-record").querySelectorAll("a");
   assert.deepEqual(links.map((link) => [link.getAttribute("href"), textOf(link)]), [
@@ -87,22 +88,26 @@ const recordOf = (page) => {
 function assertUnconfirmed(page, state) {
   const section = byId(page, "repository-proof");
   assert.equal(section.dataset.state, state);
-  assert.deepEqual(recordOf(page), ["", []]);
-  assert.doesNotMatch(textOf(section), /Last verified|Accepted|Source repository|Recorded build|Verified:|28b2398ff49c/);
+  assert.match(textOf(section), /Mark every record row with whose record it is/);
+  assert.match(textOf(section), /Shiplog product-development proof/);
+  assert.match(textOf(section), /not a customer outcome or testimonial/);
+  assert.equal(byId(page, "repository-proof-record").querySelector("a").getAttribute("href"), `${REPO}/pull/2547`);
+  assert.match(textOf(byId(page, "repository-proof-status")), /running build has not been verified/);
+  assert.equal(byId(page, "repository-proof-retry").hidden, false);
 }
 
-test("authored checking state contains no definitive claims", async (t) => {
+test("authored pending state retains evidence without claiming live confirmation", async (t) => {
   const page = await loadPage(RELEASES_PAGE, { storage: {} });
   t.after(() => page.restore());
   assertUnconfirmed(page, "checking");
-  assert.equal(textOf(byId(page, "repository-proof-status")), "Checking repository record");
-  assert.equal(byId(page, "repository-proof-retry").hidden, true);
+  assert.equal(textOf(byId(page, "repository-proof-status")), REPOSITORY_PROOF_CHECKING);
+  assert.equal(byId(page, "repository-proof-retry").hidden, false);
 });
 
 test("verification presents decision, source, build and date in reading order", async (t) => {
   const page = await openPage(t);
   const text = textOf(byId(page, "repository-proof"));
-  const labels = ["Verified:", "DecisionMark", "Source repository", "Recorded build", "Last verified"];
+  const labels = ["DecisionMark", "Source repository", "Recorded build", "Last verified", "Verified:"];
   for (let i = 1; i < labels.length; i++) assert.ok(text.indexOf(labels[i]) > text.indexOf(labels[i - 1]));
   assert.doesNotMatch(text, /Checking repository record|Error:/);
   assert.equal(byId(page, "repository-proof-retry").hidden, true);
@@ -158,7 +163,7 @@ test("page module failure offers retry and returns to checking before loading", 
 const throwing = (key) => Object.defineProperty({}, key, { get() { throw new Error(`${key} unreadable`); } });
 const logState = (page) => byId(page, "release-list-status").getAttribute("class");
 
-test("a pairing that throws mid-render fails only the repository block, which keeps its heading and hides confirmation", async (t) => {
+test("a pairing that throws mid-render fails only the repository block, which keeps its heading and evidence", async (t) => {
   const page = await loadPage(RELEASES_PAGE, { storage: {} });
   t.after(() => page.restore());
   const authored = recordOf(page);
@@ -247,12 +252,12 @@ for (const [state, open] of [
     ]) assert.ok(mainIndexOf(page, selector) > real, `${name} comes after the real decision`);
 
     // Moved, not copied: one pull request link, one short sha, one provenance line.
-    assert.equal(doc.querySelectorAll(`a[href="${REPO}/pull/2547"]`).length, verified ? 1 : 0);
+    assert.equal(doc.querySelectorAll(`a[href="${REPO}/pull/2547"]`).length, 1);
     assert.equal(doc.querySelectorAll("#repository-proof").length, 1);
     const body = textOf(byId(page, "main-content"));
-    assert.equal(body.split("28b2398ff49c").length - 1, verified ? 2 : 0, "the record row and the commit link name the sha; nothing else does");
-    assert.equal(textOf(byId(page, "repository-proof")).split("28b2398ff49c").length - 1, verified ? 2 : 0);
-    assert.equal(body.split(PROVENANCE).length - 1, verified ? 1 : 0);
+    assert.equal(body.split("28b2398ff49c").length - 1, 2, "the record row and the commit link name the sha; nothing else does");
+    assert.equal(textOf(byId(page, "repository-proof")).split("28b2398ff49c").length - 1, 2);
+    assert.equal(body.split(PROVENANCE).length - 1, 1);
     // Nothing above the coverage-gap definition may say "uncovered".
     assert.doesNotMatch(textOf(byId(page, "repository-proof")), /uncovered/i);
 
@@ -273,19 +278,47 @@ for (const [state, open] of [
 }
 
 
-test("a failed recheck removes previously verified details", async (t) => {
+test("a failed recheck preserves previously displayed evidence and source nodes", async (t) => {
   const page = await openPage(t);
+  const before = recordOf(page);
+  const source = byId(page, "repository-proof-record").querySelector("a");
+  source.focus();
   renderRepositoryProof(page.document, null);
   assertUnconfirmed(page, "failed");
+  assert.deepEqual(recordOf(page), before);
+  assert.equal(page.document.activeElement, source);
 });
 
 test("status washes, responsive wrapping and keyboard focus reuse existing styles", async () => {
   const css = await readFile(new URL("../src/releases-proof.css", import.meta.url), "utf8");
   const shared = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(css, /#repository-proof \{ min-width:0; overflow-wrap:anywhere/);
+  assert.match(css, /#repository-proof \.shiplog-proof-heading \{ flex-wrap:wrap/);
   assert.match(css, /#repository-proof-status[^}]*overflow-wrap:anywhere/);
   assert.match(css, /data-state="verified"[^}]*background:#dcefdc; color:#205d2b/);
   assert.match(css, /data-state="failed"[^}]*background:#f6dede; color:#8a2b2b/);
   assert.match(css, /@media\(max-width:520px\) \{ #repository-proof-retry\{width:100%/);
   assert.match(css, /#repository-proof-title:focus[^}]*outline:3px solid var\(--focus-ring\)/);
   assert.match(shared, /button:focus-visible[^}]*outline:3px solid var\(--focus-ring\)/);
+});
+
+
+test("every state preserves the same evidence; repeated status renders do not announce again", async (t) => {
+  const page = await loadPage(RELEASES_PAGE, { storage: {} });
+  t.after(() => page.restore());
+  const before = recordOf(page);
+  const status = byId(page, "repository-proof-status");
+  const record = byId(page, "repository-proof-record");
+  assert.equal(record.getAttribute("aria-live"), null);
+  for (const state of ["failed", "checking", "verified", "failed"]) {
+    setRepositoryProofState(page.document, state);
+    assert.deepEqual(recordOf(page), before);
+    assert.match(textOf(record), /Shiplog product-development proof/);
+    assert.match(textOf(record), /not a customer outcome or testimonial/);
+    const child = status.children[0];
+    setRepositoryProofState(page.document, state);
+    assert.equal(status.children[0], child, "unchanged status does not mutate the live region");
+  }
+  setRepositoryProofState(page.document, "verified");
+  assert.match(textOf(status), /does not verify GitHub availability or the running build/);
 });

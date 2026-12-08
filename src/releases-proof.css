@@ -213,3 +213,6 @@
 #repository-proof-retry[aria-disabled="true"] { cursor:wait; }
 #repository-proof-title:focus { outline:3px solid var(--focus-ring); outline-offset:3px; }
 @media(max-width:520px) { #repository-proof-retry{width:100%;line-height:1.3} }
+
+#repository-proof { min-width:0; overflow-wrap:anywhere; }
+#repository-proof .shiplog-proof-heading { flex-wrap:wrap; }

@@ -10,7 +10,6 @@ export { REPOSITORY_PROOF_FAILED, REPOSITORY_PROOF_LOADED } from "./repository-p
 // LAST_VERIFIED_STAMP_COMMIT, so every value shown here can be checked there.
 import { repositoryReleasePair } from "./app.js";
 import { REPOSITORY_DECISIONS } from "./seed-records.js";
-import { REPOSITORY_URL, commitUrl, pullRequestUrl, shortCommit } from "./deployed-release.js";
 
 export const LAST_VERIFIED_STAMP_COMMIT = "a1dc0a2dd45b24f8c114dfabed2a31f095f75557";
 export const LAST_VERIFIED_BUILD = Object.freeze({
@@ -36,62 +35,16 @@ export function repositoryProofPair(decisions = REPOSITORY_DECISIONS, stamp = LA
   }
 }
 
-// Build confirmation off-screen; no partial record can escape into a failed state.
+// The authored evidence is independent of this bundled-record consistency check.
+// Never replace it (or its focused source links) when verification settles.
 export function renderRepositoryProof(root, pair = repositoryProofPair()) {
-  const section = root.querySelector("#repository-proof");
-  const status = root.querySelector("#repository-proof-status");
-  const target = root.querySelector("#repository-proof-record");
-  if (!section || !status || !target) return;
-  if (!pair) {
-    setRepositoryProofState(root, "failed");
-    return;
-  }
-  const provenance = root.createElement("p");
-  provenance.setAttribute("class", "shiplog-proof-note");
-  provenance.textContent = "This decision comes from Shiplog’s own public development history. It is not invented, and not data from any team using Shiplog.";
-  const nodes = [provenance];
-  const { decision, release, pullNumber, status: decisionStatus } = pair;
-  const commit = shortCommit(release.commitSha);
-  const facts = root.createElement("dl");
-  facts.setAttribute("class", "shiplog-proof-facts");
-  for (const [term, value] of [
-    ["Decision", decision.title],
-    ["Decision status", decisionStatus[0].toUpperCase() + decisionStatus.slice(1)],
-    ["Decision owner", decision.owner],
-    ["Source repository", `${REPOSITORY_URL.replace("https://github.com/", "")} on GitHub`],
-    ["Recorded build", `Commit ${commit}, which merged pull request #${pullNumber}`],
-  ]) {
-    const row = root.createElement("div");
-    const dt = root.createElement("dt");
-    const dd = root.createElement("dd");
-    dt.textContent = term;
-    dd.textContent = value;
-    row.append(dt, dd);
-    facts.append(row);
-  }
-  nodes.push(facts);
-  for (const text of [`Last verified ${utcDay(release.createdAt)}.`, REPOSITORY_PROOF_NOT_LIVE]) {
-    const note = root.createElement("p");
-    note.setAttribute("class", "shiplog-proof-note");
-    note.textContent = text;
-    nodes.push(note);
-  }
-  const share = root.createElement("div");
-  share.setAttribute("class", "shiplog-proof-share");
-  for (const [href, text] of [
-    [pullRequestUrl(pullNumber), `Open pull request #${pullNumber}, the source of this decision, on GitHub`],
-    [commitUrl(release.commitSha), `Open commit ${commit}, the recorded build, on GitHub`],
-    [`${REPOSITORY_URL}/blob/${LAST_VERIFIED_STAMP_COMMIT}/src/build-stamp.js`, "Inspect the recorded build stamp on GitHub"],
-  ]) {
-    const link = root.createElement("a");
-    link.setAttribute("class", "shiplog-real-link");
-    link.setAttribute("href", href);
-    link.textContent = text;
-    share.append(link);
-  }
-  nodes.push(share);
-  target.replaceChildren(...nodes);
-  setRepositoryProofState(root, "verified");
+  const expected = repositoryProofPair();
+  const matches = pair && expected
+    && pair.decision.title === expected.decision.title
+    && pair.pullNumber === expected.pullNumber
+    && pair.release.commitSha === expected.release.commitSha
+    && pair.release.createdAt === expected.release.createdAt;
+  setRepositoryProofState(root, matches ? "verified" : "failed");
 }
 
 // The initial pair is synchronous; retry yields to the event loop before repeating it.
