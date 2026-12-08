@@ -613,7 +613,7 @@ test("the profile and post pages are wired, labelled, and reachable", async () =
   // the restatement #2657 took out: one sentence, no second copy of it.
   // What follows it is a different fact (#3144): a display name is a label,
   // not a profile, said beside the label rather than only under the grid.
-  assert.match(profile, /<p class="hint profile-toolbar-hint" id="profile-author-hint">\s*The list below shows only the image posts published under the selected display name\. A display name is a label on a post, not a profile or account\. Display names are not verified, and more than one publisher can use the same one\.\s*<\/p>/);
+  assert.match(profile, /<p class="hint profile-toolbar-hint" id="profile-author-hint">\s*The list below shows only the image posts published under the selected display name\. A display name is a label on a post, not a profile or account\.\s*<\/p>/);
   assert.doesNotMatch(profile, /Choose another display name to update the image-(post|page) list/,
     "the picker hint restates itself in the imperative again");
   assert.doesNotMatch(profile, /The display name is the name shown on each post\./);

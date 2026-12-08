@@ -173,13 +173,14 @@ test("the picker is read and reached before the name, the count, and the results
 });
 
 // What the grid holds, then what a display name is (#3144): a label on a post,
-// not a profile or account, unverified and shareable. A page called People reads
-// as a directory of profiles, so this is said beside the filter label, not only
-// in the caveat under the grid.
+// not a profile or account. A page called People reads as a directory of
+// profiles, so this is said beside the filter label. That nobody verifies a
+// name is said once, in the feed note, in Social's words (#3278).
 const NOT_A_PROFILE = "A display name is a label on a post, not a profile or account.";
 const NOT_VERIFIED = "Display names are not verified, and more than one publisher can use the same one.";
+const SOCIAL_CAVEAT = "Nobody owns or verifies a display name, and anyone can publish under any name.";
 const PICKER_HINT = "The list below shows only the image posts published under the selected display name. " +
-  `${NOT_A_PROFILE} ${NOT_VERIFIED}`;
+  NOT_A_PROFILE;
 
 // Read off the hydrated page, after real tiles: the authored markup pre-renders
 // the hint, so a text wait would return before anything drew.
@@ -190,7 +191,11 @@ test("a first-time visitor learns a display name is not a profile before any pos
     await waitFor(() => drawnTiles(document).length > 0, "the grid drew real tiles");
     const text = textOf(document);
     const firstTile = textOf(drawnTiles(document)[0]);
-    for (const claim of [NOT_A_PROFILE, NOT_VERIFIED]) {
+    // One caveat, worded like Social's feed note; the filter help's old variant
+    // is gone.
+    assert.equal(text.split(SOCIAL_CAVEAT).length - 1, 1, "People does not say Social's display-name caveat exactly once");
+    assert.equal(text.split(NOT_VERIFIED).length - 1, 0, "People still carries a second, differently worded caveat");
+    for (const claim of [NOT_A_PROFILE]) {
       assert.equal(text.split(claim).length - 1, 1, `the page does not say once: ${claim}`);
       const at = text.indexOf(claim);
       assert.ok(at > text.indexOf("Filter image posts by display name"), `${claim} is read before the filter it explains`);
