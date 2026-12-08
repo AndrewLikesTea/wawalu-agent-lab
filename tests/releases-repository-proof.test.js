@@ -45,9 +45,11 @@ test("the real record names the decision, its status and owner, the recorded bui
     "Decision ownerMina",
     "Source repositoryAndrewLikesTea/wawalu-agent-lab on GitHub",
     "Recorded buildCommit 28b2398ff49c, which merged pull request #2547",
-    "Last verified 25 September 2026.",
+    "Shipped on 25 September 2026.",
     REPOSITORY_PROOF_NOT_LIVE,
   ]) assert.ok(text.includes(value), value);
+  assert.match(text, /Shipped on 25 September 2026\.\s*This describes a recorded build, not the deployment running now\./, "the not-live caveat follows the date");
+  assert.doesNotMatch(text, /Last verified/);
   assert.equal(REPOSITORY_PROOF_NOT_LIVE, "This describes a recorded build, not the deployment running now.");
   assert.doesNotMatch(text, /uncovered|example|customer result[^.]*confirmed|is live/i);
 
@@ -102,12 +104,17 @@ test("authored pending state retains evidence without claiming live confirmation
   assertUnconfirmed(page, "checking");
   assert.equal(textOf(byId(page, "repository-proof-status")), REPOSITORY_PROOF_CHECKING);
   assert.equal(byId(page, "repository-proof-retry").hidden, false);
+  // While pending, only the status line and its retry may speak of verification.
+  const record = textOf(byId(page, "repository-proof-record"));
+  assert.doesNotMatch(record, /verif/i);
+  assert.match(record, /Shipped on 25 September 2026\./);
+  assert.doesNotMatch(textOf(byId(page, "repository-proof")), /Last verified/);
 });
 
 test("verification presents decision, source, build and date in reading order", async (t) => {
   const page = await openPage(t);
   const text = textOf(byId(page, "repository-proof"));
-  const labels = ["DecisionMark", "Source repository", "Recorded build", "Last verified", "Verified:"];
+  const labels = ["DecisionMark", "Source repository", "Recorded build", "Shipped on 25 September 2026", "Verified:"];
   for (let i = 1; i < labels.length; i++) assert.ok(text.indexOf(labels[i]) > text.indexOf(labels[i - 1]));
   assert.doesNotMatch(text, /Checking repository record|Error:/);
   assert.equal(byId(page, "repository-proof-retry").hidden, true);

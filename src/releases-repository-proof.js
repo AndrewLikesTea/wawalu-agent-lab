@@ -5,7 +5,7 @@ export { REPOSITORY_PROOF_FAILED, REPOSITORY_PROOF_LOADED } from "./repository-p
 //
 // Not a second fetcher: the pairing is the home page's repositoryReleasePair
 // (app.js), run over the same canonical REPOSITORY_DECISIONS and over the
-// historical build stamp the home page's "Last verified" block transcribes
+// historical build stamp the home page's repository block transcribes
 // (docs/repository-proof.md). That stamp is public and immutable at
 // LAST_VERIFIED_STAMP_COMMIT, so every value shown here can be checked there.
 import { repositoryReleasePair } from "./app.js";
