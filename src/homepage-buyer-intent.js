@@ -31,8 +31,8 @@ import { FOLLOW_UP_INTENTS, MAX_FOLLOW_UP_MESSAGE_LENGTH } from "/lead-capture.j
 /** The two a buyer chooses between, in the order the section offers them. */
 export const BUYER_INTENTS = Object.freeze(["demo", "pilot"]);
 
-// Keep the demonstration/pilot pair while allowing the storage inquiry in the form.
-export const DISCUSSION_TOPICS = Object.freeze([...BUYER_INTENTS, "security_data"]);
+// Keep the demonstration/pilot pair while allowing the other inquiries in the form.
+export const DISCUSSION_TOPICS = Object.freeze([...BUYER_INTENTS, "security_data", "availability_pricing"]);
 
 export const CHOICE_PREFIX = "Discussion topic: ";
 /** The state before anyone chooses, said rather than left blank. */
@@ -49,7 +49,9 @@ export const CARRIED_SUFFIX = "This request sends only your work email, so name 
   + " reaches you. Changing the discussion topic replaces it.";
 
 /** The same choice, where the visitor is about to type the address. */
-export const carriedLine = (intent) => `${choiceLine(intent)}. ${CARRIED_SUFFIX}`;
+const availabilityAnswer = (intent) => intent === "availability_pricing"
+  ? "Availability and cost are answered on request. " : "";
+export const carriedLine = (intent) => `${choiceLine(intent)}. ${availabilityAnswer(intent)}${CARRIED_SUFFIX}`;
 
 // THE COMPLETED-DEMO NOTE (#3236). Only the pilot link in the finished-demo
 // panel (`data-demo-note` on #evaluation-path-pilot) draws it: a visible,
@@ -127,6 +129,7 @@ export function initBuyerIntent(document) {
   const status = document.getElementById("buyer-intent-status");
   if (!choices || !choice || !status) return null;
 
+  const view = document.defaultView ?? globalThis.window;
   const panel = document.getElementById("site-footer-panel");
   const form = document.getElementById("site-footer-form");
   const email = document.getElementById("site-footer-email");
@@ -144,7 +147,7 @@ export function initBuyerIntent(document) {
   function carry(intent) {
     if (!panel || !form) return;
     carried ??= panel.insertBefore(carriedNote(document), form);
-    carried.textContent = note ? `${choiceLine(intent)}. ${DEMO_NOTE_CARRIED}` : carriedLine(intent);
+    carried.textContent = note ? `${choiceLine(intent)}. ${availabilityAnswer(intent)}${DEMO_NOTE_CARRIED}` : carriedLine(intent);
     if (!topic) {
       const field = document.createElement("div");
       field.setAttribute("class", "site-footer-field");
@@ -178,6 +181,15 @@ export function initBuyerIntent(document) {
   }
 
   function choose(intent, moveFocus = true) {
+    // Once another choice replaces this entry topic, reloading must not bring
+    // back the old pricing selection. Preserve unrelated query parameters.
+    const params = new URLSearchParams(view?.location?.search ?? "");
+    if (intent !== "availability_pricing" && params.get("discussion") === "availability_pricing") {
+      params.delete("discussion");
+      const search = params.size ? `?${params}` : "";
+      view?.history?.replaceState?.(view.history.state ?? null, "",
+        `${view.location.pathname ?? "/"}${search}${view.location.hash ?? ""}`);
+    }
     // One pressed control at a time: the pair is a choice, not two switches.
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.intent === intent));
@@ -206,7 +218,7 @@ export function initBuyerIntent(document) {
     });
   }
   // Home is fixed to Shiplog; these routes share its email-only request form.
-  for (const [id, intent] of [["hero-demonstration", "demo"], ["hero-security-inquiry", "security_data"], ["pilot-results-follow-up", "pilot"]]) {
+  for (const [id, intent] of [["hero-availability-pricing", "availability_pricing"], ["hero-demonstration", "demo"], ["hero-security-inquiry", "security_data"], ["pilot-results-follow-up", "pilot"]]) {
     const hero = document.getElementById(id);
     if (!hero || !form) continue;
     hero.addEventListener("click", (event) => {
@@ -214,14 +226,25 @@ export function initBuyerIntent(document) {
       choose(intent, false);
       // Suppress native fragment focus after landing; preserve Back and the URL.
       event.preventDefault();
-      const view = document.defaultView ?? globalThis.window;
       const href = hero.getAttribute("href");
-      if (view?.location?.hash !== href) view?.history?.pushState?.(view.history.state ?? null, "", href);
+      // A fragment href keeps the query; the pricing href replaces it.
+      if (!`${view?.location?.search ?? ""}${view?.location?.hash ?? ""}`.endsWith(href)) view?.history?.pushState?.(view.history.state ?? null, "", href);
       // Land on the topic: its name, value and note announce the preselection.
       topic?.focus({ preventScroll: true });
       form.scrollIntoView?.({ block: "start" });
     });
   }
+  // A copied URL or browser history entry carries only this explicit topic.
+  // Missing, unknown or repeated values preserve direct-entry defaults/state.
+  const restoreDiscussion = () => {
+    const values = new URLSearchParams(view?.location?.search ?? "").getAll("discussion");
+    if (values.length !== 1 || values[0] !== "availability_pricing") return;
+    choose("availability_pricing", false);
+    topic?.focus({ preventScroll: true });
+    form?.scrollIntoView?.({ block: "start" });
+  };
+  view?.addEventListener?.("popstate", restoreDiscussion);
+  restoreDiscussion();
   return { buttons, choose, drawNote };
 }
 
