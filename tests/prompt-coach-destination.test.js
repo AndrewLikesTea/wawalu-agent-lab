@@ -384,8 +384,8 @@ test("the destination reads as one page about one thing", async () => {
 
 /* --------------------- one promise, made once ------------------------------ */
 
-// The temporary retention statement appears once above the field and again
-// in the disclosure, with the same wording.
+// The temporary retention statement appears once, in the hero above the field.
+// The disclosure below says only what the coach reads (#3284).
 const PRIVACY_CLAIM = /This page temporarily keeps your prompt and grades in this browser\./g;
 
 /** Every heading rendered above the prompt field, in reading order. */
@@ -601,12 +601,14 @@ test("“Start here” names the region for a screen reader and no longer heads 
   }
 });
 
-test("the introduction and disclosure explain the same temporary browser handling", async () => {
+test("the introduction states the temporary browser handling once; the disclosure says what the coach reads", async () => {
   const { document } = await openCoach();
 
   const rendered = textOf(document.querySelector("main"));
-  assert.equal(rendered.match(PRIVACY_CLAIM)?.length, 2,
-    "temporary retention is explained in the introduction and disclosure");
+  assert.equal(rendered.match(PRIVACY_CLAIM)?.length, 1,
+    "temporary retention is explained once on the rendered page");
+  assert.equal(copyAboveTheField(document).match(PRIVACY_CLAIM)?.length, 1,
+    "the one statement is read before the prompt field");
   assert.doesNotMatch(rendered, /not sent to a model or stored/,
     "the page must not deny the temporary retention it describes");
   // The search/share preview is read before the page is, so it may not deny it either.
@@ -620,31 +622,23 @@ test("the introduction and disclosure explain the same temporary browser handlin
   assert.doesNotMatch(textOf(document.querySelector(".prompt-coaching-entry-static")),
     /stays in this browser/, "the instruction block restates where the text stays");
 
-  // The disclosure also explains what the coach reads and never reaches.
+  // The disclosure explains what the coach reads and never reaches — and,
+  // named for exactly that, no longer repeats what the page keeps.
   assert.equal(textOf(byId(document, "prompt-coaching-preview-summary")),
-    "What the coach reads and keeps");
+    "What the coach reads");
   const statements = document.querySelectorAll(".prompt-coaching-preview-static")
     .map((node) => textOf(node));
-  assert.equal(statements.length, 2,
-    "the heading promises what the coach reads and what it keeps; both are answered");
-  const [reads, keeps] = statements;
+  assert.equal(statements.length, 1, "the disclosure answers its heading once");
+  const [reads] = statements;
   assert.match(reads, /reads only the text you paste and the optional model tier/);
   assert.match(reads, /does not access your accounts, files, or customer data/);
-  assert.doesNotMatch(reads, /stays in this browser/,
-    "the disclosure must not restate where the text stays");
+  assert.doesNotMatch(textOf(byId(document, "prompt-coaching-preview")), /This page temporarily keeps/,
+    "the disclosure must not repeat the hero's storage promise");
 
-  // The second half of the heading, answered: what is kept, for how long, and
-  // the one control that ends it. The control is named by the label a visitor
-  // reads on the button — asserted here against the rendered button so the
-  // sentence cannot go on quoting a label the page stopped using.
-  assert.match(keeps,
-    /This page temporarily keeps your prompt and grades in this browser\./,
-    "the disclosure must say what the coach keeps and what ends it");
-  assert.match(keeps, /It does not upload your prompt or send it to a model\. Delete prompt and grades or leave the page to clear them\./);
+  // The hero sentence quotes the clear control by the label a visitor reads on
+  // the button, so it cannot go on naming a label the page stopped using.
   assert.equal(textOf(byId(document, "prompt-coaching-clear")), "Delete prompt and grades",
     "the kept-until sentence must quote the clear control by its rendered label");
-  assert.equal(beforeTheField, `Grade a prompt before you send it. ${keeps}`,
-    "both locations must describe the same data handling");
 });
 
 // The three invitations a visitor reads before opening anything, and the one

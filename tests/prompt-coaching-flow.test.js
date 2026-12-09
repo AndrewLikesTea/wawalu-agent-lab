@@ -490,21 +490,17 @@ test("the boundary is stated in the markup, before any script runs", async () =>
     assert.ok(preview, "the preview must ship in the page markup");
     const claims = preview.querySelectorAll(".prompt-coaching-preview-static")
       .map((node) => textOf(node));
-    assert.equal(claims.length, 2, "both halves of the heading ship in the markup");
-    const [claim, keeps] = claims;
+    assert.equal(claims.length, 1, "what the coach reads ships in the markup");
+    const [claim] = claims;
     assert.match(claim, /reads only the text you paste and the optional model tier/);
     assert.match(claim, /does not access your accounts, files, or customer data/);
-    // The keeps half is static for the same reason: how long a prompt is kept,
-    // and the control that ends it, are facts a reader needs before pasting —
+    assert.doesNotMatch(claim, /stays in this browser|temporarily keeps/);
+    assert.equal(textOf(byId(document, "prompt-coaching-preview-summary")), "What the coach reads");
+    // How long a prompt is kept, and the control that ends it, are facts a
+    // reader needs before pasting — so they ship once, in the introduction,
     // not once a script has succeeded. The clear control is named by its own
     // rendered label, which ships in the markup beside it.
-    assert.match(keeps,
-      /This page temporarily keeps your prompt and grades in this browser\./);
-    assert.match(keeps, /It does not upload your prompt or send it to a model\. Delete prompt and grades or leave the page to clear them\./);
     assert.equal(textOf(byId(document, "prompt-coaching-clear")), "Delete prompt and grades");
-    assert.doesNotMatch(keeps, /stays in this browser/);
-    // The introduction states the same temporary handling before scripts run.
-    assert.doesNotMatch(claim, /stays in this browser/);
     assert.match(textOf(byId(document, "page-tagline")),
       /This page temporarily keeps your prompt and grades in this browser\. It does not upload your prompt or send it to a model\. Delete prompt and grades or leave the page to clear them\./);
     // A privacy claim a reader can only see once JavaScript succeeds is a claim
