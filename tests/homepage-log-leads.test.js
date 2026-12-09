@@ -257,7 +257,7 @@ test("the painted front door leads with the promise, then names the log", async 
   const heroStops = sequence.filter((node) => ancestorIds(node).includes("top"));
   const example = hero.querySelector(".hero-actions").querySelectorAll("a")[1];
   assert.match(textOf(example), /complete example release/);
-  assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-demonstration"),
+  assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-demonstration"), document.getElementById("hero-availability-pricing"),
     ...document.getElementById("repository-last-verified").querySelectorAll("a"),
     // #3054: the card's route to Shiplog's own decisions, last in the card, once the log has loaded.
     document.getElementById("show-repository-decisions"), document.getElementById("hero-evaluation-link"),
