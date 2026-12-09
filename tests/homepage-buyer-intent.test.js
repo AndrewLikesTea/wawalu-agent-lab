@@ -316,7 +316,7 @@ for (const keyboard of [false, true]) {
     assert.equal(topic.getAttribute("aria-describedby"), "buyer-intent-carried");
     assert.equal(topic.getAttribute("name"), null, "the topic must never be submitted with the email");
     assert.ok(!tabSequence(document).includes(form));
-    assert.deepEqual(topic.querySelectorAll("option").map(textOf), Object.values(FOLLOW_UP_INTENTS).filter(label => [FOLLOW_UP_INTENTS.demo, FOLLOW_UP_INTENTS.pilot, FOLLOW_UP_INTENTS.security_data].includes(label)));
+    assert.deepEqual(topic.querySelectorAll("option").map(textOf), ["demo", "pilot", "security_data", "availability_pricing"].map(intent => FOLLOW_UP_INTENTS[intent]));
     tabTo(document, "buyer-intent-topic");
     pressKey(document, "ArrowDown");
     assert.equal(topic.value, "pilot");

@@ -44,7 +44,7 @@ test("homepage presents the promise, demo and proof before evaluation material",
   }
   const hero = doc.getElementById("top");
   assert.deepEqual(hero.querySelectorAll("a").map((a) => a.getAttribute("href")),
-    ["#site-footer-form", "#title", "/release.html?id=demo-r-1-3-0&example=1", "#site-footer-form", "/decision.html?id=shiplog-pr-2547", "https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547", "https://github.com/AndrewLikesTea/wawalu-agent-lab/blob/a1dc0a2dd45b24f8c114dfabed2a31f095f75557/src/build-stamp.js",
+    ["#site-footer-form", "#title", "/release.html?id=demo-r-1-3-0&example=1", "#site-footer-form", "?discussion=availability_pricing#site-footer-panel", "/decision.html?id=shiplog-pr-2547", "https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547", "https://github.com/AndrewLikesTea/wawalu-agent-lab/blob/a1dc0a2dd45b24f8c114dfabed2a31f095f75557/src/build-stamp.js",
       // #3230: the decision's full record, one new hero link.
       "/decision.html?id=shiplog-pr-2547", "#shiplog-evaluation-brief",
       // #3256: the team summary cites the same public source as plain, linked text.
@@ -54,7 +54,7 @@ test("homepage presents the promise, demo and proof before evaluation material",
     ["top", "record-history", "shiplog-entry", "shiplog-evaluation-brief", "shiplog-pilot-scorecard"]);
 });
 
-test("all three hero actions stay visible and keyboard accessible before repository proof", async (t) => {
+test("all four hero actions stay visible and keyboard accessible before repository proof", async (t) => {
   const page = await loadPage(file("index.html"));
   t.after(() => page.restore());
   const doc = page.document;
@@ -71,6 +71,7 @@ test("all three hero actions stay visible and keyboard accessible before reposit
     ["Record a decision →", "#title"],
     ["Explore a complete example release →", "/release.html?id=demo-r-1-3-0&example=1"],
     ["Request a Shiplog demonstration", "#site-footer-form"],
+    ["Ask about availability or pricing", "?discussion=availability_pricing#site-footer-panel"],
   ]);
   const sequence = tabSequence(doc);
   const firstProofLink = doc.getElementById("repository-last-verified").querySelector("a");
