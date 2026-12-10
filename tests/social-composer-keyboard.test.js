@@ -480,3 +480,44 @@ test("composer style contracts allow narrow content to wrap and retain shared fo
   assert.match(composerCss, /#post-form button \{ white-space:normal; line-height:1\.4; padding-block:12px;/);
   assert.match(css, /^button \{[^{}]*min-height:46px;[^{}]*font:700 14px\/1 /m);
 });
+
+for (const openerId of ["post-compose-open", "feed-state"]) {
+  test(`${openerId} restores the exact opener after both dismissal routes`, async (t) => {
+    const { document, id } = await setup(t);
+    const opener = openerId === "feed-state" ? id(openerId).querySelector("button") : id(openerId);
+    for (const dismiss of [() => pressKey(document, "Escape"), () => id("post-compose-cancel").click()]) {
+      opener.click();
+      assert.equal(document.activeElement?.id, "post-form-title");
+      assert.equal(id("post-compose-panel").tagName, "DIALOG");
+      assert.equal(id("post-compose-panel").getAttribute("aria-labelledby"), "post-form-title");
+      type(id("post-body"), "Draft stays here");
+      dismiss();
+      assert.equal(id("post-compose-panel").hidden, true);
+      assert.equal(document.activeElement === opener, true);
+      assert.equal(id("post-body").value, "Draft stays here");
+    }
+  });
+}
+
+test("a removed opener falls back safely and an unfocusable heading falls back to the post", async (t) => {
+  const { document, feed, id } = await setup(t);
+  const opener = id("feed-state").querySelector("button");
+  opener.click();
+  opener.remove();
+  feed.composer.close();
+  assert.equal(document.activeElement?.id, "post-compose-open");
+  id("post-form-title").removeAttribute("tabindex");
+  id("post-compose-open").click();
+  assert.equal(document.activeElement?.id, "post-body");
+});
+
+test("explicitly focusable guidance joins the ring in DOM order, plain guidance does not", async (t) => {
+  const { id } = await setup(t);
+  id("post-compose-open").click();
+  const guidance = id("post-consequence");
+  assert.equal(composerFocusables(id("post-compose-panel")).includes(guidance), false);
+  guidance.setAttribute("tabindex", "0");
+  const stops = composerFocusables(id("post-compose-panel")).map(nameOf);
+  assert.ok(stops.indexOf("post-author") < stops.indexOf("post-consequence"));
+  assert.ok(stops.indexOf("post-consequence") < stops.indexOf("post-submit"));
+});

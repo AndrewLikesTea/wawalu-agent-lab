@@ -101,8 +101,8 @@ test("an over-length post is named beside the field, and publishes nothing", asy
   const error = harness.document.querySelector(`#${POST_BODY_ERROR_ID}`);
   assert.equal(error.hidden, false);
   assert.equal(textOf(error), "⚠Your post is 312 characters — 32 over the 280 limit.");
-  // Announced where it appears, not left for a reader to notice.
-  assert.equal(error.getAttribute("role"), "alert");
+  // The submit summary announces; focus reads this associated field error.
+  assert.equal(error.getAttribute("role"), null);
   // Marked on the control it blocks, and bound to it — with the field's own
   // hint and counter still described.
   assert.equal(input.getAttribute("aria-invalid"), "true");
@@ -119,8 +119,8 @@ test("an over-length post is named beside the field, and publishes nothing", asy
   await settle();
 
   assert.equal(harness.published.length, 0, "an over-length post was published anyway");
-  // And the reader is put on the error summary that names the field (#2370).
-  assert.equal(harness.document.activeElement?.id, "post-error-summary");
+  // Focus goes directly to the first field needing correction.
+  assert.equal(harness.document.activeElement?.id, "post-body");
   assert.equal(input.value.length, 312, "the over-length text is left there to be cut down");
   // The refusal is said once, at the field. The notice at the foot of the form
   // is where an outcome is announced, and no post was attempted.
@@ -156,7 +156,7 @@ test("the over-length message clears when the post comes back under the limit", 
   assert.equal(harness.document.querySelector(`#${POST_BODY_ERROR_ID}`).hidden, true);
 });
 
-test("an empty image description is answered at its own field, and focus goes to the summary", async (t) => {
+test("an empty image description is answered at its own field, and focus goes to that field", async (t) => {
   const harness = await composer(t, { attached: true });
   harness.document.querySelector("#post-body").value = "Ring landed on every control.";
 
@@ -166,10 +166,10 @@ test("an empty image description is answered at its own field, and focus goes to
   const error = harness.document.querySelector(`#${IMAGE_DESCRIPTION_ERROR_ID}`);
   assert.equal(harness.published.length, 0, "an undescribed image was published anyway");
   assert.equal(error.hidden, false);
-  assert.equal(error.getAttribute("role"), "alert");
+  assert.equal(error.getAttribute("role"), null);
   assert.match(textOf(error), /Add a description of the image before posting/);
   assert.equal(harness.document.querySelector("#post-image-alt").getAttribute("aria-invalid"), "true");
-  assert.equal(harness.document.activeElement?.id, "post-error-summary");
+  assert.equal(harness.document.activeElement?.id, "post-image-alt");
 
   // Typing one clears it, and nothing is left marked invalid.
   type(harness.document.querySelector("#post-image-alt"), "A card wrapped in a blue focus ring.");
@@ -190,8 +190,8 @@ test("every refusal slot follows its own field and ships empty", async (t) => {
 
   for (const id of [POST_BODY_ERROR_ID, IMAGE_DESCRIPTION_ERROR_ID, "post-image-error"]) {
     const node = document.querySelector(`#${id}`);
-    // Announced when it appears — the same assertive region for all three.
-    assert.equal(node.getAttribute("role"), "alert", `#${id} is not announced`);
+    // File selection announces immediately; submit errors use one summary.
+    assert.equal(node.getAttribute("role"), id === "post-image-error" ? "alert" : null, `#${id} is not announced`);
     // Present but empty and hidden in the page as served: no visible banner
     // standing over a form nobody has done anything wrong in yet.
     assert.equal(node.hidden, true, `#${id} ships visible`);
@@ -206,4 +206,37 @@ test("every refusal slot follows its own field and ships empty", async (t) => {
       assert.notEqual(cursor.tagName, "DETAILS", `#${id} sits inside a disclosure`);
     }
   }
+});
+
+test("validation announces once and focuses invalid fields in visual order through display name", async (t) => {
+  const { document, published } = await composer(t, { attached: true });
+  const id = name => document.querySelector(`#${name}`);
+  type(id("post-author"), "N".repeat(61));
+  publish(document);
+  assert.equal(document.activeElement?.id, "post-body");
+  assert.equal(textOf(id("post-validation-status")), "Your post was not published. Check 3 fields.");
+  assert.equal(id("post-validation-status").getAttribute("role"), "status");
+  assert.equal(id("post-validation-status").getAttribute("aria-atomic"), "true");
+  const announcement = id("post-validation-status").children[0];
+  publish(document);
+  assert.equal(id("post-validation-status").children[0] === announcement, true);
+  for (const field of ["post-body", "post-image-alt", "post-author"]) {
+    assert.equal(id(field).getAttribute("aria-invalid"), "true");
+    assert.ok(id(field).getAttribute("aria-describedby").split(/\s+/).includes(`${field}-error`));
+    assert.ok(textOf(id(`${field}-error`)).length > 1);
+    assert.equal(id(`${field}-error`).getAttribute("role"), null);
+  }
+  type(id("post-body"), "A valid post");
+  publish(document);
+  assert.equal(document.activeElement?.id, "post-image-alt");
+  type(id("post-image-alt"), "A blue square");
+  publish(document);
+  assert.equal(document.activeElement?.id, "post-author");
+  assert.equal(published.length, 0);
+  type(id("post-author"), "Mina");
+  assert.equal(id("post-author").getAttribute("aria-invalid"), null);
+  publish(document);
+  await settle();
+  assert.equal(published.length, 1);
+  assert.equal(textOf(id("post-validation-status")), "");
 });

@@ -590,7 +590,7 @@ test("the refusal is announced in the composer's existing region, in the existin
   assert.equal(error.getAttribute("role"), "alert");
   assert.equal(error.getAttribute("class"), "field-error compose-error");
   assert.equal(document.querySelector("#post-image-alt-error").getAttribute("class"), "field-error compose-error");
-  assert.equal(document.querySelector("#post-image-alt-error").getAttribute("role"), "alert");
+  assert.equal(document.querySelector("#post-image-alt-error").getAttribute("role"), null);
   assert.deepEqual(liveRegions(panel), before,
     "the refusal introduced a second live region into the composer");
   assert.ok(before.includes("post-image-error"), "the refusal is not drawn in a live region at all");

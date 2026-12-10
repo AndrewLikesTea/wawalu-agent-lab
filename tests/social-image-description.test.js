@@ -185,10 +185,9 @@ test("publishing an image with a blank description creates nothing and keeps eve
   assert.ok(described.includes("post-image-alt-hint"));
   assert.ok(described.includes("post-image-alt-counter"));
 
-  // Focus lands on the summary that names the field (#2370), and the field still
-  // says it is the one to fix in a way a re-render carries.
-  assert.equal(harness.document.activeElement?.id, "post-error-summary");
-  assert.equal(input.getAttribute("autofocus"), "");
+  // Focus lands on the invalid field without leaving persistent autofocus.
+  assert.equal(harness.document.activeElement?.id, "post-image-alt");
+  assert.equal(input.getAttribute("autofocus"), null);
 
   // Nothing the poster typed or attached was spent on the refusal.
   assert.equal(harness.document.querySelector("#post-body").value, "Ring landed on every control.");
@@ -198,49 +197,16 @@ test("publishing an image with a blank description creates nothing and keeps eve
   assert.equal(harness.media?.data, PNG_BASE64, "the bytes never left the store the success path reads");
 });
 
-test("the missing-description refusal is announced where every other publish outcome is", async (t) => {
+test("validation announces one concise summary and focuses the missing description", async (t) => {
   const harness = await composer(t);
-  harness.fill({ body: "Ring landed on every control.", author: "Mina", description: "   " });
-
+  harness.fill({ body: "A post", description: "   " });
   publish(harness.document);
-
-  assert.equal(harness.published.length, 0, "the refusal announced a post that was published anyway");
-
-  const notice = harness.document.querySelector("#social-notice");
-  // The composer's own status region, reused: a confirmation, a failed save, and
-  // now this refusal all arrive in the same place, so nothing new was added for
-  // a reader to be listening to.
-  assert.equal(notice.getAttribute("role"), "status");
-  assert.equal(notice.getAttribute("aria-live"), "polite");
-  assert.equal(harness.document.querySelectorAll("#social-notice").length, 1);
-  assert.equal(notice.hidden, false);
-  assert.equal(notice.classList.contains("is-success"), false);
-  // Nothing folds the announcement away: text found inside a closed disclosure
-  // is still text this harness can read, and a live region behind one is silent.
-  for (let cursor = notice; cursor; cursor = cursor.parentNode) {
-    assert.notEqual(cursor.tagName, "DETAILS", "the announcement sits inside a disclosure");
-  }
-
-  const said = textOf(notice);
-  assert.ok(said.includes(IMAGE_DESCRIPTION_REFUSAL_NOTE), `the refusal was not said: ${said}`);
-  assert.match(said, /image description/, "the message does not name the field to fill in");
-  // The message is the whole signal — the word "Not published" is in the chip's
-  // own label, not in a colour behind it.
-  assert.match(said, /Not published/);
-
-  // The shape of a refusal on this page: what stopped, what is asked of you, and
-  // that nothing was published. It is said when the refusal happens and nowhere
-  // else — the caption's hint used to carry the same three clauses in the page as
-  // served, describing a failure the reader had not met yet, and now states only
-  // the rule and the budget.
-  assert.match(IMAGE_DESCRIPTION_REFUSAL_NOTE, /^Publish post stops on an /);
-  assert.match(IMAGE_DESCRIPTION_REFUSAL_NOTE, /—/);
-  assert.match(IMAGE_DESCRIPTION_REFUSAL_NOTE, /, and nothing is published\.$/);
-  const captionHint = textOf(harness.document.querySelector("#post-body-hint"));
-  assert.equal(captionHint, "Up to 280 characters.");
-
-  // Announced, and then the reader is put on the summary naming the fix.
-  assert.equal(harness.document.activeElement?.id, "post-error-summary");
+  const status = harness.document.querySelector("#post-validation-status");
+  assert.equal(status.getAttribute("role"), "status");
+  assert.equal(status.getAttribute("aria-atomic"), "true");
+  assert.equal(textOf(status), "Your post was not published. Check 1 field.");
+  assert.equal(harness.document.querySelector("#social-notice").hidden, true);
+  assert.equal(harness.document.activeElement?.id, "post-image-alt");
 });
 
 // Two refusals, reported together (#2370): the form is `novalidate`, so page code
@@ -276,7 +242,7 @@ test("an over-length description is refused through the same path as a missing o
     new RegExp(`${MAX_IMAGE_ALT_LENGTH} characters or fewer\\. Remove 12\\.`),
   );
   assert.ok((input.getAttribute("aria-describedby") ?? "").includes(IMAGE_DESCRIPTION_ERROR_ID));
-  assert.equal(harness.document.activeElement?.id, "post-error-summary");
+  assert.equal(harness.document.activeElement?.id, "post-image-alt");
   assert.equal(harness.document.querySelector("#post-body").value, "Caption.");
   assert.equal(harness.preview.src, "data:image/png;base64,carried");
 });
@@ -399,11 +365,11 @@ test("the shipped composer markup carries the marker, the error slot, and the co
   assert.match(html, /<span class="label-optional label-required" id="post-image-alt-required">\(required with an image\)<\/span>/);
   assert.match(html, /id="post-image-alt"[^>]*maxlength="200"/);
   assert.match(html, /aria-describedby="post-image-alt-hint post-image-alt-requirement post-image-alt-counter-label post-image-alt-counter"/);
-  // role="alert" so the refusal is announced when it appears, not only when the
+  // The summary announces refusal; the associated error is read when the
   // field it is bound to is read. The composer's other two refusals ship the
   // same slot with the same role — tests/social-composer-refusals.test.js owns
   // that contract across all three.
-  assert.match(html, /<p class="field-error compose-error" id="post-image-alt-error" role="alert" hidden><\/p>/);
+  assert.match(html, /<p class="field-error compose-error" id="post-image-alt-error" hidden><\/p>/);
   assert.match(html, /id="post-image-alt-counter" aria-live="polite" aria-atomic="true">200<\/span>/);
 });
 
