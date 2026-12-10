@@ -458,7 +458,8 @@
             <h2 id="post-form-title" tabindex="-1">Write a post</h2>
           </div>
           <!-- Ships empty. src/social.js lists every refusal of a Publish post
-               press here, each naming its field, and moves focus here (#2370). -->
+               press here; focus moves to the first invalid field. -->
+          <p id="post-validation-status" class="visually-hidden" role="status" aria-atomic="true"></p>
           <div class="form-error-summary" id="post-error-summary" role="group" aria-labelledby="post-error-summary-title" tabindex="-1" hidden></div>
 
           <!-- Filled by src/paint-handoff.js when the visitor arrives from the
@@ -514,14 +515,14 @@
                    are standing rather than in a banner at the foot of the form.
                    src/social.js writes the sentence here the moment the post
                    goes over the budget and takes it away the moment it comes
-                   back under; role="alert" is what announces it. Same slot,
+                   back under. Validation is announced once by the summary. Same slot,
                    same classes, same drawing as the image description's refusal
                    below, so the two refusals in this form are one pattern.
                    The counter under it reddens at the same moment, and that is
                    the half of the signal a reader who cannot see colour never
                    gets — this is the whole fact as a sentence: how long the
                    post is, how far over it is, and what the limit is. -->
-              <p class="field-error compose-error" id="post-body-error" role="alert" hidden></p>
+              <p class="field-error compose-error" id="post-body-error" hidden></p>
               <span class="hint" id="post-body-hint">Up to 280 characters.</span>
               <p class="counter-row">
                 <span id="post-counter-label">Characters remaining:</span>
@@ -690,7 +691,7 @@
                   <label for="post-image-alt">Image description <span class="label-optional label-required" id="post-image-alt-required">(required with an image)</span></label>
                   <textarea id="post-image-alt" name="image-alt" rows="2" maxlength="200"
                     aria-describedby="post-image-alt-hint post-image-alt-requirement post-image-alt-counter-label post-image-alt-counter"></textarea>
-                  <p class="field-error compose-error" id="post-image-alt-error" role="alert" hidden></p>
+                  <p class="field-error compose-error" id="post-image-alt-error" hidden></p>
                   <!-- Who reads this description, said completely. It used to
                        name one audience — "for people who cannot see it" — which
                        described an alt attribute and nothing else, and was out
@@ -728,6 +729,7 @@
               <label for="post-author">Display name <span class="label-optional">(optional)</span></label>
               <input id="post-author" name="author" type="text" maxlength="60" autocomplete="off"
                 placeholder="Guest" aria-describedby="post-author-hint" />
+              <p class="field-error compose-error" id="post-author-error" hidden></p>
               <!-- One hint, saying what the display name does where the reader
                    is: every place it appears, what a blank field publishes
                    under, and that this post keeps it. It names People because

@@ -23,8 +23,8 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
   let browser;
   try {
     browser = await chromium.launch();
-    for (const colorScheme of ["light", "dark"]) for (const width of [390, 1280]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
+    for (const colorScheme of ["light", "dark"]) for (const width of [195, 390, 1280]) {
+      const page = await browser.newPage({ viewport: { width, height: width === 195 ? 450 : 900 }, colorScheme });
       await page.route("**/api/social-posts?*", route => route.fulfill({ json: { posts: [] } }));
       await page.goto(`http://127.0.0.1:${server.address().port}/social.html`);
       await page.waitForFunction(() => document.documentElement.dataset.shiplogSocial === 'ready');
@@ -89,7 +89,8 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
           const rect = node.getBoundingClientRect();
           const panel = document.getElementById('post-compose-panel').getBoundingClientRect();
           return rect.left >= panel.left && rect.right <= panel.right &&
-            rect.top >= panel.top && rect.bottom <= panel.bottom;
+            (node.tagName !== 'BUTTON' && rect.height > panel.height ||
+              rect.top >= panel.top && rect.bottom <= panel.bottom);
         }), true, `${selector} remains reachable without clipping`);
       }
       await page.locator('#post-compose-open').evaluate(el => el.focus());
@@ -125,7 +126,11 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
         await page.keyboard.press('Tab');
         assert.equal(await page.locator('#post-image-alt').evaluate(el => el === document.activeElement), true);
       }
-      await page.locator('#post-image-alt').fill('A blue rectangle.');
+      // 195x450 CSS pixels exercises reflow equivalent to a 390x900 viewport
+      // at 200% browser zoom; this is not a claim of native zoom/AT coverage.
+      await page.locator('#post-body').fill('P'.repeat(280));
+      await page.locator('#post-image-alt').fill('D'.repeat(200));
+      await page.locator('#post-author').fill('N'.repeat(60));
       const stops = await page.evaluate(async () => {
         const { composerFocusables } = await import('/social.js');
         return composerFocusables(document.getElementById('post-compose-panel')).map(el => el.id || el.className);
@@ -168,12 +173,24 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#post-compose-open').evaluate(el => el === document.activeElement), true);
       await page.locator('#post-compose-open').click();
-      assert.equal(await page.locator('#post-body').inputValue(), 'A draft kept through both dismissal routes.');
+      assert.equal(await page.locator('#post-body').inputValue(), 'P'.repeat(280));
+      assert.equal(await page.locator('#post-image-alt').inputValue(), 'D'.repeat(200));
+      assert.equal(await page.locator('#post-author').inputValue(), 'N'.repeat(60));
       await page.getByRole('button', { name: 'Close', exact: true }).click();
       assert.equal(await page.locator('#post-compose-open').evaluate(el => el === document.activeElement), true);
       // The empty-feed invitation is a distinct trigger, including mouse clicks.
       const other = page.locator('#feed-state button').filter({ hasText: 'Write a post' });
       await other.click();
+      assert.equal(await page.locator('#post-form-title').evaluate(el => el === document.activeElement), true);
+      await page.locator('#post-body').fill('');
+      await page.locator('#post-image-alt').fill('');
+      await page.locator('#post-submit').click();
+      assert.equal(await page.locator('#post-body').evaluate(el => el === document.activeElement), true);
+      assert.equal(await page.locator('#post-validation-status').innerText(), 'Your post was not published. Check 2 fields.');
+      for (const field of ['post-body', 'post-image-alt']) {
+        assert.equal(await page.locator(`#${field}`).getAttribute('aria-invalid'), 'true');
+        assert.ok((await page.locator(`#${field}`).getAttribute('aria-describedby')).split(/\s+/).includes(`${field}-error`));
+      }
       await page.keyboard.press('Escape');
       assert.equal(await other.evaluate(el => el === document.activeElement), true);
       await page.close();

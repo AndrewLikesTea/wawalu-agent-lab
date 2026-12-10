@@ -160,7 +160,7 @@ test("Escape and Close keep the typed text and the image, return to the trigger,
   assert.equal(harness.media?.data, IMAGE_A.data);
 });
 
-test("an invalid press lists each problem by field, wires each field to its error, and focuses the summary", async (t) => {
+test("an invalid press lists each problem by field, wires each field to its error, and focuses the first invalid field", async (t) => {
   const harness = await composer(t, { image: IMAGE_A });
   const { document, id } = harness;
   harness.type("post-body", "   ");
@@ -169,7 +169,7 @@ test("an invalid press lists each problem by field, wires each field to its erro
   assert.equal(harness.requests.length, 0);
   const summary = id("post-error-summary");
   assert.equal(summary.hidden, false);
-  assert.equal(document.activeElement?.id, "post-error-summary");
+  assert.equal(document.activeElement?.id, "post-body");
   assert.equal(summary.getAttribute("tabindex"), "-1");
   assert.equal(textOf(summary.querySelector("h3")), ERROR_SUMMARY_TITLE);
   const items = summary.querySelectorAll("li").map((item) => textOf(item));

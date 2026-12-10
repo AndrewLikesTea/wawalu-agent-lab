@@ -77,8 +77,8 @@ test("an open composer claims the image into its draft, and publishes it as it w
 
   // Publish post still refuses an undescribed image, and sends nothing.
   id("post-submit").click();
-  await waitFor(() => !id("social-notice").hidden, "the composer answered the publish");
-  assert.ok(textOf(id("social-notice")).includes(IMAGE_DESCRIPTION_REFUSAL_NOTE));
+  await waitFor(() => !id("post-error-summary").hidden, "the composer answered the publish");
+  assert.equal(textOf(id("post-validation-status")), "Your post was not published. Check 1 field.");
   assert.equal(posts(requests).length, 0, "an undescribed image was published");
 
   typeInto(document, "post-image-alt", ALT);

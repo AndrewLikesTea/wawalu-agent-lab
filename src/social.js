@@ -1111,10 +1111,7 @@ export function mountImageDescription(root) {
     renderFieldError(errorNode, message);
     input.setAttribute("aria-invalid", "true");
     input.setAttribute("aria-describedby", `${described} ${IMAGE_DESCRIPTION_ERROR_ID}`.trim());
-    // `autofocus` is carried by the input itself, so it names the field to land
-    // on if the composer is re-rendered around it. Focus itself goes to the
-    // composer's error summary, which lists this refusal (#2370).
-    input.setAttribute("autofocus", "");
+    // Submit owns focus; no persistent autofocus to steal it on reopen.
   };
 
   // Token by token, so whatever else names Publish post is left in place.
@@ -1222,7 +1219,9 @@ const COMPOSER_STOP_TAGS = new Set(["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"
 // properties, so the two disagree about a `type` set in script, and the page is
 // the half that has to be right.
 function isComposerStop(node) {
-  if (!COMPOSER_STOP_TAGS.has(node.tagName)) return false;
+  const tabIndex = node.getAttribute("tabindex");
+  if (tabIndex !== null && Number(tabIndex) < 0) return false;
+  if (!COMPOSER_STOP_TAGS.has(node.tagName) && !(tabIndex !== null && Number(tabIndex) >= 0)) return false;
   // A disabled control is skipped by Tab. Publish post is disabled while a
   // rejected file is still selected, so this is a state the ring really enters.
   if (node.disabled) return false;
@@ -1318,7 +1317,10 @@ export function mountComposerDisclosure(root) {
     panel.hidden = false;
     if (typeof panel.showModal === "function" && !panel.open) panel.showModal();
     trigger.setAttribute("aria-expanded", "true");
-    if (focus) title?.focus();
+    if (focus) {
+      const target = title && title.getAttribute("tabindex") !== null ? title : null;
+      (target ?? root.querySelector("#post-body") ?? composerFocusables(panel)[0])?.focus();
+    }
   };
   const close = () => {
     if (panel.hidden) return;
@@ -1392,6 +1394,7 @@ export function mountSocialFeed(root, options = {}) {
   const timeFilter = root.querySelector("#post-time-filter");
   const clearFilters = root.querySelector("#post-filter-clear");
   const errorSummary = root.querySelector("#post-error-summary");
+  const validationStatus = root.querySelector("#post-validation-status");
   const announcer = root.querySelector("#feed-announcer");
   // Bumped by every edit to the draft: typing in any field, and an image being
   // attached, replaced or removed (the media half reports those through
@@ -1678,9 +1681,35 @@ export function mountSocialFeed(root, options = {}) {
     else clearBodyError();
   };
 
+  const extraErrors = new Map();
+  const setExtraError = (fieldId, message) => {
+    const input = root.querySelector(`#${fieldId}`);
+    const error = root.querySelector(`#${fieldId}-error`);
+    if (!input || !error) return;
+    if (message) {
+      if (!extraErrors.has(fieldId)) extraErrors.set(fieldId, input.getAttribute("aria-describedby") ?? "");
+      renderFieldError(error, message);
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", `${extraErrors.get(fieldId)} ${fieldId}-error`.trim());
+    } else if (extraErrors.has(fieldId)) {
+      input.removeAttribute("aria-invalid");
+      input.setAttribute("aria-describedby", extraErrors.get(fieldId));
+      error.hidden = true;
+      error.replaceChildren();
+      extraErrors.delete(fieldId);
+    }
+  };
+  authorInput?.addEventListener("input", () => {
+    if (String(authorInput.value).trim().length <= MAX_AUTHOR_LENGTH) setExtraError("post-author", "");
+  });
+
   // The one list of everything a Publish post press was refused for, in field
   // order, each item naming its field. Empty and hidden whenever nothing is.
   const renderErrorSummary = (problems) => {
+    if (validationStatus) {
+      const message = problems.length ? `${ERROR_SUMMARY_TITLE}. Check ${problems.length} ${problems.length === 1 ? "field" : "fields"}.` : "";
+      if (validationStatus.textContent !== message) validationStatus.textContent = message;
+    }
     if (!errorSummary) return;
     errorSummary.hidden = problems.length === 0;
     if (problems.length === 0) {
@@ -1952,7 +1981,7 @@ export function mountSocialFeed(root, options = {}) {
       // Every refusal is decided here, not by the browser: the form is
       // `novalidate`. Each problem is marked on its own field (aria-invalid and
       // the error slot after it), listed by field in the summary above the
-      // fields, and focus goes to that summary. A field that is fine again loses
+      // fields, and focus goes to the first invalid field. A field that is fine again loses
       // its mark on this press. `maxlength` is not the length guard: it stops a
       // key press, not a paste, a restored draft, or a handoff.
       const problems = [];
@@ -1961,23 +1990,22 @@ export function mountSocialFeed(root, options = {}) {
         : budget.over ? overLengthPostMessage(budget.length) : "";
       if (bodyProblem) {
         showBodyError(bodyProblem);
-        problems.push({ label: "Your post", message: bodyProblem });
+        problems.push({ label: "Your post", message: bodyProblem, field: bodyInput });
       } else {
         clearBodyError();
       }
-      if (mediaProblem) problems.push({ label: "Image", message: mediaProblem });
+      setExtraError("post-image", mediaProblem);
+      if (mediaProblem) problems.push({ label: "Image", message: mediaProblem, field: root.querySelector("#post-image") });
       const descriptionProblem = description.validate(Boolean(media));
-      if (descriptionProblem) problems.push({ label: "Image description", message: descriptionProblem });
+      if (descriptionProblem) problems.push({ label: "Image description", message: descriptionProblem, field: descriptionInput });
+      const authorProblem = String(authorInput?.value ?? "").trim().length > MAX_AUTHOR_LENGTH
+        ? `A display name must be ${MAX_AUTHOR_LENGTH} characters or fewer.` : "";
+      setExtraError("post-author", authorProblem);
+      if (authorProblem) problems.push({ label: "Display name", message: authorProblem, field: authorInput });
       renderErrorSummary(problems);
       if (problems.length > 0) {
         setPublishState("failure");
-        // The missing description is still said in the composer's status region
-        // too, where every other outcome of the press is announced, when it is
-        // the one thing wrong.
-        if (problems.length === 1 && descriptionProblem && !String(descriptionInput?.value ?? "").trim()) {
-          showFailure(IMAGE_DESCRIPTION_REFUSAL_NOTE);
-        }
-        errorSummary?.focus();
+        problems[0].field?.focus();
         return;
       }
 
