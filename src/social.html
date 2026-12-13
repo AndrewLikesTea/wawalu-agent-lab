@@ -454,6 +454,8 @@
              #post-image-alt-counter) ship with it and are never re-created, so
              an announcement fires into a region the reader can already see. -->
         <dialog class="form-panel" id="post-compose-panel" aria-modal="true" aria-labelledby="post-form-title" hidden>
+          <form id="post-form" data-publish-state="idle" aria-labelledby="post-form-title" aria-describedby="post-form-hint" novalidate>
+            <div id="post-compose-body">
           <div class="section-heading">
             <h2 id="post-form-title" tabindex="-1">Write a post</h2>
           </div>
@@ -470,7 +472,6 @@
           <div class="paint-arrival" id="paint-arrival" role="status" tabindex="-1" hidden></div>
           <p id="paint-draft-note" class="hint" hidden></p>
 
-          <form id="post-form" data-publish-state="idle" aria-labelledby="post-form-title" aria-describedby="post-form-hint" novalidate>
             <section class="composer-section" aria-labelledby="post-content-title">
               <h3 id="post-content-title">Post content</h3>
             <p class="hint" id="post-form-hint">Write your post. Add an image if you want one — a post with an image also appears on People, under the display name you publish it with.</p>
@@ -742,6 +743,8 @@
             </div>
 
             </section>
+            <p class="hint" id="post-keyboard-hint">Closing the composer with Close (or Escape) keeps your draft in this Social tab. Using Paint in another tab keeps it too. Leaving the Social page or closing this tab discards it.</p>
+            <p class="notice submit-feedback" id="social-notice" role="status" aria-live="polite" aria-atomic="true" hidden></p>
             <section class="composer-section" aria-labelledby="post-consequences-title">
               <h3 id="post-consequences-title">Publishing consequences</h3>
             <!-- Where the bytes go, said before the press that sends them
@@ -848,6 +851,8 @@
                  src/social.js while a publish is in flight, so the span stays
                  and the arrow could never have been part of the word swapped
                  in there. -->
+            </div>
+            <div id="post-compose-actions">
             <button id="post-submit" type="submit" aria-describedby="post-consequence post-publish-blocker social-notice">
               <span class="submit-label">Publish post</span>
             </button>
@@ -857,15 +862,13 @@
                  opener. Escape from inside this panel does the same thing, also
                  while a publish is in flight: the draft stays, and a request
                  that returns to a closed panel is announced outside it. A publish that
-                 succeeds does NOT close the panel either: the receipt below is
-                 where focus goes, and it lives in here. Its sentence follows it,
-                 as every hint in this form follows its control, so the one-column
-                 layout never parts Publish post from Close (#2349). The draft
+                 succeeds does NOT close the panel either: the receipt is
+                 where focus goes, and it lives in the scrolling body. Draft
+                 guidance precedes these adjacent persistent actions. The draft
                  lives only in this tab's memory, never in storage, so the
                  sentence names the Social tab and says what ends it (#2976). -->
             <button class="text-button" id="post-compose-cancel" type="button" aria-describedby="post-keyboard-hint">Close</button>
-            <p class="hint" id="post-keyboard-hint">Closing the composer with Close (or Escape) keeps your draft in this Social tab. Using Paint in another tab keeps it too. Leaving the Social page or closing this tab discards it.</p>
-            <p class="notice submit-feedback" id="social-notice" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+            </div>
           </form>
         </dialog>
       </section>

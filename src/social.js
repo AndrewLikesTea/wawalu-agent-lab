@@ -1071,7 +1071,8 @@ export function renderPosts(container, posts, options = {}) {
 // It also says what Publish post is still waiting for (#2294): while an image
 // is attached and this field is empty, the step is written beside the button
 // and named by its aria-describedby, and both go when either stops being true.
-// It describes the press and never disables it; the submit refusal is unchanged.
+// Empty post content is also named here. These requirements describe the press
+// without disabling it; submit still focuses the first invalid field.
 export const PUBLISH_REASON_ID = "post-publish-reason";
 export const PUBLISH_REASON = "Fill in the required image description before you publish.";
 
@@ -1082,6 +1083,7 @@ export function mountImageDescription(root) {
   const counter = root.querySelector("#post-image-alt-counter");
   const submit = root.querySelector("#post-submit");
   const reason = root.querySelector(`#${PUBLISH_REASON_ID}`);
+  const body = root.querySelector("#post-body");
   // The description the field carries when nothing is wrong. The error id is
   // added to it only while the error is showing: a hidden node named by
   // aria-describedby is still read, so leaving it there permanently would
@@ -1118,14 +1120,16 @@ export function mountImageDescription(root) {
   const updateReason = () => {
     if (!submit || !reason) return;
     const waiting = attached && !String(input?.value ?? "").trim();
-    const message = waiting ? PUBLISH_REASON : "";
+    const missingBody = !String(body?.value ?? "").trim();
+    const message = [missingBody ? "Write the required post content before you publish." : "", waiting ? PUBLISH_REASON : ""].filter(Boolean).join(" ");
     if (reason.textContent !== message) reason.textContent = message;
-    reason.hidden = !waiting;
+    reason.hidden = !message;
     const others = (submit.getAttribute("aria-describedby") ?? "").split(/\s+/)
       .filter((token) => token && token !== PUBLISH_REASON_ID);
-    submit.setAttribute("aria-describedby", (waiting ? [PUBLISH_REASON_ID, ...others] : others).join(" "));
+    submit.setAttribute("aria-describedby", (message ? [PUBLISH_REASON_ID, ...others] : others).join(" "));
   };
 
+  body?.addEventListener("input", updateReason);
   input?.addEventListener("input", () => {
     updateCounter();
     updateReason();

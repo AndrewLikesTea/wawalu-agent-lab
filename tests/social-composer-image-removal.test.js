@@ -106,10 +106,11 @@ test("removing an image withdraws the publish blocker rather than leaving it beh
   // With no image there is nothing to describe, so the step goes with it. A
   // removal that announced itself and left this standing would be telling the
   // reader two different things about the same post.
-  assert.equal(reason.hidden, true);
-  assert.equal(textOf(reason), "");
+  assert.equal(reason.hidden, false);
+  assert.match(textOf(reason), /required post content/);
+  assert.doesNotMatch(textOf(reason), /required image description/);
   const describedBy = (social.id("post-submit").getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
-  assert.equal(describedBy.includes("post-publish-reason"), false);
+  assert.equal(describedBy.includes("post-publish-reason"), true);
   assert.equal(social.id("post-submit").disabled, false);
 });
 
