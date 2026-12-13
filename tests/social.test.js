@@ -2585,9 +2585,10 @@ test("the composer says once, in its own name and beside Close, that the draft i
     "the sentence is read before the composer's heading");
   assert.ok(order.indexOf(id("post-author")) < order.indexOf(note),
     "close guidance must follow the fields");
-  const siblings = id("post-form").childElements;
-  assert.ok(siblings[siblings.indexOf(id("post-compose-cancel")) + 1] === note,
-    "the sentence parts Publish post from Close instead of following Close");
+  assert.ok(order.indexOf(note) < order.indexOf(id("post-submit")),
+    "draft guidance is reachable in the body before the persistent actions");
+  assert.deepEqual(id("post-compose-actions").childElements.map(node => node.id),
+    ["post-submit", "post-compose-cancel"]);
   assert.equal(id("post-compose-cancel").getAttribute("aria-describedby"), "post-keyboard-hint");
   const opening = textOf(id("post-compose-panel")).split("Your post (required)")[0]
     .replace("Write a post", "").replace("Post content", "").trim();

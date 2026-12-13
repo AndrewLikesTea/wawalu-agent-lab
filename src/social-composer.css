@@ -73,8 +73,8 @@
    spacing, with room inside the scrollport for each control's focus ring. */
 dialog#post-compose-panel {
   position:fixed; inset:0; margin:auto; box-sizing:border-box;
-  width:min(760px, calc(100% - 24px)); max-height:calc(100dvh - 24px);
-  overflow:auto; scroll-padding-block:24px;
+  width:min(760px, calc(100% - 24px)); height:calc(100dvh - 24px); max-height:calc(100dvh - 24px);
+  overflow:hidden; padding:0;
   background:#faf9f6; color:#20201d;
 }
 dialog#post-compose-panel::backdrop { background:rgba(0,0,0,.55); }
@@ -107,3 +107,21 @@ dialog#post-compose-panel::backdrop { background:rgba(0,0,0,.55); }
   #post-submit:hover { background:#8bc2ff; }
   #post-form .counter-row { color:#c3c2b7; }
 }
+
+/* Separate grid tracks reserve real space for actions: no overlay can cover
+   a field, refusal, or publishing consequence in the scrolling body. */
+#post-compose-panel #post-form {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto; gap:0;
+  height:100%; min-height:0;
+}
+#post-compose-body {
+  min-height:0; min-width:0; overflow:auto; padding:24px;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:20px;
+  scroll-padding-block:24px;
+}
+#post-compose-actions {
+  display:flex; flex-wrap:wrap; gap:16px; padding:16px 24px;
+  border-top:1px solid #d1cfc7; min-width:0;
+}
+#post-compose-actions button { min-width:0; max-width:100%; flex:1 1 0; }

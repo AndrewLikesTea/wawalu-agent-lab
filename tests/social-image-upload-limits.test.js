@@ -423,7 +423,9 @@ test("choosing an image moves no focus, and Remove image returns it to Choose im
 
   assert.equal(document.querySelector("#compose-media").hidden, true);
   assert.equal(document.activeElement?.id, "post-image", "Remove image did not return focus to Choose image");
-  assert.equal(submitDescribedBy().split(/\s+/).includes("post-publish-reason"), false);
+  assert.equal(submitDescribedBy().split(/\s+/).includes("post-publish-reason"), true);
+  assert.match(textOf(document.querySelector("#post-publish-reason")), /required post content/);
+  assert.doesNotMatch(textOf(document.querySelector("#post-publish-reason")), /required image description/);
 });
 
 // #2693 -----------------------------------------------------------------------

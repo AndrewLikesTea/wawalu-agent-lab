@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadPage, textOf, tabSequence } from './support/browser.js';
-import { mountSocialFeed } from '../src/social.js';
+import { loadPage, textOf, tabSequence, DomEvent } from './support/browser.js';
+import { mountSocialFeed, composerFocusables } from '../src/social.js';
 
 test('composer sections preserve visible warnings, associations and reading order', async t => {
   const page = await loadPage(new URL('../src/social.html', import.meta.url), {});
@@ -29,8 +29,10 @@ test('composer sections preserve visible warnings, associations and reading orde
   const inside = node => { for (let at = node; at; at = at.parentNode) if (at === consequences) return true; return false; };
   const between = order.slice(order.indexOf(consequences) + 1, submitIndex)
     .filter(node => typeof node.getAttribute === 'function' && !inside(node));
-  assert.deepEqual(between.map(node => node.id), ['post-publish-blocker', 'post-publish-reason']);
-  assert.ok(between.every(node => node.hidden), 'something visible stands between the consequences and Publish post');
+  assert.deepEqual(between.map(node => node.id), ['post-publish-blocker', 'post-publish-reason', 'post-compose-actions']);
+  assert.match(textOf(id('post-publish-reason')), /required post content/);
+  assert.deepEqual(id('post-compose-actions').childElements.map(node => node.id), ['post-submit', 'post-compose-cancel']);
+  assert.deepEqual(form.childElements.map(node => node.id), ['post-compose-body', 'post-compose-actions']);
   const warnings = [
     ['post-author-hint', /Display names are not verified/],
     ['post-storage-scope', /Anyone can read a published post/],
@@ -60,4 +62,37 @@ test('composer sections preserve visible warnings, associations and reading orde
   assert.ok(stops.indexOf(id('post-body')) < stops.indexOf(id('post-author')));
   assert.ok(stops.indexOf(id('post-author')) < stops.indexOf(id('post-submit')));
   assert.equal(form.querySelectorAll('details').length, 0, 'all policy remains visible without disclosure controls');
+});
+
+
+test('publish guidance tracks missing content and description without removing keyboard actions', async t => {
+  const page = await loadPage(new URL('../src/social.html', import.meta.url), {});
+  t.after(() => page.restore());
+  const feed = mountSocialFeed(page.document, { posts: [], state: 'ready', storage: page.storage });
+  const id = name => page.document.querySelector(`#${name}`);
+  const type = (name, value) => {
+    id(name).value = value;
+    id(name).dispatchEvent(new DomEvent('input', { bubbles: true }));
+  };
+  id('post-compose-open').click();
+  const reason = id('post-publish-reason');
+  assert.match(textOf(reason), /required post content/);
+  type('post-body', '   ');
+  assert.equal(reason.hidden, false);
+  feed.description.setAttached(true);
+  assert.match(textOf(reason), /required post content.*required image description/);
+  type('post-body', 'P'.repeat(280));
+  assert.doesNotMatch(textOf(reason), /required post content/);
+  assert.match(textOf(reason), /required image description/);
+  type('post-image-alt', 'D'.repeat(200));
+  type('post-author', 'N'.repeat(60));
+  assert.equal(reason.hidden, true);
+  assert.equal(id('post-submit').disabled, false);
+  assert.deepEqual(composerFocusables(id('post-compose-panel')).slice(-2).map(node => node.id),
+    ['post-submit', 'post-compose-cancel']);
+  type('post-body', '');
+  assert.match(textOf(reason), /required post content/);
+  feed.description.setAttached(false);
+  assert.match(textOf(reason), /required post content/);
+  assert.doesNotMatch(textOf(reason), /required image description/);
 });

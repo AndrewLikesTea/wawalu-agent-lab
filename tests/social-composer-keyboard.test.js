@@ -217,9 +217,10 @@ test("the composer reads Paint, Choose image, the preview, the fields and the no
     ["remove-image", "post-submit", "post-compose-cancel"]);
   assert.equal(id("post-submit").type, "submit");
 
-  // With no image there is nothing to describe, so nothing waits on Publish post.
-  assert.equal(id(PUBLISH_REASON_ID).hidden, true);
-  assert.equal((id("post-submit").getAttribute("aria-describedby") ?? "").includes(PUBLISH_REASON_ID), false);
+  // An empty text draft names its unmet requirement.
+  assert.equal(id(PUBLISH_REASON_ID).hidden, false);
+  assert.match(textOf(id(PUBLISH_REASON_ID)), /required post content/);
+  assert.equal((id("post-submit").getAttribute("aria-describedby") ?? "").includes(PUBLISH_REASON_ID), true);
 });
 
 // Described, so Publish post is enabled and a real tab stop: a disabled submit
@@ -247,6 +248,7 @@ test("with a described image, Tab walks Paint, Choose image, Remove image, the f
 
 test("an image with no description names the missing step on Publish post, once, and only while it is missing", async (t) => {
   const { document, feed, id } = await withImage(t, "");
+  type(id("post-body"), "A post with an image.");
   const submit = id("post-submit");
   const describedBy = () => (submit.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
   const reason = id(PUBLISH_REASON_ID);
@@ -262,8 +264,8 @@ test("an image with no description names the missing step on Publish post, once,
   assert.match(textOf(reason), /Fill in the required image description/);
   assert.equal(carriers(document.querySelector("body"), "Fill in the required image description"), 1);
   // Beside the control it is about: the element immediately before it.
-  const siblings = id("post-form").childElements.map((node) => node.getAttribute("id"));
-  assert.equal(siblings[siblings.indexOf("post-submit") - 1], PUBLISH_REASON_ID);
+  assert.equal(id("post-compose-body").childElements.at(-1), reason);
+  assert.equal(id("post-submit").parentNode, id("post-compose-actions"));
   // It describes the press; it does not take it away.
   assert.equal(submit.disabled, false);
 

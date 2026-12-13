@@ -267,8 +267,9 @@ test("Social ships the arrival region and wires it to the query the handoff send
   // other visitor.
   assert.match(html, /<div class="paint-arrival" id="paint-arrival" role="status" tabindex="-1" hidden><\/div>/);
   assert.ok(
-    html.indexOf('id="paint-arrival"') < html.indexOf('id="post-form"'),
-    "the explanation must precede the form it is about",
+    html.indexOf('id="post-compose-body"') < html.indexOf('id="paint-arrival"') &&
+    html.indexOf('id="paint-arrival"') < html.indexOf('id="post-content-title"'),
+    "the explanation must be in the scrolling body before the fields it is about",
   );
 
   const wiring = await read("social-page.js");

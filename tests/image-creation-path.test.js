@@ -735,13 +735,13 @@ test("the description step is said beside Publish post, not in the step list", (
     .toLowerCase().startsWith("image description"),
     "the field no longer uses its own label words");
 
-  // The slot ships empty and hidden, immediately before the button it is about.
+  // The slot ships empty and hidden at the end of the scrolling body.
   const reason = documents.Social.getElementById("post-publish-reason");
   assert.equal(textOf(reason), "", "the missing-step slot ships with words in it");
   assert.notEqual(reason.getAttribute("hidden"), null, "the missing-step slot ships visible");
-  const siblings = documents.Social.getElementById("post-form").children
+  const siblings = documents.Social.getElementById("post-compose-body").children
     .filter((node) => node.dataset).map((node) => node.getAttribute("id"));
-  assert.equal(siblings[siblings.indexOf("post-submit") - 1], "post-publish-reason");
+  assert.equal(siblings.at(-1), "post-publish-reason");
 
   // The consequence is still stated exactly once, at the field.
   assert.equal(sources.Social.split(ALT_REQUIREMENT).length - 1, 1);

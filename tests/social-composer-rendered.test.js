@@ -32,7 +32,39 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
       assert.equal(await page.locator('#post-form-title').evaluate(el => el === document.activeElement), true);
       assert.equal(await page.getByRole('dialog', { name: 'Write a post', exact: true }).count(), 1);
       assert.equal(await page.locator('#post-compose-panel').evaluate(el => el.matches(':modal')), true);
-      // Publishing terms stay readable together beside the action at both widths.
+      // Actions occupy their own track at every scroll position, including an
+      // empty draft. Geometry and hit testing catch overlays snapshots miss.
+      const persistentActions = async () => {
+        for (const end of [false, true]) {
+          const result = await page.evaluate(end => {
+            const body = document.getElementById('post-compose-body');
+            body.scrollTop = end ? body.scrollHeight : 0;
+            const panel = document.getElementById('post-compose-panel');
+            const actions = document.getElementById('post-compose-actions');
+            const b = body.getBoundingClientRect();
+            const a = actions.getBoundingClientRect();
+            return {
+              scrolls: body.scrollHeight > body.clientHeight,
+              independent: panel.scrollHeight <= panel.clientHeight,
+              noOverlap: b.bottom <= a.top,
+              noClip: body.scrollWidth <= body.clientWidth && panel.scrollWidth <= panel.clientWidth,
+              buttons: [...actions.querySelectorAll('button')].every(button => {
+                const r = button.getBoundingClientRect();
+                return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth &&
+                  button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+              }),
+            };
+          }, end);
+          assert.deepEqual(result, { scrolls: true, independent: true, noOverlap: true, noClip: true, buttons: true },
+            `persistent actions: ${colorScheme}/${width}/${end}`);
+        }
+      };
+      await persistentActions();
+      assert.match(await page.locator('#post-publish-reason').innerText(), /required post content/);
+      await page.locator('#post-body').fill('A text-only draft.');
+      assert.equal(await page.locator('#post-publish-reason').isVisible(), false);
+      await persistentActions();
+      // Publishing terms remain reachable in the independent body.
       await page.locator('#post-submit').scrollIntoViewIfNeeded();
       assert.equal(await page.locator('#post-storage-scope').innerText(),
         'Publishing stores this post on the Wawalu team’s server, not in this browser. Anyone can read a published post, on any device or browser.');
@@ -131,6 +163,7 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
       await page.locator('#post-body').fill('P'.repeat(280));
       await page.locator('#post-image-alt').fill('D'.repeat(200));
       await page.locator('#post-author').fill('N'.repeat(60));
+      await persistentActions();
       const stops = await page.evaluate(async () => {
         const { composerFocusables } = await import('/social.js');
         return composerFocusables(document.getElementById('post-compose-panel')).map(el => el.id || el.className);
@@ -143,10 +176,12 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
         const focused = await page.evaluate(() => {
           const el = document.activeElement;
           const visible = el.id === 'post-image' ? el.closest('.file-button') : el;
-          visible.scrollIntoView({ block: "center", behavior: "instant" });
+
           const rect = visible.getBoundingClientRect();
           const panel = document.getElementById('post-compose-panel');
-          const bounds = panel.getBoundingClientRect();
+          const bounds = visible.closest('#post-compose-body')
+            ? document.getElementById('post-compose-body').getBoundingClientRect()
+            : panel.getBoundingClientRect();
           const style = getComputedStyle(visible);
           return { name: el.id || el.className, ring: style.outlineStyle,
             ringWidth: parseFloat(style.outlineWidth),
@@ -190,6 +225,26 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
       for (const field of ['post-body', 'post-image-alt']) {
         assert.equal(await page.locator(`#${field}`).getAttribute('aria-invalid'), 'true');
         assert.ok((await page.locator(`#${field}`).getAttribute('aria-describedby')).split(/\s+/).includes(`${field}-error`));
+      }
+      await persistentActions();
+      await page.locator('#post-image').setInputFiles({
+        name: 'unsupported.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image'),
+      });
+      assert.equal(await page.locator('#post-submit').isDisabled(), true);
+      assert.equal(await page.locator('#post-publish-blocker').isVisible(), true);
+      assert.match(await page.locator('#post-publish-blocker').innerText(), /image|file/i);
+      await persistentActions();
+      // Text enlargement is separate from the reduced CSS viewport zoom case.
+      await page.addStyleTag({ content: '#post-compose-panel * { font-size: 28px !important; }' });
+      await persistentActions();
+      for (const selector of ['#post-body-error', '#post-image-alt-error', '#post-consequence']) {
+        await page.locator(selector).scrollIntoViewIfNeeded();
+        assert.equal(await page.locator(selector).evaluate(node => {
+          const body = document.getElementById('post-compose-body');
+          const r = node.getBoundingClientRect();
+          const b = body.getBoundingClientRect();
+          return r.left >= b.left && r.right <= b.right && r.bottom > b.top && r.top < b.bottom;
+        }), true, `${selector} remains scroll reachable with large text`);
       }
       await page.keyboard.press('Escape');
       assert.equal(await other.evaluate(el => el === document.activeElement), true);
