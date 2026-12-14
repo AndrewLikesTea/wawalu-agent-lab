@@ -1,0 +1,7 @@
+/* Shared repository proof copy interaction on Home and Releases. */
+.repository-proof-brief { min-width:0; overflow-wrap:anywhere; }
+.repository-proof-brief button { max-width:100%; white-space:normal; }
+.repository-proof-brief button[aria-disabled="true"] { cursor:wait; }
+.repository-proof-brief textarea { box-sizing:border-box; max-width:100%; }
+.repository-proof-brief label { display:block; font-weight:600; }
+@media(max-width:520px) { .repository-proof-brief button { width:100%; } }

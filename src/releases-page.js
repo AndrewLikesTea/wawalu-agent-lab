@@ -1,3 +1,4 @@
+import { initRepositoryProofBrief } from "./repository-proof-brief.js";
 // Page wiring for the releases view: the recorder that writes a release and the
 // LIST that shows the result. Data sourcing is delegated to releases-data.js
 // (shared with the detail view) and every rendering decision to releases.js /
@@ -235,6 +236,7 @@ function initReleaseRecorder(root, storage, options = {}) {
 }
 
 export function initReleasesPage(root = document, storage = localStorage, options = {}) {
+  initRepositoryProofBrief(root, options);
   const container = root.querySelector("#release-list");
   const count = root.querySelector("#release-count");
   const search = root.querySelector("#release-search");

@@ -259,6 +259,7 @@ test("the painted front door leads with the promise, then names the log", async 
   assert.match(textOf(example), /complete example release/);
   assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-demonstration"), document.getElementById("hero-availability-pricing"),
     ...document.getElementById("repository-last-verified").querySelectorAll("a"),
+    document.getElementById("repository-proof-brief-copy"),
     // #3054: the card's route to Shiplog's own decisions, last in the card, once the log has loaded.
     document.getElementById("show-repository-decisions"), document.getElementById("hero-evaluation-link"),
     // #3256: the team summary's public source link. Its copy button is drawn by
