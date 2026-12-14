@@ -1,3 +1,4 @@
+import { initRepositoryProofBrief } from "./repository-proof-brief.js";
 import {
   DECISION_ENTRY_FIELDS,
   DECISION_ENTRY_LIMITS,
@@ -1621,6 +1622,7 @@ export async function verifyRepositoryReleasePair(root, {
 }
 
 export async function initDecisionLog(root = document, storage = localStorage, options = {}) {
+  initRepositoryProofBrief(root, options);
   // Both homepage proof surfaces verify the same response, including when the
   // reader is injected. One request avoids competing snapshots of /healthz.
   const readHealth = options.readHealth ?? healthEndpointReader();
