@@ -338,6 +338,7 @@ test("the history view leads with the overdue decision, and Enter on its action 
   // What to do next is the action already in this region, not a new control.
   assert.match(textOf(panel), new RegExp(OVERDUE_ACTION_LABEL));
   assert.match(textOf(panel), /Ari/);
+  assert.match(textOf(panel), /accept the decision or record the decision that replaces it\./);
   assert.doesNotMatch(textOf(panel), /Checking the log/, "the static placeholder is replaced on the first paint");
 
   // It is read before the filters and the list it summarises.
@@ -386,7 +387,7 @@ test("a history with nothing past the window shows the calm state on the shipped
   });
   const panel = findingPanel(page.document);
 
-  assert.match(textOf(panel), /Review check/);
+  assert.match(textOf(panel), /Unresolved Proposed or Pending decisions/);
   assert.match(textOf(panel), /No decision is still Proposed or Pending after 14 days/);
   assert.match(textOf(panel), /1 decision is Proposed or Pending, and it is inside 14 days/);
   // The state that was on screen while the check ran is gone, not left behind:
@@ -452,14 +453,14 @@ test("the check is named and says what to do, above the line that says it is run
   assert.equal(blocks[0].getAttribute("class"), "overdue-finding-title");
   assert.equal(textOf(blocks[0]), OVERDUE_FINDING_HEADINGS[OVERDUE_FINDING_KINDS.noneOverdue],
     "the authored heading must be the name the scripted panel already carries");
-  assert.equal(textOf(blocks[0]), "Review check");
+  assert.equal(textOf(blocks[0]), "Unresolved Proposed or Pending decisions");
 
   // Exactly one sentence, saying what the check looks for and what to do with
   // the record it names.
   const lead = textOf(blocks[1]);
   assert.equal(lead,
     "It looks for the decision left Proposed or Pending longest, so you can open that record "
-      + "and settle it or record the decision that replaces it.");
+      + "and accept the decision or record the decision that replaces it.");
   assert.equal(lead.split(".").filter((part) => part.trim() !== "").length, 1);
   assert.doesNotMatch(lead, /…|\.\.\./);
   // Not the running line said a second time.
