@@ -243,7 +243,7 @@ test("the painted front door leads with the promise, then names the log", async 
   assert.match(textOf(blocks[at("home-log-title") + 1]), /^Browse existing decisions or record a new one/);
   const demo = document.getElementById("core-demo-link");
   assert.equal(textOf(demo), "Record a decision →");
-  assert.equal(demo.getAttribute("href"), "#title");
+  assert.equal(demo.getAttribute("href"), "#decision-form-title");
   assert.equal(textOf(document.getElementById("record-history-title")), "Decision log");
 
   assert.doesNotMatch(textOf(main), /the product this page carries/);
@@ -257,18 +257,10 @@ test("the painted front door leads with the promise, then names the log", async 
   const heroStops = sequence.filter((node) => ancestorIds(node).includes("top"));
   const example = hero.querySelector(".hero-actions").querySelectorAll("a")[1];
   assert.match(textOf(example), /complete example release/);
-  assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-demonstration"), document.getElementById("hero-availability-pricing"),
-    ...document.getElementById("repository-last-verified").querySelectorAll("a"),
-    document.getElementById("repository-proof-brief-copy"),
-    // #3054: the card's route to Shiplog's own decisions, last in the card, once the log has loaded.
-    document.getElementById("show-repository-decisions"), document.getElementById("hero-evaluation-link"),
-    // #3256: the team summary's public source link. Its copy button is drawn by
-    // evaluation-team-summary.js, which this boot does not run; that file's own
-    // test pins the button as the very next stop.
-    document.getElementById("evaluation-team-summary-source")].map((node) => node.id || node.getAttribute("href")));
+  assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-demonstration"), document.getElementById("hero-availability-pricing")].map((node) => node.id || node.getAttribute("href")));
   const demoAt = sequence.indexOf(demo);
   assert.equal(sequence[demoAt - 1].id, "hero-security-inquiry", "the storage inquiry comes immediately before recording");
-  assert.ok(ancestorIds(sequence[sequence.indexOf(heroStops.at(-1)) + 1]).includes("record-history"), "the recorder follows the evidence links");
+  assert.ok(ancestorIds(sequence[sequence.indexOf(heroStops.at(-1)) + 1]).includes("record-history"), "the recorder follows the hero actions");
 
   // #3188: the teammate handoff moved out of the hero to the export control,
   // as plain text that describes it and adds no tab stop.
@@ -329,7 +321,7 @@ test("the pilot scorecard's Team handoff names the real controls and the page ea
 
 // #2974: a buyer deciding whether to evaluate meets the brief and the blank
 // scorecard beside the demo actions, not only after scrolling past the log.
-test("the hero links the evaluation brief and blank pilot scorecard after the repository proof", async (t) => {
+test("the reference area links the evaluation brief and blank pilot scorecard after the repository proof", async (t) => {
   const { document } = await openFrontDoor(t);
   const hero = document.getElementById("top");
   const link = document.getElementById("hero-evaluation-link");
@@ -337,11 +329,10 @@ test("the hero links the evaluation brief and blank pilot scorecard after the re
   assert.equal(link.tagName, "A");
   assert.equal(textOf(link), "Evaluation brief and blank pilot scorecard");
 
-  // Repository proof follows the actions; evaluation follows the complete proof.
-  const blocks = hero.childElements;
-  const actions = blocks.findIndex((node) => node.getAttribute("class") === "hero-actions");
-  assert.equal(blocks[actions + 1].getAttribute("id"), "repository-last-verified");
-  assert.equal(blocks[actions + 2].getAttribute("id"), "hero-evaluation-kit");
+  // Evaluation follows the complete proof, below the recording workspace.
+  const blocks = document.getElementById("home-reference").childElements;
+  assert.equal(blocks[0].getAttribute("id"), "repository-last-verified");
+  assert.equal(blocks[1].getAttribute("id"), "hero-evaluation-kit");
   const sequence = tabSequence(document);
   assert.equal(sequence.indexOf(link), sequence.indexOf(document.getElementById("show-repository-decisions")) + 1);
 

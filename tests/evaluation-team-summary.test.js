@@ -23,12 +23,12 @@ async function open(t, options) {
 
 const paragraphs = (document) => document.getElementById(TEAM_SUMMARY_IDS.text).querySelectorAll("p");
 
-test("the summary is authored above the decision form and shows with no demo step and no script", async (t) => {
+test("the summary is authored after the decision form and shows with no demo step and no script", async (t) => {
   const html = await readFile(PAGE, "utf8");
   const region = html.indexOf('id="evaluation-team-summary"');
   assert.ok(region > 0, "the home page must carry the evaluation summary for a team");
-  assert.ok(region < html.indexOf('id="decision-form"'), "the summary must precede the decision form");
-  assert.ok(region < html.indexOf('id="record-history"'), "the summary must precede the demo steps");
+  assert.ok(region > html.indexOf('id="decision-form"'), "the summary must follow the decision form");
+  assert.ok(region > html.indexOf('id="record-history"'), "the summary must follow the demo steps");
   assert.match(html, /<script type="module" src="\/evaluation-team-summary.js"><\/script>/);
 
   const home = await loadPage(PAGE);

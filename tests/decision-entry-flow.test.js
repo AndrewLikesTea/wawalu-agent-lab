@@ -177,6 +177,7 @@ test("an empty submit reports every field at once, writes nothing, and focuses t
   const live = byId(page, "decision-form-live");
   assert.equal(live.getAttribute("aria-live"), "polite");
   assert.equal(live.getAttribute("role"), "status");
+  assert.equal(live.getAttribute("aria-atomic"), "true", "announce the complete validation summary");
   assert.equal(live.hasAttribute("hidden"), false, "the live region is hidden when it has nothing to say");
   assert.equal(live.childElements.length, 1, "the live region carries more than the one summary line");
   assert.equal(live.childElements[0].id, "decision-form-error");
@@ -607,6 +608,17 @@ test("a saved decision offers Releases for that decision, described and focused"
 
   pressEnter(page.document);
   assert.deepEqual(page.navigations, [href], "Enter on the next step opened somewhere else");
+
+  // Returning through the hero must not jump past the now-visible step-two
+  // action above the fields. The heading is a destination, not an extra stop.
+  byId(page, "core-demo-link").focus();
+  pressEnter(page.document);
+  assert.equal(focusedId(page), "decision-form-title");
+  pressTab(page.document);
+  assert.equal(focusedId(page), "evaluation-path-action");
+  pressTab(page.document);
+  assert.equal(focusedId(page), "title");
+
 });
 
 test("Tab from the recorder's last control reaches the next step", async (t) => {

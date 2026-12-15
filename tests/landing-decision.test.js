@@ -529,5 +529,5 @@ test("the hero's first step records a decision before its release, in the direct
   // The link now opens the interactive workspace on this page.
   const demo = document.getElementById("core-demo-link");
   assert.equal(textOf(demo), "Record a decision →");
-  assert.equal(demo.getAttribute("href"), "#title");
+  assert.equal(demo.getAttribute("href"), "#decision-form-title");
 });
