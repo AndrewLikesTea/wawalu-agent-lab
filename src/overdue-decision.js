@@ -90,8 +90,8 @@ export const OVERDUE_FINDING_HEADINGS = Object.freeze({
   // at all. It is true of both. It does not
   // name a fifth status.
   [OVERDUE_FINDING_KINDS.overdue]: "Waiting on a decision",
-  [OVERDUE_FINDING_KINDS.noneOverdue]: "Review check",
-  [OVERDUE_FINDING_KINDS.noneOpen]: "Review check",
+  [OVERDUE_FINDING_KINDS.noneOverdue]: "Unresolved Proposed or Pending decisions",
+  [OVERDUE_FINDING_KINDS.noneOpen]: "Unresolved Proposed or Pending decisions",
 });
 
 /** Shown when a record's title is blank — the record is still openable. */
@@ -345,7 +345,7 @@ export function overdueDecisionFinding(records = [], options = {}) {
       // alone is ambiguous to anyone reading the links out of context.
       name: `${OVERDUE_ACTION_LABEL}: ${name}`,
       target: `Opens the full record for “${name}” — its context, alternatives, owner, and any release it is `
-        + "linked to — so the owner can settle it or record the decision that replaces it.",
+        + "linked to — so the owner can accept the decision or record the decision that replaces it.",
     },
   };
 }
