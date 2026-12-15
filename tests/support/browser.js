@@ -545,6 +545,18 @@ export function pressTab(document, { shift = false } = {}) {
   const sequence = tabSequence(document);
   if (sequence.length === 0) return null;
   const index = sequence.indexOf(document.activeElement);
+  // Programmatically focused headings are not tab stops, but native Tab
+  // resumes from their document position rather than the start of the page.
+  if (index === -1 && document.activeElement) {
+    const order = [];
+    const visit = (node) => { order.push(node); node.children.forEach(visit); };
+    visit(document);
+    const position = order.indexOf(document.activeElement);
+    const next = shift
+      ? sequence.filter((node) => order.indexOf(node) < position).at(-1)
+      : sequence.find((node) => order.indexOf(node) > position);
+    if (position >= 0 && next) { next.focus(); return next; }
+  }
   const next = shift
     ? sequence[(index <= 0 ? sequence.length : index) - 1]
     : sequence[(index + 1) % sequence.length];

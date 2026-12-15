@@ -244,7 +244,7 @@ test("decision list exposes semantic loading, empty, and error states", async ()
   // the wait twice and neither line named the releases this list also holds.
   assert.equal(page.match(/Loading decisions and releases…/g).length, 1);
   assert.doesNotMatch(page, /Loading all decisions/);
-  assert.match(page, /<h2 id="decision-form-title">Record a decision<\/h2>/);
+  assert.match(page, /<h2 id="decision-form-title" tabindex="-1">Record a decision<\/h2>/);
   assert.match(page, /<button type="submit">Record decision<\/button>/);
   assert.match(page, /id="title-hint">A short name for the decision\.<\/span>/);
   assert.match(page, /id="context-hint">The problem, constraints, and reasoning\.<\/span>/);

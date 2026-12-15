@@ -395,11 +395,11 @@ test("historical proof survives pending, current, failed and stale requests", as
 });
 
 
-test("opening product section keeps named repository proof and native links without live data", async (t) => {
+test("reference area keeps named repository proof and native links without live data", async (t) => {
   const page = await loadPage(home);
   t.after(() => page.restore());
   const proof = page.document.getElementById("repository-last-verified");
-  assert.equal(proof.closest("section").id, "top");
+  assert.equal(proof.parentNode.id, "home-reference");
   assert.equal(page.document.getElementById(proof.getAttribute("aria-labelledby")).tagName, "H3");
   const pair = repositoryReleasePair(REPOSITORY_DECISIONS,
     (await import("../src/releases-repository-proof.js")).LAST_VERIFIED_BUILD);

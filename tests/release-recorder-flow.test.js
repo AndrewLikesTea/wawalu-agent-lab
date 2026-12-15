@@ -996,10 +996,11 @@ test("the homepage workspace leads to Releases and a saved, inspectable outcome"
   const action = home.document.querySelector("#core-demo-link");
   action.focus();
   pressEnter(home.document);
-  assert.equal(home.navigations[0], "#title");
+  assert.equal(home.navigations[0], "#decision-form-title");
   const field = home.document.querySelector(home.navigations[0]);
-  assert.equal(field.tagName, "INPUT");
-  assert.equal(field.id, "title");
+  assert.equal(field.tagName, "H2");
+  assert.equal(field.id, "decision-form-title");
+  assert.equal(field.getAttribute("tabindex"), "-1");
   const releases = home.document.querySelector("#record-history").querySelector('a[href="/releases.html"]');
   releases.focus();
   pressEnter(home.document);
