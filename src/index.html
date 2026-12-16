@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Shiplog links engineering decisions to releases, preserving the reasoning behind shipped work. Explore the Decision log, plus AI FinOps." />
+    <meta name="description" content="Shiplog links engineering decisions to releases, preserving the reasoning behind shipped work. Explore the Decision log and Releases." />
     <title>Shiplog · decision and release log</title>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/shiplog-navigation.css" />
     <link rel="stylesheet" href="/repository-proof-brief.css" />
     <!-- The decision summary below the hero is the same artifact the executive
          briefing page draws, so it is drawn by the same stylesheet: one set of
@@ -31,7 +32,7 @@
             </ul>
           </div>
           <details class="nav-set">
-            <summary class="nav-set-name" id="nav-set-demo">Separate lab tools</summary>
+            <summary class="nav-set-name" id="nav-set-demo" aria-describedby="nav-lab-boundary">Separate lab tools</summary>
             <ul role="list" aria-labelledby="nav-set-demo">
               <li><a class="nav-evolution" href="/evolution.html#workspace-answer">AI FinOps</a></li>
               <li><a class="nav-coach" href="/coach.html">Prompt coach</a></li>
@@ -45,6 +46,7 @@
               <li><a href="/agents.html">Agent observatory</a></li>
             </ul>
           </details>
+          <p class="nav-lab-boundary" id="nav-lab-boundary">These tools are not part of Shiplog.</p>
         </nav>
       </header>
 

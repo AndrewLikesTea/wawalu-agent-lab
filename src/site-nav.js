@@ -143,7 +143,7 @@ export function navCurrentFor(url) {
 // navCurrentFor(location.pathname), resolved when the page is authored because
 // every page here ships static markup. Detail pages resolve to the surface they
 // belong to: a release detail is still "Releases".
-export function siteNavMarkup(current = null, indent = "        ") {
+export function siteNavMarkup(current = null, indent = "        ", showBoundary = false) {
   const pad = (depth) => `${indent}${"  ".repeat(depth)}`;
   const anchor = (link) => {
     const { href, label, className } = link;
@@ -180,7 +180,7 @@ export function siteNavMarkup(current = null, indent = "        ") {
     return [
       `${pad(1)}<${container}${expanded ? " open" : ""} class="nav-set">`,
       // The home link already names the brand; do not repeat it as a caption.
-      ...(secondary ? [`${pad(2)}<summary class="nav-set-name" id="${id}">${label}</summary>`] : []),
+      ...(secondary ? [`${pad(2)}<summary class="nav-set-name" id="${id}"${showBoundary ? ' aria-describedby="nav-lab-boundary"' : ""}>${label}</summary>`] : []),
       `${pad(2)}<ul role="list" ${secondary ? `aria-labelledby="${id}"` : `aria-label="${label}"`}>`,
       ...SITE_NAV.filter((link) => link.set === key && !link.subordinate).flatMap((link) => item(link, 3)),
       `${pad(2)}</ul>`,
@@ -193,6 +193,7 @@ export function siteNavMarkup(current = null, indent = "        ") {
     // cycling landmarks needs to hear which one leaves the page they are on.
     `${indent}<nav class="site-nav" aria-label="Site">`,
     ...lines,
+    ...(showBoundary ? [`${pad(1)}<p class="nav-lab-boundary" id="nav-lab-boundary">These tools are not part of Shiplog.</p>`] : []),
     `${indent}</nav>`,
   ].join("\n");
 }

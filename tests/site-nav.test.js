@@ -79,7 +79,7 @@ test("every page renders the same nav labels, in the same order, each exactly on
     );
     assert.equal(
       navMarkup(await readFile(pageUrl(file), "utf8"), file),
-      siteNavMarkup(current),
+      siteNavMarkup(current, "        ", file === "index.html" || file === "releases.html"),
       `${file} nav markup has drifted from src/site-nav.js`,
     );
   }

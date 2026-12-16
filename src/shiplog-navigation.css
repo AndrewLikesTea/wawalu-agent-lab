@@ -1,0 +1,13 @@
+/* The boundary stays visible even while the native disclosure is closed. */
+.nav-lab-boundary {
+  max-width:32rem;
+  margin:0 10px 8px;
+  color:#62625d;
+  font:400 12px/1.5 ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:normal;
+  text-transform:none;
+  overflow-wrap:anywhere;
+}
+.site-nav > .nav-set { min-width:0; max-width:100%; }
+.site-nav a { overflow-wrap:anywhere; }
+.site-nav li { min-width:0; max-width:100%; }
