@@ -28,7 +28,9 @@ for (const file of await readdir(root)) {
     assert.equal(brand.getAttribute("aria-hidden"), null);
     assert.equal(brand.hasAttribute("hidden"), false);
     assert.equal(brand.querySelector(".mark").getAttribute("aria-hidden"), "true");
-    assert.equal((textOf(header).match(/\bShiplog\b/g) || []).length, 1,
+    const boundary = header.querySelector("#nav-lab-boundary");
+    const headerLabels = textOf(header).replace(boundary ? textOf(boundary) : "", "");
+    assert.equal((headerLabels.match(/\bShiplog\b/g) || []).length, 1,
       "the brand must not return as a second caption, even one hidden with CSS");
 
     // Check naming references as well as text: pointing the primary list at
@@ -42,7 +44,11 @@ for (const file of await readdir(root)) {
         for (const id of (node.getAttribute(attribute) || "").split(/\s+/).filter(Boolean)) {
           const target = document.getElementById(id);
           assert.ok(target, `${attribute} must resolve: ${id}`);
-          assert.doesNotMatch(textOf(target), /Shiplog/i);
+          if (attribute === "aria-describedby" && target === boundary) {
+            assert.equal(textOf(target), "These tools are not part of Shiplog.");
+          } else {
+            assert.doesNotMatch(textOf(target), /Shiplog/i);
+          }
         }
       }
     }

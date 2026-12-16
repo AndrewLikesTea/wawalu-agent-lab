@@ -6,9 +6,9 @@
 // reports with reason `no_build_stamp`.
 export const BUILD_STAMP = Object.freeze({
   schemaVersion: 1,
-  commitSha: "56bf7736206934e361f517070192cc0c68b11d2a",
-  commitSubject: "Agent: Mina — Put Home’s first demo action beside the decision form (#3299)",
-  builtAt: "2026-12-15T21:54:15.715Z",
+  commitSha: "c3c9b03da2d81353035c7e30a55add955a54a42e",
+  commitSubject: "Agent: Jude — Make Home’s decision review check name the action it supports (#3301)",
+  builtAt: "2026-12-16T16:25:44.857Z",
 });
 
 export default BUILD_STAMP;
