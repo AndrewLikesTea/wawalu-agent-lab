@@ -7,8 +7,8 @@
 // them — this is a read-path fallback only, so a stored row is left exactly as
 // it was found.
 //
-// One helper, imported by both surfaces that render a post's image — the Social
-// feed (src/social.js) and a People profile (src/profile.js) — so the two
+// One fallback helper, imported by the Social
+// feed (src/social.js) and People (src/profile.js), so the two
 // cannot drift into describing the same undescribed post differently.
 //
 // The read-time failure placeholder below is imported by those two and by the
@@ -52,38 +52,14 @@ export function renderDescriptionNote() {
 // helper that draws it, so the three cannot drift into three wordings of one
 // sentence.
 //
-// THE LABEL AND THE DESCRIPTION ARE SEPARATE SPANS, NEVER ONE STRING. That is
-// what keeps the description's own node byte-identical to the alt attribute
-// beside it: a label folded into the same text node makes the two impossible to
-// compare with `===` and easy to let drift. Every surface's parity test reads
-// the text span and nothing else.
-//
-// WRITTEN WITH textContent AND NOTHING ELSE. A description is publisher-supplied
-// text, so angle brackets and quotes in one stay characters in a text node and
-// never become elements — there is no innerHTML and no concatenated markup on
-// this path. The browser harness in tests/support parses no markup at all, so a
-// page-level assertion could not catch a regression here; the escaping is pinned
-// by a unit test on this helper instead.
-//
-// Every class name is the caller's, because the three frames are different
-// shapes and each already owns its type and spacing. The helper adds no class of
-// its own and therefore no stylesheet rule: src/styles.css has no size headroom
-// to spend on a fourth spelling of the captions role.
-//
-// ONE EXPOSURE TO ASSISTIVE TECH, ON EVERY SURFACE (#3036). Every caller draws
-// this beside an image whose alt is the same string, and when that image fails
-// the unavailable block below takes its place with the same string as text. So
-// the alt (or, once the image is gone, the fallback) is the one place a screen
-// reader meets the description, and this visible half is aria-hidden here
-// rather than at each call site — the permalink used to keep it exposed and
-// point the figure's aria-describedby at it, which read one sentence three
-// times: as the image's name, as the figure's caption and as its description.
+// A native figure associates image and caption. The caption is the sole full
+// description in reading order; a concise image alt identifies the medium.
+// Do not add aria-describedby: it repeats the caption during linear reading.
 export const IMAGE_DESCRIPTION_LABEL = "Image description";
 
 export function renderImageDescriptionText(description, { tagName = "p", className, labelClassName, textClassName } = {}) {
   const note = document.createElement(tagName);
   if (className) note.className = className;
-  note.setAttribute("aria-hidden", "true");
   const label = document.createElement("span");
   if (labelClassName) label.className = labelClassName;
   label.textContent = `${IMAGE_DESCRIPTION_LABEL}: `;
@@ -184,4 +160,18 @@ export function renderImageUnavailable(
     box.append(sentence);
   }
   return box;
+}
+
+// Apply only when a stored description is rendered as a figcaption. Legacy
+// images retain their honest missing-description alt. Keep the same caption
+// exposed after load failure and suppress only the duplicate fallback prose.
+export function associateImageCaption(figure) {
+  const media = figure.children[0];
+  for (const child of media.children) {
+    if (child.tagName === "IMG") child.alt = "Posted image";
+    else {
+      const description = child.children[1];
+      if (description) description.hidden = true;
+    }
+  }
 }

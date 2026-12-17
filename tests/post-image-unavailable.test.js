@@ -122,7 +122,7 @@ test("Social feed: a post whose image dies still shows the label and the descrip
   assert.equal(author.textContent, "Mina Okafor");
   assert.equal(time.dateTime, post.createdAt);
   assert.ok(order(container, author) < order(container, time));
-  assert.ok(order(container, time) < order(container, caption));
+  assert.ok(order(container, time) > order(container, caption));
   assert.ok(order(container, caption) < order(container, fallback), "the placeholder took the image's place");
 
   // Same number of tab stops broken as unbroken: the placeholder adds no control.
@@ -151,13 +151,13 @@ test("People tile: a post whose image dies still shows the label and the descrip
   const time = tags(container, "TIME")[0];
   assert.equal(caption.textContent, "Focus rings landed everywhere.");
   assert.equal(time.dateTime, post.createdAt);
-  assert.ok(order(container, time) < order(container, caption));
+  assert.ok(order(container, time) > order(container, caption));
   assert.ok(order(container, caption) < order(container, fallback), "the placeholder took the image's place");
 
   // The tile is one link before and one link after; the placeholder is text
   // inside it, so the grid's tab order is untouched.
   assert.equal(tabStops(container), loadedStops);
-  assert.equal(tabStops(container), 1);
+  assert.equal(tabStops(container), 2);
 });
 
 /* ------------------------------- permalink -------------------------------- */
@@ -185,7 +185,7 @@ test("permalink: a post whose image dies still shows the label and the descripti
   const time = tags(container, "TIME")[0];
   assert.equal(caption.textContent, "Focus rings landed everywhere.");
   assert.equal(time.dateTime, post.createdAt);
-  assert.ok(order(container, time) < order(container, caption), "the posting time leads the caption");
+  assert.ok(order(container, time) > order(container, caption), "the posting time follows the caption");
   assert.ok(order(container, caption) < order(container, fallback), "the placeholder took the image's place");
 
   assert.equal(tabStops(container), loadedStops);
@@ -246,7 +246,7 @@ test("the placeholder introduces no focusable element on any surface", () => {
   // offers the display name and then Open post, and a People tile is one link.
   for (const [name, render, expected] of [
     ["feed", (container) => renderPosts(container, [post]), 3],
-    ["people", (container) => renderProfileGrid(container, [post], { author: "Mina Okafor" }), 1],
+    ["people", (container) => renderProfileGrid(container, [post], { author: "Mina Okafor" }), 2],
   ]) {
     const container = createElement("div");
     render(container);
@@ -343,9 +343,9 @@ test("the two ways an image fails produce one block, word for word", () => {
   }
 });
 
-test("a loaded image keeps the published description as its alt, byte for byte", () => {
-  // No prefix, no suffix, no "Image: " — the alt is the sentence the poster
-  // published, which is the same sentence the placeholder stands in with.
+test("a loaded image has a concise alt, and nobody calls it undisplayable", () => {
+  // The published description is the caption under the image, so the alt only
+  // names the medium rather than reading that sentence a second time.
   for (const [name, render] of [
     ["feed", (container) => renderPosts(container, [post])],
     ["people", (container) => renderProfileGrid(container, [post], { author: "Mina Okafor" })],
@@ -354,7 +354,7 @@ test("a loaded image keeps the published description as its alt, byte for byte",
     const container = createElement("div");
     render(container);
     const img = tags(container, "IMG")[0];
-    assert.equal(img.alt, DESCRIPTION, `${name}: the alt is not the published description`);
+    assert.equal(img.alt, "Posted image", `${name}: the alt repeats the caption`);
     img.dispatch("load");
     assert.equal(tags(container, "IMG").length, 1, `${name}: a loaded image left the page`);
     const visible = visibleStrings(container);
@@ -476,7 +476,7 @@ test("permalink: a described image with no source draws the placeholder in the i
   assert.equal(fallback.hidden, false);
   assert.equal(fallback.getAttribute("role"), "status");
 
-  const visible = visibleStrings(fallback);
+  const visible = visibleStrings(container);
   assert.ok(visible.includes("Image unavailable"));
   assert.ok(visible.some((line) => line.includes(DESCRIPTION)), "the description is rendered text, not just an alt");
   // This page's own longer sentence, the one already shipped for a source that

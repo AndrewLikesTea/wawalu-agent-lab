@@ -22,7 +22,7 @@
 // single import. One owner, so the byline the feed accepts and the byline the
 // profile remembers cannot drift apart.
 import { DEFAULT_AUTHOR, MAX_AUTHOR_LENGTH, readStoredAuthor, rememberAuthor } from "./social-identity.js";
-import { imageDescription, renderDescriptionNote, renderImageDescriptionText, renderImageUnavailable } from "./image-description.js";
+import { associateImageCaption, imageDescription, renderDescriptionNote, renderImageDescriptionText, renderImageUnavailable } from "./image-description.js";
 import {
   COMPOSE_POST_LABEL, OPEN_POST_LABEL, peopleImagePostsLabel, postDetailHref, postIdentitySuffix, profileHref,
   FEED_AUTHOR_PARAM, requestedFeedAuthor,
@@ -711,12 +711,7 @@ function renderMedia(image, description) {
   return frame;
 }
 
-// The image and the description the poster wrote, as figure and figcaption.
-// The description is announced once, through alt: the visible figcaption is the
-// identical string, so the shared helper draws it aria-hidden rather than tied
-// to the image with aria-describedby, which read the sentence twice. Only where the poster wrote
-// one — imageDescription() synthesizes an alt for a legacy row, and that row
-// keeps the missing-description note instead of a caption claiming otherwise.
+// Native figure/caption semantics shared with People and the standalone post.
 function renderPostFigure(image, description, index) {
   const figure = el("figure", "post-figure");
   figure.append(renderMedia(image, description));
@@ -732,6 +727,7 @@ function renderPostFigure(image, description, index) {
   });
   caption.id = `post-${index}-image-description`;
   figure.append(caption);
+  associateImageCaption(figure);
   return figure;
 }
 
@@ -759,19 +755,13 @@ function renderPostCard(post, { index, onReport = null }) {
   const when = formatDateTime(post.createdAt);
   const time = el("time", "post-date", when);
   time.dateTime = post.createdAt;
-  byline.append(time);
-  // Which posts are invented, said on the post rather than only in the caveat
-  // above the feed. Two words, in the badge shape this site already marks an
-  // example record with (.badge-example — Decisions and Releases print it), and
-  // only on a post that is one: a post a visitor published carries no marker at
-  // all, because an empty or hidden one beside real content is a distinction a
-  // reader cannot see. It sits in the byline, after the time and before the
-  // post content, so it travels with the post's provenance rather than with
-  // the card's actions — and it never joins the card's accessible name.
-  if (isExamplePost(post)) byline.append(el("span", "badge badge-example", EXAMPLE_POST_LABEL));
+  const metadata = el("div", "post-metadata");
+  metadata.append(time);
+  // Static provenance follows the description and precedes actions.
+  if (isExamplePost(post)) metadata.append(el("span", "badge badge-example", EXAMPLE_POST_LABEL));
 
   header.append(avatar, byline);
-  // One reading order on every surface (#2814): who posted and when, what they
+  // One reading order on every surface (#2814): who posted, what they
   // wrote, the image, its description, then the card's actions. DOM order, so a
   // keyboard or screen-reader reader meets the hierarchy a sighted one sees.
   article.append(header);
@@ -783,11 +773,13 @@ function renderPostCard(post, { index, onReport = null }) {
   if (image) {
     article.classList.add("post-card-media");
     article.append(renderPostFigure(image, imageDescription({ ...post, image }), index));
+    article.append(metadata);
     // Keep the descriptive onward link after the image in natural Tab order.
     const people = el("a", "post-people", peopleImagePostsLabel(post.author));
     people.href = profileHref(post.author);
     article.append(people);
   }
+  if (!image) article.append(metadata);
   // The card's own way into the post, last in the card so the action follows the
   // picture and the words it acts on. A plain anchor in the link shape the
   // Releases index already uses for the same job — a row that summarises a

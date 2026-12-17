@@ -434,14 +434,14 @@ test("a described post carries its own words on both surfaces and no note", () =
 
   const feed = createElement("div");
   renderPosts(feed, [withImage]);
-  assert.equal(tags(feed, "IMG")[0].alt, IMAGE.alt);
+  assert.equal(tags(feed, "IMG")[0].alt, "Posted image");
   assert.equal(flags(feed).length, 0);
 
   const profile = createElement("div");
   renderProfileGrid(profile, [{ ...withImage, caption: "Ring landed everywhere.", likes: 0, comments: 0 }], {
     author: "Mina",
   });
-  assert.equal(tags(profile, "IMG")[0].alt, IMAGE.alt);
+  assert.equal(tags(profile, "IMG")[0].alt, "Posted image");
   assert.equal(flags(profile).length, 0);
 });
 
@@ -499,7 +499,7 @@ const SURFACES = [
 ];
 
 for (const surface of SURFACES) {
-  test(`${surface.name} prints the description once, labelled, in the string the alt holds`, () => {
+  test(`${surface.name} prints the description once, labelled, as the image's only full description`, () => {
     const container = createElement("div");
     surface.draw(container, described);
 
@@ -515,14 +515,14 @@ for (const surface of SURFACES) {
     const visible = byClass(container, surface.text)[0];
     const img = byClass(container, surface.image)[0];
     assert.equal(visible.textContent, IMAGE.alt);
-    assert.equal(visible.textContent, img.alt);
+    assert.equal(img.alt, "Posted image");
 
-    // Every surface announces the description once, through the image alt; the
-    // visible caption is its aria-hidden half on all three (#3036).
+    // Every surface announces the description once, through the native caption;
+    // the alt only names the medium, so nothing reads it twice (#3306).
     const note = byClass(container, surface.note)[0];
     assert.equal(note.tagName, "FIGCAPTION");
     assert.equal(byClass(tags(container, "FIGURE")[0], surface.note).length, 1, "the caption is the figure's");
-    assert.equal(note.getAttribute("aria-hidden"), "true");
+    assert.equal(note.getAttribute("aria-hidden"), null);
     assert.equal(tags(container, "FIGURE")[0].getAttribute("aria-describedby"), null, "the figure would read it a third time");
     assert.equal(img.getAttribute("aria-describedby"), null, "the description would be read twice");
     // The captions role, reused. No surface grew a type of its own for this.
@@ -574,9 +574,9 @@ test("a People tile's figure is the image, then its description", () => {
 
   // The alt is not blanked to pay for the hidden caption, and the description
   // does not rename the tile.
-  assert.equal(byClass(container, "profile-image")[0].alt, IMAGE.alt);
+  assert.equal(byClass(container, "profile-image")[0].alt, "Posted image");
   const tile = byClass(container, "profile-tile")[0];
-  assert.equal(tile.getAttribute("aria-label"),
+  assert.equal(byClass(tile, "profile-tile-link-label")[0].getAttribute("aria-label"),
     `Open post by Mina, ${byClass(tile, "profile-tile-date")[0].textContent}`,
     "the description must not rename the tile");
 });
@@ -610,7 +610,7 @@ test("a description containing markup stays text, verbatim, with no elements mad
   assert.equal(note.children.length, 2);
   assert.equal(byClass(note, "label")[0].textContent, "Image description: ");
   // The visible half of an alt beside it, so the helper itself hides it (#3036).
-  assert.equal(note.getAttribute("aria-hidden"), "true");
+  assert.equal(note.getAttribute("aria-hidden"), null);
 });
 
 test("the write path refuses an undescribed or over-described upload, so no new row can lack one", async () => {

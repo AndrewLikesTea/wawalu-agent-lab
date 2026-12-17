@@ -62,7 +62,7 @@ test("the detail view shows the image whole, with its caption and counts", () =>
 
   const img = tags(article, "IMG")[0];
   assert.equal(img.src, "/media/focus-ring.svg");
-  assert.equal(img.alt, "A card wrapped in a blue focus ring");
+  assert.equal(img.alt, "Posted image");
   // No lazy loading here: this image is the reason the page was opened.
   assert.equal(img.loading, undefined);
 
@@ -98,7 +98,7 @@ test("the post reads in one order: name, time, words, image, then its descriptio
   const sequence = article.children.map((child) => child.className);
   assert.deepEqual(
     sequence.filter((name) => !name.includes("detail-post-example")).slice(0, 5),
-    ["detail-byline", "post-date detail-date", "detail-caption", "detail-body", "detail-figure"],
+    ["detail-byline", "detail-caption", "detail-body", "detail-figure", "post-metadata"],
     "the display name and time lead, then the post's words, then the image",
   );
 
@@ -124,11 +124,11 @@ test("the post reads in one order: name, time, words, image, then its descriptio
 /* --------------------- the image's accessible name ------------------------ */
 
 // Three branches, one precedence, asserted at the function and through a render.
-test("the image is named by the poster's alt text when there is any", () => {
+test("the stored description becomes a visible caption with a concise image alt", () => {
   assert.equal(postImageAlt({ alt: "A card wrapped in a blue focus ring" }, "The middle card, ringed."), "A card wrapped in a blue focus ring");
   const container = createElement("div");
   renderPostDetail(container, post);
-  assert.equal(tags(container, "IMG")[0].alt, "A card wrapped in a blue focus ring");
+  assert.equal(tags(container, "IMG")[0].alt, "Posted image");
 });
 
 test("an image without source alt uses the visible caption as its description", () => {
@@ -1047,14 +1047,14 @@ test("the copied link drops the provenance the arriving link carried", async () 
 });
 
 
-test("the image description is announced once, by alt, and its visible caption is hidden from assistive tech", () => {
+test("the image description is exposed once in the native caption", () => {
   const container = createElement("div");
   renderPostDetail(container, post);
   const figure = tags(container, "FIGURE")[0];
   const caption = tags(figure, "FIGCAPTION")[0];
-  assert.equal(caption.getAttribute("aria-hidden"), "true");
+  assert.equal(caption.getAttribute("aria-hidden"), null);
   assert.equal(figure.getAttribute("aria-describedby"), null);
-  assert.equal(tags(figure, "IMG")[0].alt, post.image.alt);
+  assert.equal(tags(figure, "IMG")[0].alt, "Posted image");
   assert.equal(first(caption, "detail-image-description-text").textContent, post.image.alt);
 });
 

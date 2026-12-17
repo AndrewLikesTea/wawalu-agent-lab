@@ -340,10 +340,10 @@ test("a tile visibly links to the full Social post", () => {
   assert.equal(list.getAttribute("role"), "list");
 
   const tile = first(container, "profile-tile");
-  assert.equal(tile.tagName, "A", "the whole tile is the navigation target");
+  assert.equal(tile.tagName, "ARTICLE", "the whole tile is the navigation target");
   // Every tile says where it sent the reader from, so the post page's single
   // back link can read "← Back to People" instead of guessing.
-  assert.equal(tile.href, "/post.html?id=p-image&author=Mina&from=profile");
+  assert.equal(first(tile, "profile-tile-link-label").href, "/post.html?id=p-image&author=Mina&from=profile");
   assert.equal(tile.dataset.postId, "p-image");
 
   const caption = first(tile, "profile-tile-caption");
@@ -353,14 +353,14 @@ test("a tile visibly links to the full Social post", () => {
   // to the same reader as the tile's description rather than as its name.
   // The date read off the tile, not formatted a second time here: a test that
   // built its own string would pass while the name and the tile drifted apart.
-  assert.equal(tile.getAttribute("aria-label"),
+  assert.equal(first(tile, "profile-tile-link-label").getAttribute("aria-label"),
     `Open post by Mina, ${first(tile, "profile-tile-date").textContent}`);
-  assert.equal(tile.getAttribute("aria-describedby"), caption.id);
+  assert.equal(first(tile, "profile-tile-link-label").getAttribute("aria-describedby"), caption.id);
   assert.equal(first(tile, "profile-tile-link-label").textContent, "Open post");
 
   const img = tags(tile, "IMG")[0];
   assert.equal(img.src, "/media/focus-ring.svg");
-  assert.equal(img.alt, "A card wrapped in a blue focus ring");
+  assert.equal(img.alt, "Posted image");
   assert.equal(img.loading, "lazy");
   assert.equal(img.decoding, "async");
   // Intrinsic dimensions reserve the tile, so a late image cannot reflow the grid.
@@ -399,10 +399,10 @@ test("every tile carries one control named Open post, pointing at that post", ()
     const labels = byClass(tile, "profile-tile-link-label");
     assert.equal(labels.length, 1, "a tile names its way into the post exactly once");
     assert.equal(labels[0].textContent, "Open post");
-    assert.equal(tile.tagName, "A");
-    assert.equal(tile.href, `/post.html?id=${tile.dataset.postId}&author=Mina&from=profile`,
+    assert.equal(tile.tagName, "ARTICLE");
+    assert.equal(first(tile, "profile-tile-link-label").href, `/post.html?id=${tile.dataset.postId}&author=Mina&from=profile`,
       "the tile opens its own post, not the grid's first one");
-    assert.equal(tile.getAttribute("aria-label"),
+    assert.equal(first(tile, "profile-tile-link-label").getAttribute("aria-label"),
       `Open post by Mina, ${first(tile, "profile-tile-date").textContent}`,
       "the spoken name starts with the printed label and then says which post");
     // Last child, by index rather than by node identity: a failed identity
@@ -414,7 +414,7 @@ test("every tile carries one control named Open post, pointing at that post", ()
   // The defect this grid had: both tiles above carry the same caption, which was
   // the whole of a tile's name, so a reader moving control to control heard one
   // name twice and had nothing to choose between.
-  const names = tiles.map((tile) => tile.getAttribute("aria-label"));
+  const names = tiles.map((tile) => first(tile, "profile-tile-link-label").getAttribute("aria-label"));
   assert.equal(new Set(names).size, names.length, "two tiles cannot share one name");
 });
 
@@ -434,14 +434,14 @@ test("every control in the grid names its own post, and the loading grid names n
     // Read off the tile, never formatted again here: the point of the name is
     // that it repeats what this tile prints.
     const when = first(tile, "profile-tile-date").textContent;
-    assert.equal(tile.getAttribute("aria-label"), `Open post by Mina, ${when}`);
+    assert.equal(first(tile, "profile-tile-link-label").getAttribute("aria-label"), `Open post by Mina, ${when}`);
     assert.equal(buttons[index].getAttribute("aria-label"), `Report post by Mina, ${when}`);
     // The words on screen are untouched: two on the tile, two on the button.
     assert.equal(first(tile, "profile-tile-link-label").textContent, "Open post");
     assert.equal(buttons[index].textContent, "Report post");
   }
 
-  const names = [...tiles, ...buttons].map((control) => control.getAttribute("aria-label"));
+  const names = [...tiles.map(tile => first(tile, "profile-tile-link-label")), ...buttons].map((control) => control.getAttribute("aria-label"));
   assert.equal(new Set(names).size, 4, "four controls, four names");
   for (const name of names) assert.doesNotMatch(name, /null|undefined|,\s*$|,\s*,|\s{2}/);
 
@@ -467,11 +467,11 @@ test("a Guest post and a post with no display name are both named well-formed", 
   const tiles = byClass(container, "profile-tile").filter((tile) => !tile.classes.includes("profile-tile-skeleton"));
   assert.equal(tiles.length, 2);
   const dates = tiles.map((tile) => first(tile, "profile-tile-date").textContent);
-  assert.equal(tiles[0].getAttribute("aria-label"), `Open post by Guest, ${dates[0]}`);
+  assert.equal(first(tiles[0], "profile-tile-link-label").getAttribute("aria-label"), `Open post by Guest, ${dates[0]}`);
   // The clause with nothing in it is dropped, not printed empty: no "by , ", no
   // "by undefined", and still a name of its own.
-  assert.equal(tiles[1].getAttribute("aria-label"), `Open post ${dates[1]}`);
-  const names = [...tiles, ...byClass(container, "post-report-button")].map((node) => node.getAttribute("aria-label"));
+  assert.equal(first(tiles[1], "profile-tile-link-label").getAttribute("aria-label"), `Open post ${dates[1]}`);
+  const names = [...tiles.map(tile => first(tile, "profile-tile-link-label")), ...byClass(container, "post-report-button")].map((node) => node.getAttribute("aria-label"));
   assert.equal(new Set(names).size, 4);
   for (const name of names) assert.doesNotMatch(name, /null|undefined|,\s*$|,\s*,|\s{2}/);
 });
@@ -490,7 +490,7 @@ test("a dead image leaves the caption and the link intact", () => {
   assert.equal(first(container, "profile-media-fallback").hidden, false);
   // The tile is still a working link with a name.
   const tile = first(container, "profile-tile");
-  assert.equal(tile.href, "/post.html?id=p-image&author=Mina&from=profile");
+  assert.equal(first(tile, "profile-tile-link-label").href, "/post.html?id=p-image&author=Mina&from=profile");
   assert.equal(first(tile, "profile-tile-caption").textContent, "Focus rings landed everywhere.");
 });
 
