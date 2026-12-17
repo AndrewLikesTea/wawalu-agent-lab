@@ -477,13 +477,13 @@ test("a name with characters that need encoding still reaches its People view", 
   }
 });
 
-test("a post with an image is announced by the description the poster stored", async () => {
+test("a post with an image is captioned by the description the poster stored", async () => {
   const page = await openPostPage("?id=p-image", seedOnly([IMAGE_POST]));
   try {
     const images = page.panel.querySelectorAll("img");
     assert.equal(images.length, 1, "one image, not a placeholder beside it");
-    assert.equal(images[0].alt, "A card wrapped in a blue focus ring");
-    assert.equal(images[0].alt, IMAGE_POST.image.alt, "the alt is the stored description verbatim");
+    assert.equal(images[0].alt, "Posted image");
+    assert.equal(page.panel.querySelector(".detail-image-description-text").textContent, IMAGE_POST.image.alt);
     // The caption belongs to the image rather than merely sitting under it.
     assert.equal(textOf(page.panel.querySelector(".detail-caption")), "The middle card, ringed.");
     assertOneState(page, "loaded", "a post with an image");
@@ -541,15 +541,15 @@ test("a loaded post shows the poster's image description under a visible label",
 // One value, used twice. The alt attribute and the sentence on screen are not
 // two copies of the description kept in step by hand — they are the same string,
 // read from one place in src/post-detail.js, which is why they cannot drift.
-test("the image's alt and its visible description are one string, byte for byte", async () => {
+test("the concise image alt leaves the full description in the visible caption", async () => {
   const page = await openPostPage("?id=p-image", seedOnly([IMAGE_POST]));
   try {
     const img = page.panel.querySelector(".detail-image");
     const visible = page.panel.querySelector(".detail-image-description-text");
     // Read off the node's own text, so the label beside it cannot pad the
     // comparison, and compared with === rather than a regex.
-    assert.equal(img.alt, visible.textContent);
-    assert.equal(img.alt, IMAGE_POST.image.alt);
+    assert.notEqual(img.alt, visible.textContent);
+    assert.equal(img.alt, "Posted image");
     assert.equal(visible.textContent, IMAGE_POST.image.alt);
   } finally {
     page.restore();
@@ -1277,13 +1277,12 @@ test("a loaded post's caption, name, time and image all read before the feed con
     // post is made of, then the context sentence, then the two routes out.
     const flow = main.querySelectorAll(".detail-author-link,.detail-date,.detail-image,.detail-caption,#post-back,#post-people");
     const names = flow.map((node) => node.id || node.className);
-    assert.deepEqual(names, ["detail-author-link", "post-date detail-date", "detail-caption", "detail-image", "post-back", "post-people"],
+    assert.deepEqual(names, ["detail-author-link", "detail-caption", "detail-image", "post-date detail-date", "post-back", "post-people"],
       "the post's parts must all precede the routes off the page");
 
-    // The image is announced by the description the poster stored, in the post
-    // region rather than beside it.
+    // The image sits in the post region rather than beside it.
     const image = main.querySelector(".detail-image");
-    assert.equal(image.alt, IMAGE_POST.image.alt);
+    assert.equal(image.alt, "Posted image");
     assert.ok(image.closest("#post-detail"), "the image belongs to the post's own region");
 
     // And the context paragraph itself is after the post, not merely below it.

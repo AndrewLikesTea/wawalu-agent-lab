@@ -133,5 +133,36 @@
    their ancestors open; clipping belongs only to the non-interactive media. */
 .post-card,.profile-cell,.profile-tile,.detail-post { min-width:0; overflow:visible; overflow-wrap:anywhere; }
 .profile-tile-author { flex-basis:100%; min-width:0; overflow-wrap:anywhere; }
-.post-date,.profile-tile-meta { color:var(--ink-muted); }
+.post-date,.profile-tile-meta { color:var(--ink-muted,#62625d); }
 .detail-stats { flex-wrap:wrap; }
+
+/* Publisher, content, figure/caption, metadata, actions: native DOM order. */
+.profile-tile > .profile-tile-author { flex-basis:auto; margin:14px 14px 0; }
+.profile-figure { flex:initial; }
+.post-metadata { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+:is(.post-card,.profile-tile,.detail-post) .badge-example {
+  background:transparent; color:var(--ink-muted,#62625d); border:1px solid currentColor;
+}
+.profile-tile-link-label:focus-visible { outline:3px solid var(--focus-ring); outline-offset:2px; }
+
+/* Canonical foundation inks and surface, with the existing dark focus role. */
+@media (prefers-color-scheme:dark) {
+  .post-card,.profile-tile,.detail-post {
+    background:#1a1a19; color:#fff; --ink-muted:#c3c2b7; --focus-ring:#8bc2ff;
+  }
+  :is(.post-card,.profile-tile,.detail-post) :is(p,time,figcaption,a,button,h3,.detail-stat) { color:inherit; }
+  :is(.post-card,.profile-tile,.detail-post) :is(figcaption,.post-metadata,.profile-tile-meta,.detail-stats) { color:var(--ink-muted,#62625d); }
+  .post-media,.profile-media,.detail-media { background:#0d0d0d; }
+}
+
+/* The People card is a reading region; only its explicit links act. */
+.profile-tile { transition:none; }
+.profile-tile:hover { transform:none; box-shadow:none; border-color:#d9d7d0; }
+/* Failure is stated in words; its classification keeps a neutral outline. */
+.post-media-fallback,.profile-media-fallback,.detail-media-fallback { color:var(--ink-muted,#62625d); }
+.post-media[data-state="error"],.profile-media[data-state="error"],.detail-media[data-state="error"] {
+  background:#fcfcfb; box-shadow:inset 0 0 0 1px currentColor;
+}
+@media (prefers-color-scheme:dark) {
+  .post-media[data-state="error"],.profile-media[data-state="error"],.detail-media[data-state="error"] { background:#1a1a19; overflow:visible; }
+}

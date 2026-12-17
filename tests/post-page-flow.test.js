@@ -125,7 +125,7 @@ test("a post that loads is headed by its display name and reads name, time, capt
     assert.equal(textOf(article.querySelector(".detail-caption")), "The middle card, ringed.");
     assert.deepEqual(
       article.children.map((node) => node.className).filter((name) => !name.includes("detail-post-example")).slice(0, 4),
-      ["detail-byline", "post-date detail-date", "detail-caption", "detail-body"],
+      ["detail-byline", "detail-caption", "detail-body", "detail-figure"],
       "the routed page preserves the valid-post reading order",
     );
     assert.equal(page.panel.getAttribute("aria-busy"), "false");

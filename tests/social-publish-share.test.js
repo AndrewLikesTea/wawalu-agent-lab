@@ -246,7 +246,8 @@ test("the link the receipt offers opens that post on the shared post page", asyn
   const images = panel.querySelectorAll("img");
   assert.equal(images.length, 1, "the image published with it");
   // Read as properties: the harness reflects nothing to attributes.
-  assert.equal(images[0].alt, description, "described in the words the composer required");
+  assert.equal(images[0].alt, "Posted image");
+  assert.equal(panel.querySelector(".detail-image-description-text").textContent, description);
   assert.equal(images[0].src, "/media/release-row.png");
 
   // And the page the reader arrived on offers the same act the receipt did, for

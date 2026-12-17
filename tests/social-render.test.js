@@ -90,7 +90,7 @@ test("an image post renders as a figure with the description as its figcaption",
 
   const img = tags(figure, "IMG")[0];
   assert.equal(img.src, "/media/focus-ring.svg");
-  assert.equal(img.alt, "A card wrapped in a blue focus ring");
+  assert.equal(img.alt, "Posted image");
   assert.equal(img.loading, "lazy");
   assert.equal(img.decoding, "async");
   // Intrinsic dimensions reserve the tile, so the caption cannot be shoved down.
@@ -111,10 +111,10 @@ test("an image post renders as a figure with the description as its figcaption",
   // never a prefix in the same text node, so the two can be compared with ===.
   assert.equal(first(card, "post-image-description-label").textContent.trim(), "Image description:");
   assert.equal(first(card, "post-image-description-text").textContent, "A card wrapped in a blue focus ring");
-  assert.equal(first(card, "post-image-description-text").textContent, img.alt);
-  // Announced once, through alt: the visible caption is aria-hidden.
+  assert.equal(img.alt, "Posted image");
+  // Expose the caption once; the concise alt does not repeat its description.
   assert.equal(img.getAttribute("aria-describedby"), null);
-  assert.equal(first(card, "post-image-description").getAttribute("aria-hidden"), "true");
+  assert.equal(first(card, "post-image-description").getAttribute("aria-hidden"), null);
 });
 
 test("a post without an image keeps the plain body paragraph", () => {

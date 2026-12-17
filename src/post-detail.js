@@ -20,7 +20,7 @@
 // as by the browser, and only a relative specifier resolves in both.
 import { peopleImagePostsLabel } from "./social-links.js";
 import { captionFor, countLabel, profileHref } from "./profile.js";
-import { IMAGE_DESCRIPTION_LABEL, renderImageDescriptionText, renderImageUnavailable } from "./image-description.js";
+import { associateImageCaption, IMAGE_DESCRIPTION_LABEL, renderImageDescriptionText, renderImageUnavailable } from "./image-description.js";
 import { labTitle } from "./page-title.js";
 import { postPermalink, renderPostCopyControl } from "./post-share.js";
 import { EXAMPLE_POST_LABEL, isExamplePost, normalizeImage } from "./social.js";
@@ -234,21 +234,8 @@ export const POST_IMAGE_FAILED_LINE = "We couldn’t show the image on this post
 // older wording ended in, which is what a reader is actually owed here.
 export const POST_IMAGE_FAILED_UNDESCRIBED_LINE = "We couldn’t show the image on this post, and the post carries no description of it.";
 
-// One paragraph, two spans, and no new stylesheet rule: `.description-note` is
-// the caption role this site already uses for exactly this text on the feed and
-// on a People tile (subtitles & captions — ink-3, 11px, the monospace face), so
-// the third surface that says it says it in the same type. Reused rather than
-// re-declared: src/styles.css has no size headroom to spend on a fourth spelling
-// of a rule that exists.
-//
-// The description is in a span of its own so it is one exact string — the same
-// string that went into alt, byte for byte, which is what the parity test reads.
-// Putting the label in the same text node would make the two impossible to
-// compare and easy to let drift.
-// Drawn by the shared helper now (src/image-description.js), which is where the
-// feed and a People tile draw the same sentence from. The classes, the label and
-// the two spans are unchanged; what moved is the one copy of the rule that the
-// description is a text node of its own and is written with textContent.
+// Use the shared visible caption and the existing captions typography role.
+// The label and publisher-supplied description stay separate text-only spans.
 function renderImageDescription(description) {
   const caption = renderImageDescriptionText(description, {
     tagName: "figcaption",
@@ -276,11 +263,9 @@ function renderMedia(image, description) {
   // outline chip here — one shape for one fact, and one fewer heading claiming
   // to be a section of a page that has exactly one.
   //
-  // What stands in the image's place is the description itself, unprefixed and
-  // byte-identical to the alt above — the same string, not a copy of it with
-  // "Description: " glued on, which was one more thing that could drift from the
-  // labelled caption under the frame. Under it, one sentence naming what went
-  // wrong in words, because a tinted box with an outline chip in it is a signal
+  // A stored description stays in the labelled caption under the frame, so this
+  // block hides its own copy (#3306); a legacy post's fallback text stands in the
+  // image's place instead. Either way one sentence names what went wrong in words, because a tinted box with an outline chip in it is a signal
   // a reader has to already know how to read.
   //
   // The sentence is drawn by the shared helper rather than appended here, so one
@@ -584,7 +569,8 @@ export function renderPostDetail(container, post, options = {}) {
 
   const time = el("time", "post-date detail-date", formatDateTime(post.createdAt));
   time.dateTime = post.createdAt;
-  article.append(time);
+  const metadata = el("div", "post-metadata");
+  metadata.append(time);
 
   // Whether this post is invented, said on the post. A reader who arrived on a
   // shared link has no feed around them, so the permalink cannot lean on the
@@ -599,7 +585,7 @@ export function renderPostDetail(container, post, options = {}) {
   if (isExamplePost(post)) {
     const provenance = el("p", "detail-byline detail-post-example");
     provenance.append(el("span", "badge badge-example", EXAMPLE_POST_LABEL));
-    article.append(provenance);
+    metadata.append(provenance);
   }
 
   // The page normally receives posts through profile.js's normalizers, but
@@ -619,12 +605,7 @@ export function renderPostDetail(container, post, options = {}) {
     // figure/figcaption, so the image and the description drawn under it are
     // one unit — the same structure the feed and a People tile use.
     const figure = el("figure", "detail-figure");
-    // Resolved once, here, and handed to both the image and the caption under
-    // it. That is the whole of the alt-parity guarantee: there is one value, so
-    // there is nothing for a second value to drift from. An empty result means
-    // the post has neither a stored description nor a caption to fall back on —
-    // a decorative image, which gets alt="" and no caption promising text that
-    // does not exist.
+    // Legacy rows keep their fallback alt; stored descriptions use a caption.
     const description = postImageAlt(image, caption);
     // Whether there is a description to *label*, which is a narrower question
     // than what to put in alt. postImageAlt falls back to the visible caption
@@ -634,18 +615,17 @@ export function renderPostDetail(container, post, options = {}) {
     // "Image description" would both claim that it is and say the same sentence
     // twice under one figure. So the labelled caption appears when, and only
     // when, the poster actually wrote one; where it appears it is `description`
-    // itself, so it is still the identical string the alt attribute holds.
+    // itself, preserving exactly the description the publisher supplied.
     const stored = typeof image.alt === "string" && image.alt.trim() !== "";
     figure.append(renderMedia(image, description));
-    // The visible, labelled half of the alt, aria-hidden by the shared helper
-    // the way the feed and a People tile draw it (#3036): the alt — or the
-    // unavailable block, once the image has failed — is the one place assistive
-    // tech meets the description. No aria-describedby on the figure, which
-    // added a third reading of the same sentence.
-    if (stored) figure.append(renderImageDescription(description));
+    if (stored) {
+      figure.append(renderImageDescription(description));
+      associateImageCaption(figure);
+    }
     article.append(figure);
   }
 
+  article.append(metadata);
   const stats = el("p", "detail-stats");
   stats.append(el("span", "detail-stat", countLabel(post.likes ?? 0, "like")));
   stats.append(el("span", "detail-stat", countLabel(post.comments ?? 0, "comment")));

@@ -99,7 +99,7 @@ test("populated keeps its post actions after the picker, and no state is a posit
   assert.equal(panel(document), null);
   const order = tabSequence(document);
   const chip = document.querySelector("#profile-author").children.find((node) => node.tagName === "BUTTON");
-  const openPost = order.filter((node) => node.tagName === "A" && node.querySelector(".profile-tile-link-label"));
+  const openPost = order.filter((node) => node.tagName === "A" && node.classList.contains("profile-tile-link-label"));
   assert.equal(openPost.length, 2, "a populated tile lost its Open post action");
   assert.ok(order.indexOf(chip) < order.indexOf(openPost[0]));
   assert.match(announcer(document), /^Showing 2 image posts by Zed, newest first\.$/);

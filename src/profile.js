@@ -1,4 +1,4 @@
-// Profile view: one author's image posts as a grid of linked tiles.
+// Profile view: one author's image posts as a grid of post cards.
 //
 // Same shape as the rest of Shiplog — a pure, DOM-free core (normalization,
 // selection, summary math, link building) that `node --test` covers without a
@@ -10,17 +10,9 @@
 // and every field is written through textContent — never an HTML string — so a
 // caption can never execute markup.
 //
-// Two deliberate interaction decisions, both different from the social feed:
-//
-//   1. A tile is a link, not a focusable article. The feed's cards are prose you
-//      read in place, so they use roving focus and Enter does nothing. A profile
-//      tile's entire job is to go somewhere, so it is an <a>: every tile is a
-//      real tab stop with native Enter, middle-click, and open-in-new-tab
-//      behaviour that no keydown handler reproduces faithfully.
-//   2. The tile's accessible name is the caption alone (aria-labelledby), not
-//      the image alt plus the caption plus the counts. In a link list, "Focus
-//      rings landed everywhere" is a usable name; the alt text is still exposed
-//      on the image inside the link when the tile is read rather than listed.
+// A tile is a reading region, not a link (#3306). The publisher link and the
+// Open post link are its only tab stops, and Open post is named for the action
+// and the post. The image, its caption and the counts are read in DOM order.
 
 import {
   EXAMPLE_POST_LABEL, connectionStatusLine, countExamplePosts, examplePostsClause, isExamplePost, normalizeImage,
@@ -28,7 +20,7 @@ import {
 import {
   OPEN_POST_LABEL, postControlName, postDetailHref, profileHref, socialAllPostsLabel, socialFeedHref,
 } from "./social-links.js";
-import { imageDescription, renderDescriptionNote, renderImageDescriptionText, renderImageUnavailable } from "./image-description.js";
+import { associateImageCaption, imageDescription, renderDescriptionNote, renderImageDescriptionText, renderImageUnavailable } from "./image-description.js";
 import { renderFeedStatus, feedPhase, feedPresence, setFilterAvailability } from "./feed-status.js";
 import { DEFAULT_AUTHOR, MAX_AUTHOR_LENGTH } from "./social-identity.js";
 import { mountPostReport, renderReportButton } from "./post-report.js";
@@ -651,9 +643,8 @@ function renderTileMedia(image, description) {
 
 function renderTile(post, index, onReport = null) {
   const item = el("li", "profile-cell");
-  const link = el("a", "profile-tile");
-  link.href = postDetailHref(post.id, post.author, "profile");
-  link.dataset.postId = post.id;
+  const article = el("article", "profile-tile");
+  article.dataset.postId = post.id;
 
   const figure = el("figure", "profile-figure");
   const description = imageDescription(post);
@@ -661,7 +652,7 @@ function renderTile(post, index, onReport = null) {
 
   // The description the poster wrote, as the figure's visible caption, directly
   // under the image — the same order the feed and the permalink use (#2814):
-  // posting metadata, the post's words, the image, its description, the action.
+  // publisher, post text, image, description, metadata, then actions.
   //
   // Guarded on `post.image`, never on the description being empty:
   // imageDescription() never returns a falsy alt — for a post with no image it
@@ -671,10 +662,6 @@ function renderTile(post, index, onReport = null) {
   // fallback, which belongs in alt and in the note below, not under a label
   // claiming the poster wrote it.
   //
-  // Hidden from assistive tech by the shared helper, because this exact string
-  // is already the alt of the image directly above it. Two readings of one
-  // sentence inside one link is how a tile stops being skimmable by ear. The
-  // alt stays as it is; this is its visible half.
   if (post.image && !description.missing) {
     const descriptionText = renderImageDescriptionText(description.alt, {
       tagName: "figcaption",
@@ -683,22 +670,23 @@ function renderTile(post, index, onReport = null) {
       textClassName: "profile-tile-description-text",
     });
     figure.append(descriptionText);
+    associateImageCaption(figure);
   }
 
   const caption = el("p", "profile-tile-caption", captionFor(post));
   // Ids are minted from the render index, never from post.id: a post id is
   // arbitrary text and must not be spliced into an id/IDREF list.
   caption.id = `profile-tile-${index}-caption`;
-  // Beside the description, not in it: the tile is named by its caption alone,
-  // and flagging a missing description must not rename the link.
+  // A legacy post gets this note, not a caption claiming the publisher wrote one.
   if (post.image && description.missing) figure.append(renderDescriptionNote());
-  // The tile is the control, and this is the word printed on it — the same two
+  // The explicit action uses the same two
   // words Social's cards print (src/social-links.js owns them) and the same two
   // the lead sentence on both pages tells a reader to look for. It used to say
   // "View full post on Social", which named a destination rather than an action
   // and named a different one from the feed's, so the two pages offered the same
   // step under two labels and neither matched the sentence above the grid.
-  const destination = el("span", "profile-tile-link-label", OPEN_POST_LABEL);
+  const destination = el("a", "profile-tile-link-label", OPEN_POST_LABEL);
+  destination.href = postDetailHref(post.id, post.author, "profile");
 
   const meta = el("p", "profile-tile-meta");
   // Formatted once and read three times: by the time element below and by the
@@ -707,36 +695,21 @@ function renderTile(post, index, onReport = null) {
   const when = formatDate(post.createdAt);
   const time = el("time", "profile-tile-date", when);
   time.dateTime = post.createdAt;
-  meta.append(el("span", "profile-tile-author", post.author), time);
+  const publisher = el("a", "profile-tile-author detail-author-link", post.author);
+  publisher.href = profileHref(post.author);
+  meta.append(time);
   meta.append(el("span", "profile-tile-stat", `${countLabel(post.likes, "like")} · ${countLabel(post.comments, "comment")}`));
   // The same two words Social's cards and the permalink print, in the same
   // badge, and only on an invented post — a tile for a post somebody published
-  // carries nothing here. The tile is named by its caption alone (aria-label
-  // below), so this marks the post without renaming the link.
+  // carries nothing here. This metadata never renames the action.
   if (isExamplePost(post)) meta.append(el("span", "badge badge-example", EXAMPLE_POST_LABEL));
-  link.append(meta, caption, figure, destination);
+  article.append(publisher, caption, figure, meta, destination);
 
-  // What the tile does first, then which post it does it to — the two words
-  // printed on it, so a reader who hears the name can find the control by sight,
-  // and then the post's own display name and date in the same shape Social's
-  // cards use (src/social-links.js owns it) and the Report post button beside
-  // this tile already used.
-  //
-  // It led on the caption until now, and a grid of a display name's posts is
-  // exactly where that failed: two posts can carry the same caption, and two
-  // tiles named "Focus rings landed everywhere. — Open post" are two controls a
-  // reader cannot tell apart. The date is what makes a tile's name its own.
-  //
-  // An attribute, not a hidden span, because the control here is the whole tile:
-  // the picture, its description and the caption are all inside the link, and a
-  // name built from that content would be a paragraph. The caption is not lost —
-  // aria-describedby hands it to the same reader as the tile's description, which
-  // is the role it has always played, and it stays printed on screen.
-  link.setAttribute("aria-label", postControlName(OPEN_POST_LABEL, post.author, when));
-  link.setAttribute("aria-describedby", caption.id);
-  item.append(link);
-  // Beside the tile, never inside it: a button nested in the link would be a
-  // control inside a control. Only drawn where the page mounted the panel.
+  // Name the action, leaving the post and its description outside the link.
+  destination.setAttribute("aria-label", postControlName(OPEN_POST_LABEL, post.author, when));
+  destination.setAttribute("aria-describedby", caption.id);
+  item.append(article);
+  // Reporting follows Open post and is drawn only with a mounted panel.
   if (onReport) item.append(renderReportButton(post, when, onReport));
   return item;
 }

@@ -8,9 +8,9 @@
 // (6:1) images. 60 is the longest name a post can carry: the normalizers drop
 // longer ones, so an 80-character fixture would only assert against zero cards.
 //
-// Every image retains its description as alt, and on all three surfaces the
-// visible caption is its aria-hidden half (#3036): the description reaches
-// assistive tech exactly once, loaded or failed.
+// The stored description is exposed once in a native figcaption. The concise
+// image alt and the failed-media placeholder do not repeat that description.
+// Real layout checks live in image-post-rendered.test.js (opt-in Chromium).
 //
 // Layout is CSS-asserted only. The harness models no layout and nothing on these
 // pages reads matchMedia, so a 390px shim would only assert itself; what is
@@ -35,6 +35,7 @@ const NAME = "N".repeat(MAX_AUTHOR_LENGTH);
 const SHAPES = [
   { name: "tiny", width: 2, height: 3 },
   { name: "ultra wide", width: 20000, height: 1 },
+  { name: "square", width: 800, height: 800 },
   { name: "portrait", width: 900, height: 1200 },
   { name: "landscape", width: 1600, height: 900 },
   { name: "very narrow", width: 40, height: 1200 },
@@ -85,8 +86,8 @@ const SURFACES = [
       assert.equal(posts.length, 1, "People dropped the fixture");
       renderProfileGrid(container, posts, { author: NAME, onReport: () => {} });
     },
-    steps: { meta: "profile-tile-date", text: "profile-tile-caption", image: "profile-image", description: "profile-tile-description", action: "profile-tile-link-label" },
-    actions: ["profile-tile", "post-report-button"],
+    steps: { meta: "profile-tile-author", text: "profile-tile-caption", image: "profile-image", description: "profile-tile-description", action: "profile-tile-link-label" },
+    actions: ["profile-tile-author", "profile-tile-link-label", "post-report-button"],
   },
   {
     name: "the post page",
@@ -147,6 +148,9 @@ for (const surface of SURFACES) {
       assert.ok(at(meta) < at(text), "posting metadata leads the post's words");
       assert.ok(at(text) < at(image), "the post's words lead the image");
       assert.ok(at(image) < at(description), "the description follows the image");
+      const metadata = byClass(container, surface.name === "People" ? "profile-tile-meta" : "post-metadata")[0];
+      assert.ok(at(description) < order.indexOf(metadata), "secondary metadata follows the description");
+      assert.ok(order.indexOf(metadata) < at(action), "metadata precedes actions");
       assert.ok(at(description) < at(action), "the post's action closes the post");
 
       // Every string whole: nothing truncated by the renderer.
@@ -164,15 +168,15 @@ for (const surface of SURFACES) {
       // caption is its aria-hidden half that nothing references (#3036).
       const caption = byClass(container, description)[0];
       assert.equal(caption.tagName, "FIGCAPTION");
-      assert.equal(caption.getAttribute("aria-hidden"), "true");
-      assert.equal(img.alt, DESCRIPTION);
+      assert.equal(caption.getAttribute("aria-hidden"), null);
+      assert.equal(img.alt, "Posted image");
       for (const node of order) {
         const ids = (node.getAttribute?.("aria-describedby") ?? "").split(/\s+/);
-        assert.equal(ids.includes(caption.id ?? "\u0000"), false, "nothing re-reads the hidden caption");
+        assert.equal(ids.includes(caption.id ?? "\u0000"), false, "nothing re-reads the caption through an ARIA reference");
       }
       assert.equal(exposures(container, DESCRIPTION), 1, `${surface.name}: loaded`);
 
-      // A dead image swaps alt for the fallback's text, still exactly once.
+      // A dead image leaves the same caption exposed, still exactly once.
       img.dispatch("error");
       assert.equal(byClass(container, image).length, 0);
       assert.equal(exposures(container, DESCRIPTION), 1, `${surface.name}: failed`);
