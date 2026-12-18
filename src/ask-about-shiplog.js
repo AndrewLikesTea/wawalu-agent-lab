@@ -115,9 +115,10 @@ export function chooseFollowUpIntent(root, hash) {
   const form = root.querySelector("#site-footer-form");
   const radio = form && [...form.querySelectorAll('input[name="intent"]')].find((item) => `#${item.id}` === hash);
   if (!radio) return false;
-  // A sent request is replaced by its receipt; reopen it through its own
-  // control first, as the home page's topic pair does.
-  if (form.hidden) root.querySelector("#site-footer-again")?.click();
+  if (form.hidden) {
+    root.querySelector("#site-footer-confirmation")?.focus();
+    return true;
+  }
   // Ticked the way a click would, which fires the change the footer already
   // listens for: an old error clears and the note's guidance shows. Nothing
   // locks it, so the visitor can still pick another answer.

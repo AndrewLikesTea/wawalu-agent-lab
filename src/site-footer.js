@@ -536,6 +536,11 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       form.dataset.requestState = "idle";
       setRecoveryVisible(false);
       setOutcomeDescribed(false);
+      setFieldError(null);
+      setIntentError(null);
+      if (intentGroup) intentGroup.disabled = Boolean(subjects.find((radio) => radio.checked)?.value);
+      showNoteGuidance(intents.find((radio) => radio.checked)?.value);
+      overLimit();
     },
   });
 
@@ -631,6 +636,8 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
     try {
       const address = email.value.trim();
       const topic = form.dataset.followUpTopic;
+      // Home keeps its discussion choice locally; show it without claiming it was saved.
+      const localIntent = root.querySelector("#buyer-intent-topic")?.value;
       // Blank stays off the wire: an empty optional field sends exactly the
       // request this form sent before it existed.
       const note = form.elements.message?.value.trim() || null;
@@ -643,9 +650,9 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       status.textContent = body.created ? CAPTURED : ALREADY_CAPTURED;
       // The form is replaced from here, so the control that would send again is
       // gone before the `finally` below could bring it back. The intent named is
-      // the endpoint's stored one, never the radio still checked above.
-      confirmation.show(address, topic, Boolean(note), body.intent ? FOLLOW_UP_INTENTS[body.intent] : "",
-        subjects.length ? tool || "Shiplog" : "", body.created);
+      // the endpoint's stored one, or Home's explicitly local choice captured before sending.
+      confirmation.show(address, topic, Boolean(note), body.intent ? FOLLOW_UP_INTENTS[body.intent] : FOLLOW_UP_INTENTS[localIntent] || "",
+        subjects.length ? tool || "Shiplog" : "", body.created, !body.intent && Boolean(localIntent));
     } catch (error) {
       // Copy this repository owns, never a string an intermediary supplied, and
       // never a claim that the address was lost when that is not known.

@@ -39,13 +39,20 @@ for (const intent of ["demo", "pilot"]) {
     document.getElementById("site-footer-email").value = "buyer@example.com";
     form.querySelector('button[type="submit"]').click();
     await waitFor(() => form.hidden, "follow-up confirmation");
+    const receipt = textOf(document.getElementById("site-footer-confirmation"));
+    assert.ok(receipt.includes(FOLLOW_UP_INTENTS[intent]));
+    assert.doesNotMatch(receipt, /discussion choice has been saved/);
+    assert.ok(receipt.includes(`${FOLLOW_UP_INTENTS[intent]} (not sent with this request).`), "a local choice is not passed off as submitted");
     assert.equal(requests.length, 1);
     assert.equal(requests[0].email, "buyer@example.com");
     assert.equal(requests[0].purpose, "follow_up_homepage");
     assert.equal(requests[0].intent, undefined, "Home preserves intent locally; its existing endpoint accepts only email");
     link.click();
-    assert.equal(form.hidden, false);
+    assert.equal(form.hidden, true, "contextual links preserve the receipt until explicit reset");
+    assert.equal(document.activeElement?.id, "site-footer-confirmation");
     assert.equal(document.getElementById("buyer-intent-topic").value, intent);
+    document.getElementById("site-footer-again").click();
+    assert.equal(document.getElementById("buyer-intent-topic").value, intent, "a fresh request keeps the topic its caption names");
   });
 }
 
