@@ -224,7 +224,7 @@ test("the painted front door leads with the promise, then names the log", async 
   const sentences = lede.split(/(?<=\.)\s+/);
   assert.deepEqual(sentences, [
     "Shiplog is for engineering leads and release managers whose reasoning behind a release is scattered across chat, tickets, and documents.",
-    "It records decisions, tracks the releases they shape, and keeps the link between them.",
+    "It records decisions, tracks the releases they shape, and gives each release one reviewable record of its decisions, with their context, alternatives, owner, and status.",
     "In this build, records are saved in your browser and move between teammates as a file.",
   ]);
   assert.equal(sentences.filter((s) => /browser|file/.test(s)).length, 1, "one browser-only/file sentence");
