@@ -104,7 +104,7 @@ test("destination spacing, responsive rows, reduced motion and visible focus use
 });
 
 
-test("an opening action reopens a completed request before focusing its field", async (t) => {
+test("an opening action preserves a completed receipt until explicit reset", async (t) => {
   const page = await loadPage(new URL("../src/index.html", import.meta.url));
   t.after(() => page.restore());
   const { document } = page;
@@ -116,6 +116,11 @@ test("an opening action reopens a completed request before focusing its field", 
   document.getElementById("site-footer-email").value = "reader@example.com";
   form.querySelector('button[type="submit"]').click();
   await waitFor(() => form.hidden, "completed request");
+  document.getElementById("discuss-pilot").click();
+  assert.equal(form.hidden, true);
+  assert.equal(document.activeElement?.id, "site-footer-confirmation");
+  document.getElementById("site-footer-again").click();
+  assert.equal(document.getElementById("site-footer-email").value, "");
   document.getElementById("discuss-pilot").click();
   assert.equal(form.hidden, false);
   assert.equal(document.activeElement?.id, "site-footer-email");

@@ -111,6 +111,11 @@ for (const [name, failure, diagnostic] of [
       assert.equal(submit.getAttribute("aria-disabled"), "true");
       get("again").click();
       assert.equal(form.dataset.requestState, "idle");
+      assert.equal(email.value, "");
+      if (note) assert.equal(note.value, "");
+      for (const key of ["name", "organization"]) {
+        if (form.elements[key]) assert.equal(form.elements[key].value, "");
+      }
       assert.equal(document.activeElement, email);
       assert.equal(textOf(status), "");
       assert.equal(retry.hidden, true);

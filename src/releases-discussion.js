@@ -8,7 +8,8 @@ export function initReleaseDiscussion(root = document, view = window) {
     const radio = radios.find((item) => `#${item.id}` === hash);
     if (!radio) return;
     if (root.querySelector('#site-footer-form')?.hidden) {
-      root.querySelector('#site-footer-again')?.click();
+      root.querySelector('#site-footer-confirmation')?.focus();
+      return true;
     }
     for (const item of radios) item.checked = item === radio;
     selecting = true;

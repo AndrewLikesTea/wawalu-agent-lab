@@ -181,6 +181,11 @@ export function initBuyerIntent(document) {
   }
 
   function choose(intent, moveFocus = true) {
+    if (form?.hidden) {
+      document.getElementById("site-footer-confirmation")?.focus();
+      return;
+    }
+
     // Once another choice replaces this entry topic, reloading must not bring
     // back the old pricing selection. Preserve unrelated query parameters.
     const params = new URLSearchParams(view?.location?.search ?? "");
@@ -198,8 +203,6 @@ export function initBuyerIntent(document) {
     carry(intent);
     // Focus first, then announce: a polite region queues behind the name of the
     // field the reader has just landed in, rather than racing it.
-    // A new choice also reopens a completed request through its existing control.
-    if (form?.hidden) document.getElementById("site-footer-again")?.click();
     if (!moveFocus) return;
     email?.focus({ preventScroll: typeof panel?.scrollIntoView === "function" });
     panel?.scrollIntoView?.({ block: "start" });

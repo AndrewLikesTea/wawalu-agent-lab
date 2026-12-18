@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { loadPage, pressEnter, tabSequence, textOf, typeText } from "./support/browser.js";
-import { importPageModule } from "./support/page-module.js";
+import { importPageModule, waitFor } from "./support/page-module.js";
 import {
   ANALYZED_PERIOD, bindFinopsExampleFollowUp, EXECUTIVE_TAKEAWAY,
   EXECUTIVE_TAKEAWAY_SOURCE_URL, FINOPS_EXAMPLE_FOLLOW_UP_PURPOSE, forwardableTakeaway,
@@ -565,6 +565,19 @@ test("the remaining-characters count follows what the visitor types", async (t) 
   // Nothing is refused yet, so nothing says anything is wrong.
   assert.equal(document.getElementById("finops-example-follow-up-message-error").hidden, true);
   assert.equal(document.getElementById(MESSAGE_ID).getAttribute("aria-invalid"), null);
+});
+
+test("starting another request clears the note and resets its count", async (t) => {
+  const document = await openContextualFollowUp(t, async () => reply({ captured: true, created: true }));
+  const form = document.getElementById("finops-example-follow-up-form");
+  openAndFocusMessage(document);
+  typeText(document, "Can you");
+  document.getElementById("finops-example-follow-up-email").value = "buyer@example.com";
+  form.querySelector('button[type="submit"]').click();
+  await waitFor(() => form.hidden, "the receipt");
+  document.getElementById("finops-example-follow-up-again").click();
+  assert.equal(document.getElementById(MESSAGE_ID).value, "");
+  assert.equal(textOf(document.getElementById(COUNTER_ID)), String(MAX_FOLLOW_UP_MESSAGE_LENGTH));
 });
 
 test("an empty optional field sends exactly the request this form sent before it existed", async (t) => {

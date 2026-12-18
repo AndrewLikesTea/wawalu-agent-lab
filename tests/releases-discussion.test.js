@@ -59,10 +59,10 @@ for (const [intent, label] of [['demo', 'Request a Shiplog demonstration'], ['pi
       await new Promise((resolve) => setImmediate(resolve));
       assert.equal(calls[0].intent, intent);
       assert.equal(calls[0].purpose, 'follow_up_releases');
-      // A new choice reopens the receipt through the footer's existing control.
+      // Contextual choices preserve the receipt until explicit reset.
       link.click();
-      assert.equal(document.getElementById('site-footer-form').hidden, false);
-      assert.ok(document.activeElement === email);
+      assert.equal(document.getElementById('site-footer-form').hidden, true);
+      assert.equal(document.activeElement?.id, 'site-footer-confirmation');
       assert.equal(view.history.pushes.length, 1, 'the same fragment twice is one history entry');
     });
   }

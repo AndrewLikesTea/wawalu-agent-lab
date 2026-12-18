@@ -157,7 +157,7 @@ export function bindFinopsExampleFollowUp(doc = globalThis.document, request = (
   const retry = doc.getElementById("finops-example-follow-up-retry");
   const confirmation = createFollowUpConfirmation({
     form, status, submit, email,
-    onReopen: () => { status.textContent = ""; delete form.dataset.state; },
+    onReopen: () => { status.textContent = ""; delete form.dataset.state; updateCounter(); },
   });
 
   // The retry stands where the send control was, exactly as the footer's does.
