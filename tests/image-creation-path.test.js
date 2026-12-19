@@ -926,7 +926,7 @@ test("Social and People word the From Paint and From a file routes the same", ()
     assert.match(sources[name], /select Choose image to add an image from this device\./);
   }
   assert.doesNotMatch(sources.Social, /under “Guest\.”/);
-  assert.match(textOf(documents.Social.getElementById("post-author-hint")), /published under “Guest”\. /);
+  assert.match(textOf(documents.Social.getElementById("post-author-hint")), /published under “Guest”; /);
 });
 
 test("the steps are the image field's own description, so focusing it reads them", () => {
