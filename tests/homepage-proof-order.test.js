@@ -45,14 +45,14 @@ test("homepage presents the promise, demo and proof before evaluation material",
   }
   const hero = doc.getElementById("top");
   assert.deepEqual(hero.querySelectorAll("a").map((a) => a.getAttribute("href")),
-    ["#site-footer-form", "#decision-form-title", "/release.html?id=demo-r-1-3-0&example=1", "#site-footer-form", "?discussion=availability_pricing#site-footer-panel"]);
+    ["#site-footer-form", "#decision-form-title", "/release.html?id=demo-r-1-3-0&example=1", "/releases.html#repository-proof", "#site-footer-form", "?discussion=availability_pricing#site-footer-panel"]);
 
   const sections = doc.getElementById("main-content").children.filter((node) => node.tagName === "SECTION");
   assert.deepEqual(sections.slice(0, 5).map((node) => node.id),
     ["top", "record-history", "shiplog-entry", "shiplog-evaluation-brief", "shiplog-pilot-scorecard"]);
 });
 
-test("all four hero actions stay visible and keyboard accessible before repository proof", async (t) => {
+test("all five hero actions stay visible and keyboard accessible before repository proof", async (t) => {
   const page = await loadPage(file("index.html"));
   t.after(() => page.restore());
   const doc = page.document;
@@ -69,6 +69,7 @@ test("all four hero actions stay visible and keyboard accessible before reposito
   assert.deepEqual(actions.map((link) => [textOf(link), link.getAttribute("href")]), [
     ["Record a decision →", "#decision-form-title"],
     ["Explore a complete example release →", "/release.html?id=demo-r-1-3-0&example=1"],
+    ["Explore Shiplog’s own public development record →", "/releases.html#repository-proof"],
     ["Request a Shiplog demonstration", "#site-footer-form"],
     ["Ask about availability or pricing", "?discussion=availability_pricing#site-footer-panel"],
   ]);
