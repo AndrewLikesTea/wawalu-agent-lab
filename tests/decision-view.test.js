@@ -238,7 +238,8 @@ test("decision list exposes semantic loading, empty, and error states", async ()
   assert.doesNotMatch(page, /id="decision-list"[^>]*aria-live/);
   assert.match(page, /id="history-announcement" role="status" aria-live="polite"/);
   assert.match(page, /<h3>Loading decisions and releases…<\/h3>/);
-  assert.match(page, /<h2 id="decisions-title" tabindex="-1">All records<\/h2>/);
+  // #3319: "Decision log" heads the list; "All records" is the view under it.
+  assert.match(page, /<h2 id="record-history-title" tabindex="-1">Decision log<\/h2>\s*<h3 id="decisions-title" tabindex="-1">All records<\/h3>/);
   // One loading line for the combined history, not two saying the same thing.
   // The region used to ship a heading AND a paragraph, so a screen reader heard
   // the wait twice and neither line named the releases this list also holds.

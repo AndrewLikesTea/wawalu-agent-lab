@@ -245,6 +245,29 @@ test("the painted front door leads with the promise, then names the log", async 
   assert.equal(textOf(demo), "Record a decision →");
   assert.equal(demo.getAttribute("href"), "#decision-form-title");
   assert.equal(textOf(document.getElementById("record-history-title")), "Decision log");
+  // #3319: one name per task. Inside the section, the only section-level
+  // heading or kicker before the form is "Record a decision" (the guided demo's
+  // own h3 subsections sit under it); "Decision log" heads the history, outside
+  // the form's panel, at the same level.
+  const namesBeforeForm = [];
+  const walk = (node) => {
+    if (node.getAttribute?.("id") === "decision-form") return true;
+    const kicker = String(node.getAttribute?.("class") ?? "").split(" ").includes("eyebrow");
+    if (/^H[12]$/.test(String(node.tagName)) || kicker) namesBeforeForm.push(`${node.tagName} ${textOf(node)}`);
+    return (node.children ?? []).some(walk);
+  };
+  assert.ok(walk(document.getElementById("record-history")), "the form must sit inside #record-history");
+  assert.deepEqual(namesBeforeForm, ["H2 Record a decision"]);
+  const historyHeading = document.getElementById("record-history-title");
+  assert.equal(historyHeading.tagName, document.getElementById("decision-form-title").tagName);
+  const panels = [];
+  for (let node = historyHeading; node; node = node.parentNode) {
+    const cls = String(node.getAttribute?.("class") ?? "").split(" ");
+    if (cls.includes("form-panel") || cls.includes("list-panel")) panels.push(cls.includes("form-panel") ? "form" : "list");
+  }
+  assert.deepEqual(panels, ["list"], "Decision log must head the history list, not the form");
+  assert.ok(ancestorIds(historyHeading).includes("record-history"));
+  assert.doesNotMatch(textOf(document.getElementById("record-history")), /New decision/);
 
   assert.doesNotMatch(textOf(main), /the product this page carries/);
   assert.equal(document.getElementById("shiplog-entry").childElements[0].getAttribute("id"), "repository-evidence",
