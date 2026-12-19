@@ -231,7 +231,7 @@ test("the success state says the record is browser-only and names the way out", 
   assert.equal(
     textOf(kept),
     "This release is stored in this browser only — a demo record, not a customer result."
-      + " “Export shown releases as JSON” above writes only the releases your search and filters have shown;"
+      + " “Export shown releases as JSON”, under “More filters and export” above, writes only the releases your search and filters have shown;"
       + " press “Clear filters” first to be sure this one is in the file."
       + " To download every record as a JSON file, choose “Everything stored in this browser”"
       + " under “Export history” on the Home page and press “Download JSON”.",

@@ -472,6 +472,20 @@ export function initReleasesPage(root = document, storage = localStorage, option
       reported: options.reportedUncovered,
       failed: unread || !decisionsRead,
     });
+    const filters = {
+      query: search?.value ?? "",
+      status: statusFilter?.value ?? "all",
+      decisionStatus: decisionStatusInputs.find((input) => input.checked)?.value ?? "all",
+      decisionId: decisionFilter?.value ?? ALL_DECISIONS_FILTER,
+      unaccepted: unacceptedFilter?.checked ? UNACCEPTED_ONLY : "all",
+    };
+    // A shared view can activate folded controls. Keep that visible without
+    // opening the disclosure or moving focus on every filter change.
+    const secondarySummary = root.querySelector("#release-secondary-summary");
+    const activeSecondary = [filters.decisionStatus, filters.decisionId, filters.unaccepted]
+      .filter((value) => value !== "all").length;
+    if (secondarySummary) secondarySummary.textContent = "More filters and export"
+      + (activeSecondary ? ` (${activeSecondary} active)` : "");
     if (unread || logState === "loading") {
       // Nothing is shown, so nothing is counted, exported or followed up.
       shown = [];
@@ -484,13 +498,6 @@ export function initReleasesPage(root = document, storage = localStorage, option
       if (followUpSlot) renderReleaseFollowUp(followUpSlot, null);
       return;
     }
-    const filters = {
-      query: search?.value ?? "",
-      status: statusFilter?.value ?? "all",
-      decisionStatus: decisionStatusInputs.find((input) => input.checked)?.value ?? "all",
-      decisionId: decisionFilter?.value ?? ALL_DECISIONS_FILTER,
-      unaccepted: unacceptedFilter?.checked ? UNACCEPTED_ONLY : "all",
-    };
     // The reveal narrows the array handed to the renderer rather than adding a
     // sixth filter value: the uncovered set is derived from the same resolution
     // the worklist rows are, so passing the list itself keeps the rows on screen

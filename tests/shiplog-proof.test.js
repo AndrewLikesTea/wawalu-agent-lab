@@ -97,7 +97,8 @@ test("the example-records caveat is stated once above the record form", async (t
   assert.match(recited, /no customer or production data/,
     "the copied sentence no longer carries the caveat it travels with");
 
-  // The compact example precedes the log and recorder, with its caveat beside it.
+  // Supporting evidence precedes the recorder; exclude the clipboard payload.
+  above = above.replace(recited, " ");
   assert.equal((above.match(/no customer or production data/g) ?? []).length, 1);
   let said = textOf(main).replace(/\s+/g, " ");
   const parts = said.split(recited);
@@ -179,7 +180,6 @@ test("the log's heading, count, search, filters, records and export all come bef
     .querySelectorAll("#shipped-build,#shiplog-proof,#deployment-status,#releases-title,#release-count,#release-search,#release-status,#release-decision,#release-decision-status-all,#release-export,#release-list,#record-release,#release-form-title,#release-version")
     .map((node) => node.id);
   assert.deepEqual(order, [
-    "shiplog-proof",
     "releases-title",
     "release-count",
     "release-search",
@@ -188,11 +188,12 @@ test("the log's heading, count, search, filters, records and export all come bef
     "release-decision-status-all",
     "release-export",
     "release-list",
+    "shiplog-proof",
+    "shipped-build",
+    "deployment-status",
     "record-release",
     "release-form-title",
     "release-version",
-    "shipped-build",
-    "deployment-status",
   ]);
 
   // Scrolling from the top with the log loaded, a release record arrives before
@@ -322,7 +323,7 @@ test("copy announces success and keeps a usable share link when clipboard is una
   assert.ok(fallback.includes(textOf(fallbackLink)), `the clipboard fallback ${JSON.stringify(fallback)} names a control this page does not have`);
 });
 
-test("introductory proof matches the canonical example pair and precedes all log controls without script", async (t) => {
+test("supporting proof matches the canonical example pair and follows the log without script", async (t) => {
   const page = await loadPage(PAGE);
   t.after(() => page.restore());
   const proof = page.document.querySelector("#shiplog-proof");
@@ -348,9 +349,10 @@ test("introductory proof matches the canonical example pair and precedes all log
   const main = page.document.querySelector("#main-content");
   const sections = [...main.children].filter((node) => node.getAttribute);
   assert.equal(sections[0].getAttribute("id"), "top");
-  // The real repository decision leads (#3242); the invented example follows it.
-  assert.equal(sections[1].getAttribute("id"), "repository-proof");
-  assert.equal(sections[2].getAttribute("id"), "shiplog-proof");
+  // The log leads, then repository evidence and the invented example.
+  assert.ok(sections[1].querySelector("#release-list"));
+  assert.equal(sections[2].getAttribute("id"), "repository-proof");
+  assert.equal(sections[3].getAttribute("id"), "shiplog-proof");
   const links = proof.querySelector("dl").querySelectorAll("a");
   assert.equal(links.length, 2);
   for (const [index, path, id, label] of [
@@ -366,7 +368,7 @@ test("introductory proof matches the canonical example pair and precedes all log
   const tabs = tabSequence(page.document);
   assert.ok(tabs.indexOf(links[0]) > tabs.indexOf(page.document.querySelector("#releases-demo-link")));
   assert.ok(tabs.indexOf(links[1]) > tabs.indexOf(links[0]));
-  assert.ok(tabs.indexOf(page.document.querySelector("#release-search")) > tabs.indexOf(links[1]));
+  assert.ok(tabs.indexOf(page.document.querySelector("#release-search")) < tabs.indexOf(links[0]));
   // The static summary needs no optional description, timestamp, or remote data.
   assert.doesNotMatch(textOf(proof), /undefined|null|Invalid Date/);
 });

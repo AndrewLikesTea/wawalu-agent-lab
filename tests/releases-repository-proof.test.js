@@ -242,18 +242,17 @@ for (const [state, open] of [
     return page;
   }],
 ]) {
-  test(`the real decision comes straight after the hero, ahead of the example, log, form and check, ${state}`, async (t) => {
+  test(`the real decision follows the log and precedes the example, form and check, ${state}`, async (t) => {
     const page = await open(t);
     const doc = page.document;
     const real = mainIndexOf(page, "#repository-proof");
     assert.equal(mainIndexOf(page, "#top"), 0);
-    assert.equal(real, 1, "the real decision is the first block after the hero");
+    assert.equal(real, 2, "the real decision follows the log");
+    assert.equal(mainIndexOf(page, "#release-list"), 1);
     const verified = byId(page, "repository-proof").dataset.state === "verified";
     if (verified) assert.equal(mainIndexOf(page, `a[href="${REPO}/pull/2547"]`), real);
     for (const [selector, name] of [
       ["#shiplog-proof", "the invented example"],
-      ["#releases-title", "the release log"],
-      ["#release-list", "the release list"],
       ["#record-release", "the Record a release form"],
       ["#deployment-status", "the deployment check"],
     ]) assert.ok(mainIndexOf(page, selector) > real, `${name} comes after the real decision`);

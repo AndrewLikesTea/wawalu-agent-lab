@@ -1,5 +1,5 @@
-// The compact decision-to-release example leads into the release log.
-// Filters and recording remain ahead of deployment evidence and diagnostics.
+// The log leads into evidence, with the recorder last.
+// Primary controls remain visible beside the records.
 // Existing anchors continue to land on the same controls.
 //
 // Driven through the shipped src/releases.html. The harness models no layout,
@@ -13,7 +13,7 @@ import { STORAGE_KEY } from "../src/app.js";
 import { readReleaseFilters } from "../src/release-filter-url.js";
 import { RELEASE_STORAGE_KEY } from "../src/releases.js";
 import { initReleasesPage } from "../src/releases-page.js";
-import { DomEvent, loadPage, tabSequence, textOf } from "./support/browser.js";
+import { DomEvent, loadPage, pressEnter, pressSpace, tabSequence, textOf } from "./support/browser.js";
 
 const RELEASES_PAGE = new URL("../src/releases.html", import.meta.url);
 const NO_SEED = { decisions: [], releases: [] };
@@ -61,16 +61,17 @@ function documentIds(node, out = []) {
 function shown(node) {
   for (let cursor = node; cursor; cursor = cursor.parentNode) {
     if (cursor.hidden || (cursor.getAttribute?.("hidden") ?? null) !== null) return false;
+    if (cursor.tagName === "DETAILS" && !cursor.hasAttribute("open") && node.tagName !== "SUMMARY") return false;
   }
   return true;
 }
 
-const LOG_FIRST = ["page-title", "record-release-link", "deployment-check-link", "shiplog-proof", "releases-title", "release-search", "release-status",
-  "release-decision", "release-unaccepted-only", "release-list-status", "release-list", "record-release", "release-form"];
+const LOG_FIRST = ["page-title", "record-release-link", "deployment-check-link", "releases-title", "release-search", "release-status",
+  "release-decision", "release-unaccepted-only", "release-list-status", "release-list", "repository-proof", "shiplog-proof"];
 const BELOW_THE_LOG = ["real-deployment", "evaluation-path", "ask-about-shiplog-actions",
   "release-discussion-actions", "reasoning-proof"];
 
-test("the log's heading, filters, results and recorder come after the compact example and before diagnostics, in order", async (t) => {
+test("the introduction, log, evidence and recorder follow DOM reading order", async (t) => {
   const { page } = await openPage(t);
   const ids = documentIds(byId(page, "main-content"));
   const at = (id) => {
@@ -78,7 +79,7 @@ test("the log's heading, filters, results and recorder come after the compact ex
     assert.ok(index >= 0, `#${id} is missing from the page`);
     return index;
   };
-  const expected = [...LOG_FIRST, ...BELOW_THE_LOG];
+  const expected = [...LOG_FIRST, ...BELOW_THE_LOG, "record-release", "release-form"];
   for (let i = 1; i < expected.length; i += 1) {
     assert.ok(at(expected[i - 1]) < at(expected[i]), `#${expected[i - 1]} is not read before #${expected[i]}`);
   }
@@ -156,8 +157,8 @@ for (const [name, options, heading] of STATES) {
     const status = byId(page, "release-list-status");
     if (heading) assert.equal(textOf(status.querySelector("h3")), heading);
     else assert.equal(page.document.querySelectorAll(".release-toggle").length, 400);
-    for (const id of ["release-search", "release-status", "release-decision", "release-decision-status-all",
-      "release-unaccepted-only", "record-release-link", "record-release", "release-form"]) {
+    for (const id of ["release-search", "release-status", "release-secondary-summary",
+      "record-release-link", "record-release", "release-form"]) {
       const node = byId(page, id);
       assert.ok(node, `#${id} is gone in the ${name} state`);
       assert.ok(shown(node), `#${id} is hidden in the ${name} state`);
@@ -165,7 +166,9 @@ for (const [name, options, heading] of STATES) {
     // And still ahead of the rows, whatever their number.
     const ids = documentIds(byId(page, "main-content"));
     assert.ok(ids.indexOf("release-search") < ids.indexOf("release-list"));
-    assert.ok(ids.indexOf("release-list") < ids.indexOf("real-deployment"));
+    assert.ok(ids.indexOf("release-list") < ids.indexOf("repository-proof"));
+    assert.ok(ids.indexOf("repository-proof") < ids.indexOf("shiplog-proof"));
+    assert.ok(ids.indexOf("reasoning-proof") < ids.indexOf("record-release"));
   });
 }
 
@@ -183,4 +186,50 @@ test("at 390px the hero's routes and the filters stack using the existing rules"
     assert.equal(byId(page, id).parentNode.getAttribute("class"), "hero-actions");
   }
   assert.match(byId(page, "releases-title").parentNode.parentNode.parentNode.parentNode.getAttribute("class"), /workspace-single/);
+});
+
+// Native summary activation is modeled by the harness; it does not model layout
+// or closed-details tab exclusion, so do not claim those from tabSequence.
+test("secondary controls have a named native disclosure below the primary controls", async (t) => {
+  const { page } = await openPage(t);
+  const details = byId(page, "release-secondary");
+  const summary = byId(page, "release-secondary-summary");
+  assert.equal(details.tagName, "DETAILS");
+  assert.equal(summary.tagName, "SUMMARY");
+  assert.equal(summary.parentNode.id, details.id);
+  assert.equal(textOf(summary), "More filters and export");
+  assert.equal(details.hasAttribute("open"), false);
+  for (const id of ["release-search", "release-status", "release-list-status", "release-list"]) {
+    assert.equal(byId(page, id).closest("details"), null);
+  }
+  for (const id of ["release-decision", "release-decision-status-all", "release-unaccepted-only",
+    "release-export", "release-copy-link", "release-summary-copy", "release-clear-filters"]) {
+    assert.equal(byId(page, id).closest("details")?.id, details.id);
+  }
+  const ids = documentIds(byId(page, "main-content"));
+  assert.ok(ids.indexOf("release-status") < ids.indexOf(summary.id));
+  assert.ok(ids.indexOf(summary.id) < ids.indexOf("release-list"));
+  summary.focus();
+  pressEnter(page.document);
+  assert.equal(details.hasAttribute("open"), true);
+  assert.equal(page.document.activeElement.id, summary.id);
+  pressSpace(page.document);
+  assert.equal(details.hasAttribute("open"), false);
+  assert.equal(page.document.activeElement.id, summary.id);
+});
+
+test("a shared secondary filter remains discoverable while collapsed", async (t) => {
+  const { page } = await openPage(t, { search: "?decision-status=accepted" });
+  assert.equal(textOf(byId(page, "release-secondary-summary")), "More filters and export (1 active)");
+  byId(page, "release-clear-filters").click();
+  assert.equal(textOf(byId(page, "release-secondary-summary")), "More filters and export");
+});
+
+test("secondary controls and subordinate proof retain wrapping and visible focus rules", async () => {
+  const css = await readFile(new URL("../src/releases-proof.css", import.meta.url), "utf8");
+  assert.match(css, /\.release-secondary \{[^}]*min-width:0; overflow-wrap:anywhere/);
+  assert.match(css, /\.release-secondary>summary:focus-visible \{[^}]*var\(--focus-ring\)/);
+  assert.match(css, /\.release-secondary \.share-button \{ white-space:normal/);
+  assert.match(css, /#repository-proof, #shiplog-proof \{ background:transparent; border:1px solid #d1cfc7/);
+  assert.doesNotMatch(css, /[;{]\s*(?:order|grid-area):/);
 });

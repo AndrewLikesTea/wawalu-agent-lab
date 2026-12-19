@@ -170,7 +170,7 @@ test("every control in the search and filter area is named, and no two share a n
   // The area is the filter panel and the share control beside it: the copy
   // button sits outside the search landmark in the markup, but a reader meets
   // the two as one toolbar.
-  const areas = [page.document.querySelector(".release-filters"),
+  const areas = [...page.document.querySelectorAll(".release-filters"),
     get(page, "release-copy-link").closest(".share-control")];
   const names = areas.flatMap((area) => area.querySelectorAll("input,select,textarea,button"))
     .map((control) => controlName(page, control));
