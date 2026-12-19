@@ -446,7 +446,8 @@ test("the check is named and says what to do, above the line that says it is run
   assert.deepEqual(blocks.map((node) => node.tagName), ["H3", "P", "P"],
     "a heading, one sentence, then the running line — nothing else, and no control");
 
-  // One level below "All records", the heading this region sits under, and the
+  // One level below "Decision log", the heading this region sits under, at the
+  // level of the "All records" view heading beside it, and the
   // same level and class the scripted panel's heading uses, so the outline and
   // the look of this figure do not change when the script replaces it.
   assert.equal(textOf(document.querySelector("#decisions-title")), "All records");

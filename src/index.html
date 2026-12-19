@@ -72,14 +72,14 @@
         <p class="hero-boundary">Record a decision, then link it to the release it shaped. The example records are invented and use no customer or production data.</p>
       </section>
 
+      <!-- ONE NAME PER TASK (#3319). The form is headed only by "Record a
+           decision", the words on the hero link and in step one; "Decision log"
+           heads only the history list below it. The two are sibling level-two
+           headings, and the old "New decision" kicker over the form is gone. -->
       <section id="record-history" aria-labelledby="record-history-title">
-        <div class="section-heading">
-          <h2 id="record-history-title" tabindex="-1">Decision log</h2>
-        </div>
       <div class="workspace workspace-single">
         <div class="form-panel" aria-labelledby="decision-form-title">
           <div class="section-heading">
-            <p class="eyebrow">New decision</p>
             <h2 id="decision-form-title" tabindex="-1">Record a decision</h2>
           </div>
 
@@ -280,11 +280,11 @@
           </div>
         </div>
 
-        <div class="list-panel" aria-labelledby="decisions-title">
+        <div class="list-panel" aria-labelledby="record-history-title">
           <div class="section-heading list-heading">
             <div>
-              <p class="eyebrow">Decisions and releases</p>
-              <h2 id="decisions-title" tabindex="-1">All records</h2>
+              <h2 id="record-history-title" tabindex="-1">Decision log</h2>
+              <h3 id="decisions-title" tabindex="-1">All records</h3>
             </div>
             <div class="list-heading-counts">
               <!-- The count a visitor with nothing stored will see, stated

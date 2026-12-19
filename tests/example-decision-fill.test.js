@@ -213,13 +213,17 @@ test("the control is reachable by Tab and fills from the keyboard alone", async 
 
 // --- the form names its object (#2794) --------------------------------------
 
-const formEyebrow = (page) => textOf(byId(page, "decision-form-title").parentNode.querySelector(".eyebrow"));
+// #3319: the form carries one name, its heading. The "New decision" kicker that
+// used to sit over it was a third name for the same task.
+const formHeadingBlock = (page) => byId(page, "decision-form-title").parentNode.children
+  .filter((node) => !String(node.tagName).startsWith("#"))
+  .map((node) => `${node.tagName} ${textOf(node)}`);
 const titleLabel = (page) => byId(page, "decision-form").querySelector('label[for="title"]');
 
 test("the form says it creates a decision, empty and after the example fill", async (t) => {
   const page = await openHome(t);
   const assertNamed = (state) => {
-    assert.equal(formEyebrow(page), "New decision", `${state}: the form's eyebrow`);
+    assert.deepEqual(formHeadingBlock(page), ["H2 Record a decision"], `${state}: the form's only heading`);
     assert.equal(textOf(titleLabel(page)), "Decision title (required)", `${state}: the title field's label`);
     assert.equal(titleLabel(page).getAttribute("for"), "title", `${state}: the label lost its field`);
     assert.equal(byId(page, "title").getAttribute("name"), "title", `${state}: the field was renamed`);
