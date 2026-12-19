@@ -13,8 +13,28 @@ export function bindDeploymentArrival(root, view = globalThis.window) {
   arrive();
 }
 
+// Keep arrival independent of record loading and resolve targets at navigation
+// time, so a missing heading falls back to the section or main landmark.
+const proofArrivalRoots = new WeakSet();
+export function bindRepositoryProofArrival(root, view = globalThis.window) {
+  if (!view || proofArrivalRoots.has(root)) return;
+  proofArrivalRoots.add(root);
+  const arrive = () => {
+    if (!["#repository-proof", "#repository-proof-title"].includes(view.location?.hash)) return;
+    const target = root.querySelector("#repository-proof-title")
+      ?? root.querySelector("#repository-proof")
+      ?? root.querySelector("#main-content");
+    if (!target) return;
+    target.setAttribute("tabindex", "-1");
+    target.focus();
+  };
+  view.addEventListener("hashchange", arrive);
+  arrive();
+}
+
 export async function bootReleases(root, load = () => import("./releases-page.js")) {
   bindDeploymentArrival(root);
+  bindRepositoryProofArrival(root);
   try {
     await load();
   } catch {

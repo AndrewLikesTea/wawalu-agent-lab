@@ -200,3 +200,5 @@
 /* Enter before the demo controls, preserving their natural keyboard order. */
 #decision-form-title { scroll-margin-top:24px; }
 #decision-form-title:focus { outline:3px solid var(--focus-ring); outline-offset:4px; }
+
+#hero-repository-proof { display:inline-flex; align-items:center; min-height:44px; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
