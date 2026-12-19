@@ -53,7 +53,7 @@ const RETIRED_FEED_VARIANT = "Every display name below is invented for this demo
 // The composer's display-name hint. The name is fixed on the one post it is
 // published with (#2270) — not a rule about a profile or account, which a bare
 // "cannot be changed after publishing" let a first-time publisher read into it.
-const AUTHOR_HINT = "Your display name appears with this post in the Social feed, on the post's own page and, for an image post, on People. Leave your display name blank and this post is published under “Guest”. People groups image posts from different publishers who leave the display name blank under “Guest”. Display names are not verified, and more than one publisher can use the same one. You cannot change it on this post after you publish.";
+const AUTHOR_HINT = "Your display name appears with this post in the Social feed, on the post's own page and, for an image post, on People. Leave it blank and this post is published under “Guest”; People shows every blank-name image post together under “Guest”. Display names are not verified and anyone can publish under any name; you cannot change yours on this post after you publish.";
 
 // Tag-balance check for the hand-authored SVG assets. A mismatched or unclosed
 // tag makes a browser drop the image, which would silently demote every seeded
@@ -1181,8 +1181,10 @@ test("the display name field explains where the name appears and that it cannot 
   for (const part of ["post's own page", "People", "Guest", "published under", "display name"])
     assert.ok(text.includes(part), `the hint no longer says "${part}"`);
   assert.doesNotMatch(text, /published as/i);
-  // Five since #3171 added People's not-verified sentence, word for word.
-  assert.ok(text.split(/[.!?]”?\s/).length <= 5, "the hint runs past five sentences");
+  // Three since #3323: counted by full stops; semicolons join related facts.
+  assert.ok(text.split(".").filter((s) => s.trim()).length <= 3, "the hint runs past three sentences");
+  assert.equal(textOf(page.document.querySelector("#main-content")).includes("People groups image posts from different publishers"), false,
+    "the retired Guest-grouping sentence still renders on Social");
   // What a display name is not is the feed note's sentence, said once on the
   // page. Repeating it here would put the definition in two wordings again, and
   // the second copy would sit behind a panel a reader has to open.
@@ -2302,16 +2304,16 @@ test("once Social has loaded, the display name hint fixes the name on this post,
   const text = textOf(hint);
   assert.equal(text, AUTHOR_HINT);
   // All three facts, each in its own words.
-  assert.match(text, /Leave your display name blank and this post is published under “Guest”\./, "the hint dropped the Guest default");
-  assert.match(text, /People groups image posts from different publishers who leave the display name blank under “Guest”\./, "the hint no longer explains that Guest groups image posts from different publishers with blank display names");
+  assert.match(text, /Leave it blank and this post is published under “Guest”;/, "the hint dropped the Guest default");
+  assert.match(text, /People shows every blank-name image post together under “Guest”\./, "the hint no longer explains that People groups every blank-name image post under “Guest”");
   // #3108: both mentions close the quote before any punctuation.
   assert.doesNotMatch(text, /“Guest[,.]”/, "a Guest mention puts punctuation inside the quote");
   assert.match(text, /appears with this post/, "the hint no longer says where the name appears");
-  assert.match(text, /cannot change it on this post after you publish/,
+  assert.match(text, /cannot change yours on this post after you publish/,
     "the hint no longer ties permanence to this post");
-  // #3171: before publishing, the reader learns the name proves nothing and is
-  // not theirs alone, in the sentence People uses for the same fact.
-  assert.equal(text.split("Display names are not verified, and more than one publisher can use the same one.").length - 1, 1,
+  // #3171/#3323: before publishing, the reader learns the name proves nothing and
+  // is not theirs alone, in the feed note's own words.
+  assert.equal(text.split("Display names are not verified and anyone can publish under any name;").length - 1, 1,
     "the hint no longer says, once, that names are unverified and shared");
   // Nothing a publisher could read as owning or keeping the name.
   assert.doesNotMatch(text, /profile|account|username|claim|reserve|permanent|(?<!not )verif/i);
