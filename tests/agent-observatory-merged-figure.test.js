@@ -327,7 +327,7 @@ test("the figure leads the shipped observatory and is reachable by keyboard", as
   assert.ok(document.querySelector(".observatory-hero").querySelector("#merged-figure"));
   assert.equal(document.querySelector("#activity-list").querySelectorAll("#merged-figure").length, 0);
   const headings = document.querySelectorAll("h1,h2").map((node) => node.id);
-  assert.deepEqual(headings.slice(0, 2), ["page-title", "merged-figure-title"]);
+  assert.deepEqual(headings.slice(0, 3), ["page-title", "all-time-figure-title", "merged-figure-title"]);
   assert.equal(figure.getAttribute("aria-labelledby"), "merged-figure-title");
 
   // One live region, following the observatory's own convention, so a load makes

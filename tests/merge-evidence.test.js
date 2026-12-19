@@ -82,7 +82,8 @@ test('unavailable explanation survives retries and timeout without inventing a n
 test('served surface separates repository evidence from synthetic personas and traces', async () => {
   const html = await readFile(pageURL, 'utf8');
   assert.match(html, /repository-backed evidence is separate from the synthetic personas and prompt traces/);
-  assert.match(html, /partial event sample, never an all-time total/);
+  assert.match(html, /recent activity count covers only a sample of recent public GitHub activity; the all-time count above is the one to quote/);
+  assert.doesNotMatch(html, /partial event sample|never an all-time total/);
 });
 
 test('stored verified evidence survives partial and malformed live responses', async t => {

@@ -85,8 +85,22 @@
 
                Only complete current repository responses supply a number. -->
 
+          <!-- The headline: every merged pull request GitHub search can find in
+               this repository, counted once per load. The check-it link is
+               authored so it shows in every state, the loading one included. -->
+          <section class="merged-figure" id="all-time-figure" data-state="loading" aria-labelledby="all-time-figure-title">
+            <h2 class="merged-figure-title" id="all-time-figure-title">Merged pull requests, all time</h2>
+            <div class="merged-figure-readout" id="all-time-figure-readout" role="status" aria-live="polite">
+              <p class="merged-figure-value">Counting merged pull requests on GitHub</p>
+            </div>
+            <div class="activity-actions" id="all-time-figure-actions" hidden>
+              <button class="observatory-refresh" id="retry-all-time-figure" type="button">Retry all-time merged pull request count</button>
+            </div>
+            <p class="merged-figure-note"><a id="all-time-figure-verify" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/pulls?q=is%3Apr+is%3Amerged">Check this count in GitHub’s merged pull request search</a></p>
+          </section>
+
           <section class="merged-figure" id="merged-figure" data-state="loading" aria-labelledby="merged-figure-title" aria-describedby="merged-figure-source">
-            <h2 class="merged-figure-title" id="merged-figure-title">Merged pull requests</h2>
+            <h2 class="merged-figure-title" id="merged-figure-title">Recent activity: merged pull requests</h2>
             <div class="merged-figure-readout" id="merged-figure-readout" role="status" aria-live="polite">
               <p class="merged-figure-value">Loading the merged pull request count</p>
               <p class="merged-figure-source" id="merged-figure-source">Counted from public GitHub activity, once GitHub answers.</p>
@@ -100,7 +114,7 @@
             <div class="activity-actions" id="merged-figure-actions" hidden>
               <button class="observatory-refresh" id="retry-merged-figure" type="button" data-state="loading" data-recovery="none" aria-describedby="merged-figure-source">Retry merged pull request count</button>
             </div>
-            <p class="merged-figure-note" id="merged-figure-note">This repository-backed evidence is separate from the synthetic personas and prompt traces below. The count covers a partial event sample, never an all-time total. AndrewLikesTea/paint-lab and AndrewLikesTea/wawalu-agent-lab hold the merged pull requests that built and changed the pages of this site. <a href="/releases.html#shipped-build">Read the releases these pull requests shipped</a></p>
+            <p class="merged-figure-note" id="merged-figure-note">This repository-backed evidence is separate from the synthetic personas and prompt traces below. This recent activity count covers only a sample of recent public GitHub activity; the all-time count above is the one to quote. AndrewLikesTea/paint-lab and AndrewLikesTea/wawalu-agent-lab hold the merged pull requests that built and changed the pages of this site. <a href="/releases.html#shipped-build">Read the releases these pull requests shipped</a></p>
             <!-- The fragment is the point. The Releases log opens on invented
                  demonstration records, so a link to the top of it promised real
                  shipped releases and delivered a disclaimer; #shipped-build is
