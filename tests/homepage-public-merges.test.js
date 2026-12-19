@@ -457,6 +457,9 @@ test("the feeds named in the observatory script are the feeds the shared module 
   // agents.js names both URLs in prose for the locked observatory audit that
   // reads them out of that file. Prose can drift; this is what stops it.
   const script = await readFile(new URL("../src/agents.js", import.meta.url), "utf8");
-  const named = [...new Set(script.match(/https:\/\/api\.github\.com\/\S+/g) ?? [])];
+  // The all-time search URL is the headline's own request, not an event feed;
+  // tests/agent-observatory-all-time-count.test.js pins it.
+  const named = [...new Set(script.match(/https:\/\/api\.github\.com\/\S+/g) ?? [])]
+    .filter((url) => !url.startsWith("https://api.github.com/search/"));
   assert.deepEqual(named.sort(), [...EVENTS_URLS].sort());
 });

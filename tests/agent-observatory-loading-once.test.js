@@ -48,7 +48,8 @@ test("the served markup opens on the loading lines the script paints, with no ch
     assert.equal(textOf(page.querySelector(panel.status).querySelector(".activity-state-title")),
       panel.copy.loading.title, panel.key);
   }
-  assert.equal(textOf(page.querySelector(".merged-figure-value")), MERGED_FIGURE_COPY.loading.value);
+  assert.equal(textOf(page.querySelector("#merged-figure-readout").querySelector(".merged-figure-value")),
+    MERGED_FIGURE_COPY.loading.value);
   assert.equal(page.querySelectorAll(".activity-state-chip").length, 0, "no served region opens on a second Loading");
 });
 

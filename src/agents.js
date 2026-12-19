@@ -862,6 +862,81 @@ export function wireActivityControls(root = document, fetcher) {
   return refresh;
 }
 
+// The headline: every merged pull request in this one repository, as GitHub's
+// public search counts it. Nothing here keeps a number between loads — the only
+// count this block may show is one this load's response carried, so a failure
+// shows no number at all rather than a remembered one or a zero.
+export const ALL_TIME_REPOSITORY = "AndrewLikesTea/wawalu-agent-lab";
+export const ALL_TIME_COUNT_URL =
+  `https://api.github.com/search/issues?q=repo:${ALL_TIME_REPOSITORY}+is:pr+is:merged&per_page=1`;
+export const ALL_TIME_VERIFY_URL = `https://github.com/${ALL_TIME_REPOSITORY}/pulls?q=is%3Apr+is%3Amerged`;
+const ALL_TIME_LOADING = "Counting merged pull requests on GitHub";
+const ALL_TIME_UNAVAILABLE = "All-time merged pull request count unavailable: GitHub search did not answer with a complete count.";
+const allTimeLoads = new WeakMap();
+
+/** The search response's total_count, or a throw for anything that is not one. */
+export async function readAllTimeMergedCount(fetcher = fetch) {
+  const response = await fetcher(ALL_TIME_COUNT_URL);
+  if (!response?.ok) throw new Error(`GitHub search returned ${response?.status}`);
+  const body = await response.json();
+  const count = body?.total_count;
+  if (body?.incomplete_results === true) throw new Error("GitHub search returned incomplete results");
+  if (!Number.isInteger(count) || count < 0) throw new Error("GitHub search returned no usable total_count");
+  return count;
+}
+
+/** Paint the all-time block: loading, a counted total, or unavailable with a retry. */
+export async function loadAllTimeCount(root = document, fetcher = fetch) {
+  const section = root.querySelector("#all-time-figure");
+  const readout = root.querySelector("#all-time-figure-readout");
+  const actions = root.querySelector("#all-time-figure-actions");
+  if (!section || !readout) return null;
+  const attempt = {};
+  allTimeLoads.set(root, attempt);
+  const paint = (state, build) => {
+    section.dataset.state = state;
+    if (actions) actions.hidden = state !== "unavailable";
+    const value = document.createElement("p");
+    value.className = "merged-figure-value";
+    const painted = build(value);
+    if (painted.map((node) => node.textContent).join("") !== readout.textContent) readout.replaceChildren(...painted);
+  };
+  paint("loading", (value) => { value.textContent = ALL_TIME_LOADING; return [value]; });
+  try {
+    const count = await readAllTimeMergedCount(fetcher);
+    if (allTimeLoads.get(root) !== attempt) return section;
+    paint("live", (value) => {
+      appendText(value, "strong", "merged-figure-count", String(count));
+      appendText(value, "span", "merged-figure-unit",
+        ` merged pull request${count === 1 ? "" : "s"} in ${ALL_TIME_REPOSITORY}, all time`);
+      const source = document.createElement("p");
+      source.className = "merged-figure-source";
+      source.textContent = "Counted by GitHub search when this page loaded.";
+      return [value, source];
+    });
+  } catch {
+    if (allTimeLoads.get(root) !== attempt) return section;
+    paint("unavailable", (value) => { value.textContent = ALL_TIME_UNAVAILABLE; return [value]; });
+  }
+  return section;
+}
+
+// One request per page load: the figure says when it was counted, and GitHub's
+// unauthenticated search allows only a few requests a minute, so it is not on
+// the activity panel's timer. Retry re-runs the same read and lands focus on
+// the readout, because pressing it hides the button the reader was standing on.
+export function wireAllTimeCount(root = document, fetcher) {
+  const load = () => loadAllTimeCount(root, fetcher ?? fetch);
+  root.querySelector("#retry-all-time-figure")?.addEventListener("click", () => {
+    const started = load();
+    const readout = root.querySelector("#all-time-figure-readout");
+    readout?.setAttribute?.("tabindex", "-1");
+    readout?.focus?.();
+    return started;
+  });
+  return load;
+}
+
 function promptBlock(label, value) {
   const section = document.createElement("section");
   section.className = "prompt-step";
@@ -1100,6 +1175,7 @@ export function wireDemoDataControls(root = document, fetcher) {
 if (typeof document !== "undefined" && document.querySelector("#activity-list")) {
   const refresh = wireActivityControls();
   const readDemoData = wireDemoDataControls();
+  wireAllTimeCount()();
   refresh();
   readDemoData();
   setInterval(refresh, REFRESH_MS);

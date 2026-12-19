@@ -65,7 +65,7 @@ test("the merged pull request figure and its count links come before the ask row
   const row = at("ask-about-shiplog-actions");
   const lastCount = Math.max(...counts.map((link) => order.indexOf(link)));
   assert.ok(at("merged-figure") < row, "the figure is read after the ask");
-  assert.equal(textOf(document.querySelector("#merged-figure-title")), "Merged pull requests");
+  assert.equal(textOf(document.querySelector("#merged-figure-title")), "Recent activity: merged pull requests");
   assert.ok(lastCount < row, "a count-it-yourself link is read after the ask");
   assert.ok(row < at("ask-about-shiplog-demo") && row < at("ask-about-shiplog-pilot"));
 
