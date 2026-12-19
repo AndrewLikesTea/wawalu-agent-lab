@@ -219,3 +219,14 @@
 
 #repository-proof, #repository-proof-title { scroll-margin-top:24px; }
 #repository-proof:focus { outline:3px solid var(--focus-ring); outline-offset:3px; }
+
+/* Keep the records primary; provenance uses the existing neutral outline. */
+#repository-proof, #shiplog-proof { background:transparent; border:1px solid #d1cfc7; }
+#repository-proof .shiplog-proof-heading h2, #shiplog-proof .shiplog-proof-heading h2 { font-size:18px; }
+.release-secondary { margin-bottom:18px; min-width:0; overflow-wrap:anywhere; }
+.release-secondary>summary { cursor:pointer; padding:12px 0; font-weight:700; }
+.release-secondary>summary:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
+.release-secondary .share-control>* { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.release-secondary .share-button { white-space:normal; }
+.release-secondary .release-filters { margin-top:14px; }
+#record-release { margin-top:24px; }

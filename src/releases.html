@@ -80,71 +80,8 @@
         <p class="hint" id="releases-demo-description">Opens the Shiplog follow-up form below with “A product demonstration” selected. A person on the Wawalu team replies by email, usually within two working days.</p>
       </section>
 
-      <!-- Repository evidence survives script and verification failures. -->
-      <section class="shiplog-proof shiplog-real" id="repository-proof" tabindex="-1" aria-labelledby="repository-proof-title" data-state="checking">
-        <div class="shiplog-proof-heading">
-          <h2 id="repository-proof-title" tabindex="-1">Real decision from Shiplog's repository</h2>
-          <span class="badge badge-repository">Repository record</span>
-        </div>
-        <div id="repository-proof-record">
-          <p class="shiplog-proof-note">Shiplog product-development proof. This decision comes from Shiplog’s own public development history. It is not invented, and not data from any team using Shiplog. It is not a customer outcome or testimonial.</p>
-          <dl class="shiplog-proof-facts">
-            <div><dt>Decision</dt><dd>Mark every record row with whose record it is</dd></div>
-            <div><dt>Decision status</dt><dd>Accepted</dd></div>
-            <div><dt>Decision owner</dt><dd>Mina</dd></div>
-            <div><dt>Source repository</dt><dd>AndrewLikesTea/wawalu-agent-lab on GitHub</dd></div>
-            <div><dt>Recorded build</dt><dd>Commit 28b2398ff49c, which merged pull request #2547</dd></div>
-          </dl>
-          <p class="shiplog-proof-note">Shipped on 25 September 2026.</p>
-          <p class="shiplog-proof-note">This describes a recorded build, not the deployment running now.</p>
-          <div class="shiplog-proof-share">
-            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547">Open pull request #2547, the source of this decision, on GitHub</a>
-            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/commit/28b2398ff49c1026182305c85b8a2ed715069ab6">Open commit 28b2398ff49c, the recorded build, on GitHub</a>
-            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/blob/a1dc0a2dd45b24f8c114dfabed2a31f095f75557/src/build-stamp.js">Inspect the recorded build stamp on GitHub</a>
-          </div>
-        </div>
-        <div class="repository-proof-brief" id="repository-proof-brief"></div>
-        <p class="shiplog-proof-note" id="repository-proof-status" role="status" aria-live="polite" aria-atomic="true">Repository verification pending: checking the bundled record against the recorded build. The running build has not been verified.</p>
-        <button class="empty-action" id="repository-proof-retry" type="button" aria-disabled="true">Retry repository verification</button>
-        <noscript><p class="shiplog-proof-note">Enable JavaScript to verify the repository record.</p></noscript>
-      </section>
-
-      <section class="shiplog-proof shiplog-demo" id="shiplog-proof" aria-labelledby="shiplog-proof-title" aria-describedby="shiplog-proof-note" tabindex="-1">
-        <div class="shiplog-proof-heading">
-          <div>
-            <h2 id="shiplog-proof-title">From decision to release</h2>
-          </div>
-          <span class="badge badge-example">Example records</span>
-        </div>
-        <!-- Keep the provenance beside the example records it describes.
-             Use "example records" consistently; "invented" describes them. -->
-        <p class="shiplog-proof-note" id="shiplog-proof-note">These example records are invented: no such decision or release shipped. They use no customer or production data. This is not a customer result. The release links this decision. Open either link below to read the full record: the decision’s context, or the release and its linked decisions.</p>
-        <dl class="shiplog-proof-facts">
-          <div><dt>Linked decision</dt><dd><a href="/decision.html?id=demo-queue&amp;example=1" aria-label="View example decision: Adopt a durable job queue">Adopt a durable job queue</a></dd></div>
-          <div><dt>Decision owner</dt><dd>Kai</dd></div>
-          <div><dt>Decision status</dt><dd><span class="badge badge-accepted">Accepted</span></dd></div>
-          <div><dt>Completed release</dt><dd><a href="/release.html?id=demo-r-1-3-0&amp;example=1" aria-label="View example release: v1.3.0 · Throughput and latency">v1.3.0 · Throughput and latency</a></dd></div>
-          <div><dt>Release status</dt><dd><span class="badge badge-release-completed">Completed</span></dd></div>
-          <div><dt>Release owner</dt><dd>Kai</dd></div>
-        </dl>
-        <div class="shiplog-proof-share">
-          <a class="shiplog-proof-link" href="/releases.html?focus=demo-r-1-3-0#shiplog-proof">Open this example release</a>
-          <button class="share-button" id="shiplog-proof-copy" type="button" aria-describedby="shiplog-proof-copy-status">Copy link to this example release</button>
-          <span class="share-status" id="shiplog-proof-copy-status" role="status" aria-live="polite" aria-atomic="true"></span>
-        </div>
-      </section>
-
-      <!-- The log follows the compact example, with the recorder under it. A prospect following "Explore
-           the decision and release log" from the home page reaches the count,
-           the search, the filters, the export and a real record before any
-           field to fill in; the hero's one link carries a visitor who came to
-           write straight past all of it. The markup moved rather than the
-           painted order, so reading order and tab order are the same order and
-           no rule has to keep them in step.
-           Single column, for the reason Social's composer stands below its
-           feed rather than beside it: in two columns the recorder is still the
-           first thing on the widest screens, whichever column it sits in. -->
-      <section class="workspace workspace-single release-workspace" aria-label="Release log and recorder">
+      <!-- DOM order is reading and keyboard order: records, evidence, recorder. -->
+      <section class="workspace workspace-single release-workspace" aria-label="Release log">
       <div class="list-panel" role="region" aria-labelledby="releases-title">
         <div class="section-heading list-heading">
           <div>
@@ -192,6 +129,10 @@
               <option value="cancelled">Cancelled</option>
             </select>
           </div>
+        </div>
+        <details class="release-secondary" id="release-secondary">
+          <summary id="release-secondary-summary">More filters and export</summary>
+          <div class="release-filters" role="search" aria-label="More release filters">
           <!-- A select, not radios: the options are this visitor's own decision
                log, so the list is unbounded and grows with every record. Its
                value rides in the query string (?decision=…) so a link to the
@@ -308,6 +249,7 @@
             <button class="share-button" id="release-summary-select" type="button">Select summary text</button>
           </div>
         </div>
+        </details>
         <!-- One action per key, and only the keys the list answers. Space
              expands the row in place — the same verb the paragraph above the
              list uses — while Enter leaves for the release's own page, so a
@@ -338,130 +280,62 @@
         <div id="release-list" aria-busy="true" aria-describedby="release-count"></div>
       </div>
 
-        <!-- The recorder, below the log it writes into. It keeps the id the
-             deployment check's "Record the running build" link has
-             always pointed at, moved off the section and onto the panel that
-             actually holds the form, and carries tabindex="-1" so following
-             that link — or the hero's — lands focus on a region named by the
-             heading inside it rather than only scrolling the page. -->
-        <div class="form-panel" id="record-release" tabindex="-1" aria-labelledby="release-form-title">
-          <div class="section-heading">
-            <h2 id="release-form-title">Record a release</h2>
-          </div>
+      </section>
 
-          <p class="notice" id="release-storage-notice" role="alert" hidden></p>
-
-          <form id="release-form">
-            <div class="field">
-              <label for="release-version">Version <span class="label-optional label-required">(required)</span></label>
-              <input id="release-version" name="version" type="text" maxlength="40" required autocomplete="off" aria-describedby="release-version-hint" />
-              <span class="hint" id="release-version-hint">The version or tag for this release, such as v1.4.0.</span>
-            </div>
-
-            <div class="field">
-              <label for="release-released-on">Date shipped, planned, or cancelled <span class="label-optional label-required">(required)</span></label>
-              <input id="release-released-on" name="releasedOn" type="date" required autocomplete="off" aria-describedby="release-released-on-hint" />
-              <span class="hint" id="release-released-on-hint">Completed: the day it shipped. Planned: the day you expect it to ship. Cancelled: the day it was cancelled. Use YYYY-MM-DD.</span>
-            </div>
-
-            <div class="field">
-              <label for="release-owner">Owner <span class="label-optional label-required">(required)</span></label>
-              <input id="release-owner" name="owner" type="text" maxlength="80" required autocomplete="name" aria-describedby="release-owner-hint" />
-              <span class="hint" id="release-owner-hint">The person accountable for this release.</span>
-            </div>
-
-            <div class="field">
-              <label for="release-title">Title <span class="label-optional">(optional)</span></label>
-              <input id="release-title" name="title" type="text" maxlength="120" autocomplete="off" aria-describedby="release-title-hint" />
-              <span class="hint" id="release-title-hint">A short name for the release. Defaults to the version.</span>
-            </div>
-
-            <div class="field">
-              <label for="release-form-status">Status <span class="label-optional label-required">(required)</span></label>
-              <select id="release-form-status" name="status" required aria-describedby="release-form-status-hint">
-                <option value="completed">Completed</option>
-                <option value="planned">Planned</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-              <span class="hint" id="release-form-status-hint">Completed means the release shipped. Planned means the release is intended to ship in the future. Cancelled means the release will not ship. The status describes the release, not the decisions linked to it.</span>
-            </div>
-
-            <div class="field field-wide">
-              <label for="release-description">Summary <span class="label-optional label-required">(required)</span></label>
-              <textarea id="release-description" name="description" rows="4" maxlength="1000" required aria-describedby="release-description-hint"></textarea>
-              <span class="hint" id="release-description-hint">What shipped, what is planned to ship, or why the release was cancelled, in a sentence or two.</span>
-            </div>
-
-            <!-- The multi-select is a native checkbox group: every option is a
-                 real form control, so linking a decision needs no custom key
-                 handling and each option's name, state, and metadata are
-                 announced by the platform. The options are rendered by
-                 release-form.js from the decisions that exist right now. -->
-            <!-- Linking is optional. When a decision is selected, createRelease()
-                 verifies that it still exists before saving the association. -->
-            <fieldset class="field field-wide decision-picker-field" id="release-decisions-field" aria-describedby="release-decisions-hint release-decisions-summary">
-              <legend>Linked decisions <span class="label-optional">(optional)</span></legend>
-              <p class="hint" id="release-decisions-hint">Link decisions to this release, or leave all unchecked. A decision can be linked at any status — Proposed, Pending, Accepted, or Superseded. Linking records the association only; it does not mean the decision was accepted or implemented. The first decision you tick gets its own section on the release page; the other linked decisions appear below it. Tab moves through the list; Space ticks or clears the decision in focus.</p>
-              <p class="decision-picker-summary" id="release-decisions-summary" role="status" aria-live="polite" aria-atomic="true">No decisions can be linked until the list loads.</p>
-              <div class="decision-picker" id="release-decisions">
-                <div class="decision-picker-empty decision-picker-loading" aria-hidden="true">
-                  <p class="decision-picker-empty-title">Loading decisions to link…</p>
-                </div>
-              </div>
-            </fieldset>
-
-            <p class="field-error" id="release-form-error" role="alert" hidden></p>
-
-            <!-- Where a recorded release goes, said before the button that
-                 sends it there. Social tells a poster "Anyone who visits
-                 Shiplog can read your post" and AI FinOps tells an importer
-                 "Your files do not leave this tab"; this recorder said nothing,
-                 so the one surface on the site that writes to local storage and
-                 nowhere else was the one that never said so. It claims only
-                 what saveReleases in releases.js actually does — one key in
-                 this browser's local storage, no request — and makes no promise
-                 about accounts, sync, or how long the record survives.
-                 The way out is the control the log already offers, named in the
-                 words on its face rather than a synonym. Static markup, like
-                 every other scope line in this form: it is true before any
-                 module runs and stays true if none ever does. -->
-            <p class="hint" id="release-record-scope">A release you record here is kept in this browser, on this device: it is not sent to the Wawalu team, and a teammate on another browser or device will not see it. To download every record as a JSON file, choose “Everything stored in this browser” under “Export history” on the Home page and press “Download JSON”.</p>
-
-            <button type="submit">Record release</button>
-          </form>
-
-          <p class="hint release-record-status" id="release-record-status" role="status" aria-live="polite"></p>
-
-          <!-- The end of the recording path. The line above announces what was
-               written; this region is where a recorder goes next, and it is
-               revealed by releases-page.js only after the record is actually in
-               storage, so it can never offer to open a release that was not
-               saved. It is withdrawn again the moment the form is touched, so a
-               later submit can never inherit the previous release's ending.
-               The link is the same destination and the same words the list's
-               own per row control uses, addressed at the new release's id: the
-               placeholder address here is never reachable, because the region
-               stays hidden until there is an id to point at. The storage
-               sentence claims only what saveReleases in releases.js does — one
-               key in this browser's local storage, no request — and names the
-               way out in the words on that control's face. It names the scope
-               of that way out too: the export above follows the search and the
-               filters, exactly as its own scope sentence says, so promising it
-               would take this release along was a promise the page contradicts
-               a screen higher. The recovery is the reset the page already
-               ships, and the whole-record route is the home page's export, both
-               named in the words on their faces. The wrapper and the
-               link reuse the share control and detail link rules the page
-               already ships; the one added rule is in releases-proof.css and
-               only breaks the flex row so the sentence below reads above the
-               link rather than beside it. -->
-          <div class="share-control" id="release-record-next" hidden>
-            <p>Open the release you just recorded and check its summary and linked decisions.</p>
-            <a class="release-detail-link" id="release-record-detail" href="/release.html">View release details<span class="release-detail-arrow" aria-hidden="true">→</span></a>
-            <span class="hint" id="release-record-kept">This release is stored in this browser only — a demo record, not a customer result. “Export shown releases as JSON” above writes only the releases your search and filters have shown; press “Clear filters” first to be sure this one is in the file. To download every record as a JSON file, choose “Everything stored in this browser” under “Export history” on the Home page and press “Download JSON”.</span>
+      <!-- Repository evidence survives script and verification failures. -->
+      <section class="shiplog-proof shiplog-real" id="repository-proof" tabindex="-1" aria-labelledby="repository-proof-title" data-state="checking">
+        <div class="shiplog-proof-heading">
+          <h2 id="repository-proof-title" tabindex="-1">Real decision from Shiplog's repository</h2>
+          <span class="badge badge-repository">Repository record</span>
+        </div>
+        <div id="repository-proof-record">
+          <p class="shiplog-proof-note">Shiplog product-development proof. This decision comes from Shiplog’s own public development history. It is not invented, and not data from any team using Shiplog. It is not a customer outcome or testimonial.</p>
+          <dl class="shiplog-proof-facts">
+            <div><dt>Decision</dt><dd>Mark every record row with whose record it is</dd></div>
+            <div><dt>Decision status</dt><dd>Accepted</dd></div>
+            <div><dt>Decision owner</dt><dd>Mina</dd></div>
+            <div><dt>Source repository</dt><dd>AndrewLikesTea/wawalu-agent-lab on GitHub</dd></div>
+            <div><dt>Recorded build</dt><dd>Commit 28b2398ff49c, which merged pull request #2547</dd></div>
+          </dl>
+          <p class="shiplog-proof-note">Shipped on 25 September 2026.</p>
+          <p class="shiplog-proof-note">This describes a recorded build, not the deployment running now.</p>
+          <div class="shiplog-proof-share">
+            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547">Open pull request #2547, the source of this decision, on GitHub</a>
+            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/commit/28b2398ff49c1026182305c85b8a2ed715069ab6">Open commit 28b2398ff49c, the recorded build, on GitHub</a>
+            <a class="shiplog-real-link" href="https://github.com/AndrewLikesTea/wawalu-agent-lab/blob/a1dc0a2dd45b24f8c114dfabed2a31f095f75557/src/build-stamp.js">Inspect the recorded build stamp on GitHub</a>
           </div>
         </div>
+        <div class="repository-proof-brief" id="repository-proof-brief"></div>
+        <p class="shiplog-proof-note" id="repository-proof-status" role="status" aria-live="polite" aria-atomic="true">Repository verification pending: checking the bundled record against the recorded build. The running build has not been verified.</p>
+        <button class="empty-action" id="repository-proof-retry" type="button" aria-disabled="true">Retry repository verification</button>
+        <noscript><p class="shiplog-proof-note">Enable JavaScript to verify the repository record.</p></noscript>
       </section>
+
+      <section class="shiplog-proof shiplog-demo" id="shiplog-proof" aria-labelledby="shiplog-proof-title" aria-describedby="shiplog-proof-note" tabindex="-1">
+        <div class="shiplog-proof-heading">
+          <div>
+            <h2 id="shiplog-proof-title">From decision to release</h2>
+          </div>
+          <span class="badge badge-example">Example records</span>
+        </div>
+        <!-- Keep the provenance beside the example records it describes.
+             Use "example records" consistently; "invented" describes them. -->
+        <p class="shiplog-proof-note" id="shiplog-proof-note">These example records are invented: no such decision or release shipped. They use no customer or production data. This is not a customer result. The release links this decision. Open either link below to read the full record: the decision’s context, or the release and its linked decisions.</p>
+        <dl class="shiplog-proof-facts">
+          <div><dt>Linked decision</dt><dd><a href="/decision.html?id=demo-queue&amp;example=1" aria-label="View example decision: Adopt a durable job queue">Adopt a durable job queue</a></dd></div>
+          <div><dt>Decision owner</dt><dd>Kai</dd></div>
+          <div><dt>Decision status</dt><dd><span class="badge badge-accepted">Accepted</span></dd></div>
+          <div><dt>Completed release</dt><dd><a href="/release.html?id=demo-r-1-3-0&amp;example=1" aria-label="View example release: v1.3.0 · Throughput and latency">v1.3.0 · Throughput and latency</a></dd></div>
+          <div><dt>Release status</dt><dd><span class="badge badge-release-completed">Completed</span></dd></div>
+          <div><dt>Release owner</dt><dd>Kai</dd></div>
+        </dl>
+        <div class="shiplog-proof-share">
+          <a class="shiplog-proof-link" href="/releases.html?focus=demo-r-1-3-0#shiplog-proof">Open this example release</a>
+          <button class="share-button" id="shiplog-proof-copy" type="button" aria-describedby="shiplog-proof-copy-status">Copy link to this example release</button>
+          <span class="share-status" id="shiplog-proof-copy-status" role="status" aria-live="polite" aria-atomic="true"></span>
+        </div>
+      </section>
+
 
       <!-- THE ONE RECORD ON THIS PAGE THAT IS NOT INVENTED, and the reason it
            is first. The Agent observatory links here saying the merged pull
@@ -868,6 +742,129 @@
              already works. -->
         <p class="shiplog-proof-note" id="reasoning-proof-copy-availability">The copy control becomes available once the figures are counted.</p>
       </section>
+        <!-- The recorder, below the log it writes into. It keeps the id the
+             deployment check's "Record the running build" link has
+             always pointed at, moved off the section and onto the panel that
+             actually holds the form, and carries tabindex="-1" so following
+             that link — or the hero's — lands focus on a region named by the
+             heading inside it rather than only scrolling the page. -->
+        <div class="form-panel" id="record-release" tabindex="-1" aria-labelledby="release-form-title">
+          <div class="section-heading">
+            <h2 id="release-form-title">Record a release</h2>
+          </div>
+
+          <p class="notice" id="release-storage-notice" role="alert" hidden></p>
+
+          <form id="release-form">
+            <div class="field">
+              <label for="release-version">Version <span class="label-optional label-required">(required)</span></label>
+              <input id="release-version" name="version" type="text" maxlength="40" required autocomplete="off" aria-describedby="release-version-hint" />
+              <span class="hint" id="release-version-hint">The version or tag for this release, such as v1.4.0.</span>
+            </div>
+
+            <div class="field">
+              <label for="release-released-on">Date shipped, planned, or cancelled <span class="label-optional label-required">(required)</span></label>
+              <input id="release-released-on" name="releasedOn" type="date" required autocomplete="off" aria-describedby="release-released-on-hint" />
+              <span class="hint" id="release-released-on-hint">Completed: the day it shipped. Planned: the day you expect it to ship. Cancelled: the day it was cancelled. Use YYYY-MM-DD.</span>
+            </div>
+
+            <div class="field">
+              <label for="release-owner">Owner <span class="label-optional label-required">(required)</span></label>
+              <input id="release-owner" name="owner" type="text" maxlength="80" required autocomplete="name" aria-describedby="release-owner-hint" />
+              <span class="hint" id="release-owner-hint">The person accountable for this release.</span>
+            </div>
+
+            <div class="field">
+              <label for="release-title">Title <span class="label-optional">(optional)</span></label>
+              <input id="release-title" name="title" type="text" maxlength="120" autocomplete="off" aria-describedby="release-title-hint" />
+              <span class="hint" id="release-title-hint">A short name for the release. Defaults to the version.</span>
+            </div>
+
+            <div class="field">
+              <label for="release-form-status">Status <span class="label-optional label-required">(required)</span></label>
+              <select id="release-form-status" name="status" required aria-describedby="release-form-status-hint">
+                <option value="completed">Completed</option>
+                <option value="planned">Planned</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <span class="hint" id="release-form-status-hint">Completed means the release shipped. Planned means the release is intended to ship in the future. Cancelled means the release will not ship. The status describes the release, not the decisions linked to it.</span>
+            </div>
+
+            <div class="field field-wide">
+              <label for="release-description">Summary <span class="label-optional label-required">(required)</span></label>
+              <textarea id="release-description" name="description" rows="4" maxlength="1000" required aria-describedby="release-description-hint"></textarea>
+              <span class="hint" id="release-description-hint">What shipped, what is planned to ship, or why the release was cancelled, in a sentence or two.</span>
+            </div>
+
+            <!-- The multi-select is a native checkbox group: every option is a
+                 real form control, so linking a decision needs no custom key
+                 handling and each option's name, state, and metadata are
+                 announced by the platform. The options are rendered by
+                 release-form.js from the decisions that exist right now. -->
+            <!-- Linking is optional. When a decision is selected, createRelease()
+                 verifies that it still exists before saving the association. -->
+            <fieldset class="field field-wide decision-picker-field" id="release-decisions-field" aria-describedby="release-decisions-hint release-decisions-summary">
+              <legend>Linked decisions <span class="label-optional">(optional)</span></legend>
+              <p class="hint" id="release-decisions-hint">Link decisions to this release, or leave all unchecked. A decision can be linked at any status — Proposed, Pending, Accepted, or Superseded. Linking records the association only; it does not mean the decision was accepted or implemented. The first decision you tick gets its own section on the release page; the other linked decisions appear below it. Tab moves through the list; Space ticks or clears the decision in focus.</p>
+              <p class="decision-picker-summary" id="release-decisions-summary" role="status" aria-live="polite" aria-atomic="true">No decisions can be linked until the list loads.</p>
+              <div class="decision-picker" id="release-decisions">
+                <div class="decision-picker-empty decision-picker-loading" aria-hidden="true">
+                  <p class="decision-picker-empty-title">Loading decisions to link…</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <p class="field-error" id="release-form-error" role="alert" hidden></p>
+
+            <!-- Where a recorded release goes, said before the button that
+                 sends it there. Social tells a poster "Anyone who visits
+                 Shiplog can read your post" and AI FinOps tells an importer
+                 "Your files do not leave this tab"; this recorder said nothing,
+                 so the one surface on the site that writes to local storage and
+                 nowhere else was the one that never said so. It claims only
+                 what saveReleases in releases.js actually does — one key in
+                 this browser's local storage, no request — and makes no promise
+                 about accounts, sync, or how long the record survives.
+                 The way out is the control the log already offers, named in the
+                 words on its face rather than a synonym. Static markup, like
+                 every other scope line in this form: it is true before any
+                 module runs and stays true if none ever does. -->
+            <p class="hint" id="release-record-scope">A release you record here is kept in this browser, on this device: it is not sent to the Wawalu team, and a teammate on another browser or device will not see it. To download every record as a JSON file, choose “Everything stored in this browser” under “Export history” on the Home page and press “Download JSON”.</p>
+
+            <button type="submit">Record release</button>
+          </form>
+
+          <p class="hint release-record-status" id="release-record-status" role="status" aria-live="polite"></p>
+
+          <!-- The end of the recording path. The line above announces what was
+               written; this region is where a recorder goes next, and it is
+               revealed by releases-page.js only after the record is actually in
+               storage, so it can never offer to open a release that was not
+               saved. It is withdrawn again the moment the form is touched, so a
+               later submit can never inherit the previous release's ending.
+               The link is the same destination and the same words the list's
+               own per row control uses, addressed at the new release's id: the
+               placeholder address here is never reachable, because the region
+               stays hidden until there is an id to point at. The storage
+               sentence claims only what saveReleases in releases.js does — one
+               key in this browser's local storage, no request — and names the
+               way out in the words on that control's face. It names the scope
+               of that way out too: the export above follows the search and the
+               filters, exactly as its own scope sentence says, so promising it
+               would take this release along was a promise the page contradicts
+               a screen higher. The recovery is the reset the page already
+               ships, and the whole-record route is the home page's export, both
+               named in the words on their faces. The wrapper and the
+               link reuse the share control and detail link rules the page
+               already ships; the one added rule is in releases-proof.css and
+               only breaks the flex row so the sentence below reads above the
+               link rather than beside it. -->
+          <div class="share-control" id="release-record-next" hidden>
+            <p>Open the release you just recorded and check its summary and linked decisions.</p>
+            <a class="release-detail-link" id="release-record-detail" href="/release.html">View release details<span class="release-detail-arrow" aria-hidden="true">→</span></a>
+            <span class="hint" id="release-record-kept">This release is stored in this browser only — a demo record, not a customer result. “Export shown releases as JSON”, under “More filters and export” above, writes only the releases your search and filters have shown; press “Clear filters” first to be sure this one is in the file. To download every record as a JSON file, choose “Everything stored in this browser” under “Export history” on the Home page and press “Download JSON”.</span>
+          </div>
+        </div>
       </main>
     </div>
     <footer class="site-footer" id="site-footer" aria-labelledby="site-footer-title">

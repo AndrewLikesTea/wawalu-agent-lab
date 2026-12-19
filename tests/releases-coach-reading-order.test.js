@@ -114,7 +114,7 @@ const surfaces = [
     // The heading, the one-line promise of what the log holds, the route into
     // the recorder, the compact example, the log, repository evidence and the
     // walkthrough — and the coverage review after the ask.
-    before: ["#page-title", "#releases-promise", "#record-release-link", "#shiplog-proof-title", "#releases-title",
+    before: ["#page-title", "#releases-promise", "#record-release-link", "#releases-title", "#shiplog-proof-title",
       "#shipped-build-title", "#evaluation-path-title"],
     after: ["#reasoning-proof-title"],
   },

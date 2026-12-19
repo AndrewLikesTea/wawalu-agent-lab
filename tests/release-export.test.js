@@ -266,11 +266,11 @@ test("the scope of the export is stated in visible text beside the control", asy
   assert.match(textOf(scope), /Each exported release includes its linked decisions/);
   // Named by the control, so a screen reader hears the scope with the button.
   assert.equal(exportButton(page).getAttribute("aria-describedby"), "release-export-scope");
-  // Visible markup, not a collapsed disclosure: the sentence has no ancestor
-  // that folds it away or hides it.
+  // The scope folds with its control, and is visible whenever export is visible.
+  assert.equal(scope.closest("details")?.id, "release-secondary");
+  assert.equal(exportButton(page).closest("details")?.id, "release-secondary");
   for (let node = scope; node; node = node.parentNode) {
     assert.ok(!node.hidden, `${node.tagName} hides the scope sentence`);
-    assert.notEqual(node.tagName, "DETAILS", "a disclosure would hide the scope until it is opened");
   }
 });
 
