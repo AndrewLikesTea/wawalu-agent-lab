@@ -1921,14 +1921,14 @@ const foldedAway = (node) => {
 // not say the draft ends with the tab.
 // #3257: "hides", "closed" and "closing" named one act three ways, and the
 // keep/discard split was buried mid-sentence. Two keeps, then the one discard.
-const COMPOSER_KEPT_HINT = "Closing the composer with Close (or Escape) keeps your draft in this Social tab. "
+const COMPOSER_KEPT_HINT = "Closing the composer with Close composer (or Escape) keeps your draft in this Social tab. "
   + "Using Paint in another tab keeps it too. "
   + "Leaving the Social page or closing this tab discards it.";
 
 const assertDraftRetentionFacts = (text, state) => {
   const sentences = text.split(/(?<=\.)\s+/);
   assert.equal(sentences.length, 3, `${state}: the note is not three sentences: ${text}`);
-  assert.match(sentences[0], /^Closing the composer with Close \(or Escape\) keeps your draft/, state);
+  assert.match(sentences[0], /^Closing the composer with Close composer \(or Escape\) keeps your draft/, state);
   assert.match(sentences[1], /Paint in another tab keeps it/, state);
   assert.match(sentences[2], /^Leaving the Social page or closing this tab discards it\.$/, state);
   assert.equal(text.split("Escape").length - 1, 1, `${state}: Escape is named more than once`);
@@ -1978,7 +1978,7 @@ test("with the composer open, only the submit says Publish and the opener says W
   // And the three outcomes stay apart in the open composer: publishing, closing
   // without publishing, and what closing does to the draft. The rename touches
   // the first of them and may not blur the other two into it.
-  assert.equal(textOf(id("post-compose-cancel")), "Close");
+  assert.equal(textOf(id("post-compose-cancel")), "Close composer");
   assert.equal(textOf(id("post-keyboard-hint")), COMPOSER_KEPT_HINT);
 
   // The heading the opener reveals says the opener's words back. It is a

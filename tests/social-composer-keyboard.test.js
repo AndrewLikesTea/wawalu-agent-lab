@@ -158,7 +158,7 @@ test("closing a dirty draft preserves every field and returns to the actual open
   id("post-compose-cancel").click();
   assert.equal(document.activeElement === origin, true, "Close did not return focus to the opener");
   assert.equal(textOf(id("post-keyboard-hint")),
-    "Closing the composer with Close (or Escape) keeps your draft in this Social tab. Using Paint in another tab keeps it too. Leaving the Social page or closing this tab discards it.");
+    "Closing the composer with Close composer (or Escape) keeps your draft in this Social tab. Using Paint in another tab keeps it too. Leaving the Social page or closing this tab discards it.");
 });
 
 test("composer tab order follows its fields and actions without positive tabindex", async (t) => {

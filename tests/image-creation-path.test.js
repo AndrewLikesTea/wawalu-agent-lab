@@ -821,7 +821,7 @@ test("nothing in the image section says Paint delivers the file", () => {
   // and still covers both the other tab and the closed composer (#2278). The
   // image section no longer repeats it.
   assert.equal(textOf(documents.Social.getElementById("post-keyboard-hint")),
-    "Closing the composer with Close (or Escape) keeps your draft in this Social tab. Using Paint in another tab keeps it too. Leaving the Social page or closing this tab discards it.");
+    "Closing the composer with Close composer (or Escape) keeps your draft in this Social tab. Using Paint in another tab keeps it too. Leaving the Social page or closing this tab discards it.");
   assert.doesNotMatch(section, /draft|kept here|other tab/i,
     `the image section makes the draft promise a second time: ${section}`);
 });
