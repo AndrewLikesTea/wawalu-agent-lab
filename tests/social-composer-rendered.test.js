@@ -67,7 +67,7 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
       // Publishing terms remain reachable in the independent body.
       await page.locator('#post-submit').scrollIntoViewIfNeeded();
       assert.equal(await page.locator('#post-storage-scope').innerText(),
-        'Publishing stores this post on the Wawalu team’s server, not in this browser. Anyone can read a published post, on any device or browser.');
+        'Publishing stores this post on the Wawalu team’s server. Anyone can read a published post, on any device or browser.');
       assert.equal((await page.locator('#post-consequence').innerText()).replace(/\s+/g, ' '),
         'A published post is public and cannot be edited or deleted by the person who published it. To ask the Wawalu team to remove your own post, select Report post on it and choose “Mistaken or posted in error”. Any visitor can select Report post on a published post to ask the Wawalu team to review it. Do not include customer or production data.');
       const termsFit = await page.evaluate(() => {
