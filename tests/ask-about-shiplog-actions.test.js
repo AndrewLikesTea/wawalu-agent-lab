@@ -19,7 +19,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { ASK_ABOUT_SHIPLOG_ACTIONS, ASK_ABOUT_SHIPLOG_ID } from "../src/ask-about-shiplog.js";
-import { FOLLOW_UP_INTENTS, FOLLOW_UP_PRIVACY_WITH_MESSAGE } from "../src/lead-capture.js";
+import { FOLLOW_UP_INTENTS, FOLLOW_UP_PRIVACY_WITH_MESSAGE, withScaleSent } from "../src/lead-capture.js";
 import { FOLLOW_UP_TOPICS } from "../src/leads.js";
 import { initSiteFooter, NOTE_GUIDANCE } from "../src/site-footer.js";
 import { importPageModule, waitFor } from "./support/page-module.js";
@@ -101,7 +101,7 @@ for (const [file, purpose] of PAGES) {
         assert.equal(window.location.hash, `#site-footer-intent-${intent}`);
 
         // What is sent is said exactly as before.
-        assert.equal(textOf(document.getElementById("site-footer-note")), FOLLOW_UP_PRIVACY_WITH_MESSAGE);
+        assert.equal(textOf(document.getElementById("site-footer-note")), withScaleSent(FOLLOW_UP_PRIVACY_WITH_MESSAGE));
 
         document.getElementById("site-footer-email").value = "reader@example.com";
         form.querySelector('button[type="submit"]').click();

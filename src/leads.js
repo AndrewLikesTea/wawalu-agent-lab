@@ -1,6 +1,12 @@
-import { isFollowUpIntent, MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH } from "./lead-capture.js";
+import { FOLLOW_UP_SCALE, isFollowUpIntent, isScaleValue, MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH } from "./lead-capture.js";
 
 export { MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH };
+/**
+ * Team size and evaluation timeframe (#3328, migration 0016): optional, Shiplog
+ * requests only, and each must be one of FOLLOW_UP_SCALE's listed values — the
+ * same list the footer's selects are built from. Absent or null stores NULL.
+ */
+export const FOLLOW_UP_SCALE_KEYS = Object.freeze(Object.keys(FOLLOW_UP_SCALE));
 /**
  * The two optional identity keys (#2995). Unlike `message`, every purpose may
  * send them: they are the footer form's, and no purpose is refused for them.
@@ -158,14 +164,16 @@ function json(body, status, requestId, headers = {}) {
 export function createMemoryLeadStore() {
   const submissions = new Map();
   return {
-    async capture(email, purpose, createdAt = null, topic = null, message = null, intent = null, identity = {}) {
+    async capture(email, purpose, createdAt = null, topic = null, message = null, intent = null, identity = {}, scale = {}) {
       const key = `${purpose}:${email}`;
       const created = !submissions.has(key);
       if (created) {
-        submissions.set(key, { topic, message, intent, name: identity.name ?? null, organization: identity.organization ?? null });
+        submissions.set(key, { topic, message, intent, name: identity.name ?? null, organization: identity.organization ?? null,
+          ...Object.fromEntries(FOLLOW_UP_SCALE_KEYS.map((k) => [k, scale[k] ?? null])) });
       }
       else if (FOLLOW_UP_INTENT_PURPOSES.includes(purpose)) Object.assign(submissions.get(key), { topic, intent });
-      return { created, intent: submissions.get(key).intent };
+      const row = submissions.get(key);
+      return { created, intent: row.intent, scale: Object.fromEntries(FOLLOW_UP_SCALE_KEYS.map((k) => [k, row[k]])) };
     },
     has: (email, purpose = "field_notes") => submissions.has(`${purpose}:${email}`),
     // What was stored, not merely that something was: a test that can only ask
@@ -208,23 +216,30 @@ export function createMemoryLeadStore() {
  */
 export function createD1LeadStore(db) {
   return {
-    async capture(email, purpose, createdAt, topic = null, message = null, intent = null, identity = {}) {
+    async capture(email, purpose, createdAt, topic = null, message = null, intent = null, identity = {}, scale = {}) {
       const given = FOLLOW_UP_IDENTITY_KEYS.filter((key) => identity[key] != null);
-      const columns = ["email", "purpose", "created_at", "topic", "message", ...given];
-      const values = [email, purpose, createdAt, topic, message, ...given.map((key) => identity[key])];
+      const chosen = FOLLOW_UP_SCALE_KEYS.filter((key) => scale[key] != null);
+      const columns = ["email", "purpose", "created_at", "topic", "message", ...given, ...chosen];
+      const values = [email, purpose, createdAt, topic, message, ...given.map((key) => identity[key]), ...chosen.map((key) => scale[key])];
       const insert = (extra = []) => `INSERT INTO lead_submissions (${[...columns, ...extra].join(", ")})`
         + ` VALUES (${[...columns, ...extra].map(() => "?").join(", ")})`;
+      // Read back only when a value was sent: a repeat keeps the first row's, and
+      // the receipt names what the row holds. Unsent, no 0016 column is touched.
+      const readBack = chosen.length ? [db.prepare(`SELECT ${FOLLOW_UP_SCALE_KEYS.join(", ")} FROM lead_submissions WHERE email = ? AND purpose = ?`).bind(email, purpose)] : [];
+      const storedScale = (result) => (chosen.length ? Object.fromEntries(FOLLOW_UP_SCALE_KEYS.map((k) => [k, result?.results?.[0]?.[k] ?? null])) : null);
       if (!FOLLOW_UP_INTENT_PURPOSES.includes(purpose)) {
-        const result = await db.prepare(`${insert()} ON CONFLICT (email, purpose) DO NOTHING`).bind(...values).run();
-        return { created: Number(result.meta?.changes ?? 0) > 0, intent: null };
+        const write = db.prepare(`${insert()} ON CONFLICT (email, purpose) DO NOTHING`).bind(...values);
+        const [result, read] = chosen.length ? await db.batch([write, ...readBack]) : [await write.run()];
+        return { created: Number(result.meta?.changes ?? 0) > 0, intent: null, scale: storedScale(read) };
       }
-      const [existing, written] = await db.batch([
+      const [existing, written, read] = await db.batch([
         db.prepare("SELECT 1 AS found FROM lead_submissions WHERE email = ? AND purpose = ?").bind(email, purpose),
         db.prepare(
           `${insert(["intent"])} ON CONFLICT (email, purpose) DO UPDATE SET intent = excluded.intent, topic = excluded.topic RETURNING intent`,
         ).bind(...values, intent),
+        ...readBack,
       ]);
-      return { created: (existing.results ?? []).length === 0, intent: written.results?.[0]?.intent ?? null };
+      return { created: (existing.results ?? []).length === 0, intent: written.results?.[0]?.intent ?? null, scale: storedScale(read) };
     },
   };
 }
@@ -265,6 +280,7 @@ export async function handleLeadRequest(request, {
     ...(isObject && FOLLOW_UP_MESSAGE_PURPOSES.includes(input.purpose) ? ["message"] : []),
     ...(asksIntent ? ["intent"] : []),
     ...FOLLOW_UP_IDENTITY_KEYS,
+    ...(isObject && ["follow_up", ...FOLLOW_UP_REQUEST_TYPES].includes(input.purpose) && !toolTopic ? FOLLOW_UP_SCALE_KEYS : []),
   ];
   if (!isObject || !keys.every((key) => allowedKeys.includes(key)) || !expectedKeys.every((key) => keys.includes(key))) {
     return json({ error: { code: "invalid_request", message: "Body contains unsupported or missing fields.", request_id: requestId } }, 400, requestId);
@@ -310,12 +326,22 @@ export async function handleLeadRequest(request, {
     identity[key] = value;
   }
 
+  const scale = {};
+  for (const key of FOLLOW_UP_SCALE_KEYS) {
+    const value = input[key] ?? null;
+    if (value !== null && !isScaleValue(key, value)) {
+      return json({ error: { code: "invalid_request", message: "Team size and evaluation timeframe must be one of the listed choices.", request_id: requestId } }, 400, requestId);
+    }
+    if (value !== null) scale[key] = value;
+  }
+
   try {
     const stored = await store.capture(email, input.purpose, now(), expectedTopic ?? null, message ?? null,
-      asksIntent ? input.intent : null, identity);
+      asksIntent ? input.intent : null, identity, scale);
     // `intent` is what the row holds after the write, read back by the store.
     const body = { captured: true, created: stored.created, purpose: input.purpose };
     if (asksIntent) body.intent = isFollowUpIntent(stored.intent) ? stored.intent : null;
+    if (Object.keys(scale).length) Object.assign(body, stored.scale);
     return json(body, stored.created ? 201 : 200, requestId);
   } catch {
     // Correlatable in platform logs without copying a driver message that may

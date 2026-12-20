@@ -30,7 +30,7 @@ import { initDecisionDetail } from "../src/decision-page.js";
 import { EXAMPLE_LABEL } from "../src/seed-records.js";
 import { REPOSITORY_URL } from "../src/repository-url.js";
 import { FOLLOW_UP_TOOL_TOPICS, FOLLOW_UP_TOPICS, POST_FOLLOW_UP_TOPIC } from "../src/leads.js";
-import { FOLLOW_UP_PRIVACY, FOLLOW_UP_PRIVACY_WITH_NAME, FOLLOW_UP_REPLY, FOLLOW_UP_USE } from "../src/lead-capture.js";
+import { FOLLOW_UP_PRIVACY, FOLLOW_UP_PRIVACY_WITH_NAME, FOLLOW_UP_REPLY, FOLLOW_UP_USE, withScaleSent } from "../src/lead-capture.js";
 import { SITE_NAV } from "../src/site-nav.js";
 import { loadPage, parseHtml, pressEnter, tabSequence, textOf, typeText } from "./support/browser.js";
 import { importPageModule, waitFor } from "./support/page-module.js";
@@ -1292,7 +1292,7 @@ test("the privacy sentence beside the field is what the request body actually do
   const { document } = page;
   const calls = interceptLeads(() => jsonReply({ captured: true, created: true, purpose: "follow_up" }));
   try {
-    assert.equal(shownText(document, "site-footer-note"), FOLLOW_UP_PRIVACY_WITH_NAME);
+    assert.equal(shownText(document, "site-footer-note"), withScaleSent(FOLLOW_UP_PRIVACY_WITH_NAME));
 
     submitEmail(document, TYPED_EMAIL);
     await settled(document);

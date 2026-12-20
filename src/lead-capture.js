@@ -41,6 +41,15 @@ export const FOLLOW_UP_INTENTS = Object.freeze({
 });
 export const isFollowUpIntent = (value) => typeof value === "string" && Object.hasOwn(FOLLOW_UP_INTENTS, value);
 
+export const FOLLOW_UP_SCALE = Object.freeze({
+  team_size: ["Team size", ["1–10", "11–50", "51–200", "201+", "Prefer not to say"]],
+  evaluation_timeframe: ["Evaluation timeframe", ["This month", "This quarter", "Later this year", "Just exploring", "Not sure"]],
+});
+export const isScaleValue = (key, value) => FOLLOW_UP_SCALE[key][1].includes(value);
+export const FOLLOW_UP_SCALE_SENT = "the team size and evaluation timeframe you choose";
+export const withScaleSent = (sentence) => sentence.replace("is sent.", `is sent except ${FOLLOW_UP_SCALE_SENT}.`)
+  .replace(", and anything", `, ${FOLLOW_UP_SCALE_SENT}, and anything`);
+
 // Keyed by the contract's application `error.code` enum. Every one of these
 // means the address is definitely not stored, so the copy can say so.
 function rejectedCopy({ invalidEmail, unreadable, storageError, storageUnavailable, invalidMessage = null }) {
@@ -208,7 +217,8 @@ export async function postLeadEmail(request, email, purpose, copy, topic = null,
   if (!confirmed && legacy === null) throw new SubmissionError(copy.unconfirmed, "unconfirmed");
   // The intent the row holds after the write, never the one this call sent: a
   // resubmission updates the row, and a receipt may name only what was stored.
-  return { captured: true, created: confirmed ? body.created : legacy, purpose, intent: isFollowUpIntent(body?.intent) ? body.intent : null };
+  const stored = Object.fromEntries(Object.keys(FOLLOW_UP_SCALE).map((key) => [key, isScaleValue(key, body?.[key]) ? body[key] : null]));
+  return { captured: true, created: confirmed ? body.created : legacy, purpose, intent: isFollowUpIntent(body?.intent) ? body.intent : null, ...stored };
 }
 
 // The browser's own shape check, for forms that cannot lean on the control's

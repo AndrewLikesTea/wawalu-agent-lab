@@ -62,6 +62,9 @@ export function createFollowUpConfirmation({ form, status, submit, email, replyG
     email.focus();
   });
 
+  const scaleLine = document.createElement("p");
+  scaleLine.className = detail.className;
+  scaleLine.id = `${prefix}-confirmation-scale`;
   const reply = document.createElement("p");
   reply.className = `${base}-confirmation-detail`;
   reply.textContent = replyGuidance;
@@ -113,11 +116,13 @@ export function createFollowUpConfirmation({ form, status, submit, email, replyG
       }
     }
   });
-  region.append(lead, detail, reply, copy, feedback, fallbackLabel, fallback, again);
+  region.append(lead, detail, scaleLine, reply, copy, feedback, fallbackLabel, fallback, again);
 
   let sent = false;
 
-  function show(value, submittedTopic = "", messageProvided = false, storedIntent = "", asked = "", created = true, discussionIsLocal = false) {
+  function show(value, submittedTopic = "", messageProvided = false, storedIntent = "", asked = "", created = true, discussionIsLocal = false, scale = null) {
+    scaleLine.textContent = scale ? Object.entries(scale).map(([label, stored]) => `${label}: ${stored ?? "not given"}.`).join(" ") : "";
+    scaleLine.hidden = !scale;
     revision += 1;
     copying = false;
     feedback.textContent = "";
@@ -134,7 +139,7 @@ export function createFollowUpConfirmation({ form, status, submit, email, replyG
     if (!created && messageProvided) explanation.textContent = REPEAT_NOTE_DETAIL;
     receipt = ["Request received.", `Submitted work email: ${address.textContent}`,
       subject.textContent.trim(), topic.textContent.trim(), intent.textContent.trim(),
-      reply.textContent].filter(Boolean).join("\n");
+      scaleLine.textContent, reply.textContent].filter(Boolean).join("\n");
     if (!region.parentNode) form.parentNode.insertBefore(region, form);
     form.hidden = true;
     submit.disabled = true;

@@ -10,9 +10,12 @@
       "purpose": "field_notes, legacy follow_up, or one bounded follow_up_<surface> request type; no additional fields are accepted",
       "intent": "required on, and accepted only for, the purposes in FOLLOW_UP_INTENT_PURPOSES (src/leads.js): one of availability_pricing, demo, pilot, security_data",
       "name": "optional on every purpose: a string, trimmed server-side, max 100 chars (MAX_FOLLOW_UP_NAME_LENGTH, the form's maxlength); blank or absent is stored as NULL",
-      "organization": "optional on every purpose, under the same rules as name"
+      "organization": "optional on every purpose, under the same rules as name",
+      "team_size": "optional on legacy follow_up and every follow_up_<surface> purpose except a separate-tool topic: one of FOLLOW_UP_SCALE.team_size's values (src/lead-capture.js); absent or null is stored as NULL",
+      "evaluation_timeframe": "optional under the same rules as team_size, one of FOLLOW_UP_SCALE.evaluation_timeframe's values"
     }
   },
+  "scale": "A request that sent team_size or evaluation_timeframe gets both back: the values the stored row holds after the write, or null. A repeated address and purpose keeps the first row's values. The browser's receipt names only these, or \"not given\".",
   "intent": "Responses to a purpose that takes an intent also carry `intent`: the value the stored row holds after the write, read back from storage, or null. A repeated address and purpose keeps `created:false` but updates the stored intent to the one just sent. The browser names only this value in its receipt, never the one it sent.",
   "response_headers": {
     "content-type": "application/json; charset=utf-8",
@@ -48,7 +51,7 @@
       "origin": "application",
       "captured": false,
       "retryable": true,
-      "meaning": "Body was not an object containing exactly email and purpose, or a name or organization was not a string of at most 100 characters after trimming."
+      "meaning": "Body was not an object containing exactly email and purpose, or a name or organization was not a string of at most 100 characters after trimming, or a team size or evaluation timeframe was not one of the listed values."
     },
     {
       "id": "invalid_purpose",

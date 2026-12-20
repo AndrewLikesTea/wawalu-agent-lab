@@ -29,7 +29,7 @@
 
 import { createFollowUpConfirmation } from "./follow-up-confirmation.js";
 import {
-  CONTACT_COPY, describeWith, emailFieldError, FOLLOW_UP_INTENTS, FOLLOW_UP_PRIVACY, FOLLOW_UP_PRIVACY_WITH_NAME, FOLLOW_UP_PRIVACY_WITH_MESSAGE,
+  CONTACT_COPY, describeWith, emailFieldError, FOLLOW_UP_INTENTS, FOLLOW_UP_SCALE, withScaleSent, FOLLOW_UP_PRIVACY, FOLLOW_UP_PRIVACY_WITH_NAME, FOLLOW_UP_PRIVACY_WITH_MESSAGE,
   FOLLOW_UP_REPLY, FOLLOW_UP_USE, knownNotSent, looksLikeEmail, MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH,
   overLengthMessage, postLeadEmail, SubmissionError,
 } from "./lead-capture.js";
@@ -430,6 +430,31 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
   const recovery = root.querySelector(`#${RECOVERY_ID}`);
   const retry = root.querySelector(`#${RETRY_ID}`);
   const actions = form.querySelector(".site-footer-actions");
+  const doc = form.ownerDocument;
+  const make = (tag, attrs = {}, ...kids) => {
+    const node = doc.createElement(tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    node.append(...kids);
+    return node;
+  };
+  const scaleFields = form.elements.team_size ? [] : Object.entries(FOLLOW_UP_SCALE).map(([key, [text, options]]) => {
+    const id = `site-footer-${key.replace("_", "-")}`;
+    const field = make("div", { class: "site-footer-field" },
+      make("label", { for: id }, `${text} `, make("span", { class: "label-optional" }, "(optional)")),
+      make("select", { id, name: key }, ...[["", "Choose…"], ...options.map((o) => [o, o])].map(([value, words]) => make("option", { value }, words))));
+    form.insertBefore(field, fieldError);
+    return field;
+  });
+  const privacy = root.querySelector("#site-footer-note");
+  if (scaleFields.length) privacy.textContent = withScaleSent(privacy.textContent);
+  function showScale() {
+    const off = Boolean(subjects.find((radio) => radio.checked)?.value);
+    for (const field of scaleFields) {
+      field.hidden = off;
+      field.lastChild.disabled = off;
+    }
+  }
+  showScale();
   // Request lifecycle is separate from the existing field-validation state.
   form.dataset.requestState = "idle";
   status.setAttribute("aria-atomic", "true");
@@ -491,6 +516,7 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
     radio.addEventListener("change", () => {
       setIntentError(null);
       intentGroup.disabled = Boolean(radio.value);
+      showScale();
     });
   }
 
@@ -540,6 +566,7 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       setIntentError(null);
       if (intentGroup) intentGroup.disabled = Boolean(subjects.find((radio) => radio.checked)?.value);
       showNoteGuidance(intents.find((radio) => radio.checked)?.value);
+      showScale();
       overLimit();
     },
   });
@@ -642,8 +669,9 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       // request this form sent before it existed.
       const note = form.elements.message?.value.trim() || null;
       const who = Object.fromEntries(IDENTITY_FIELDS.map(([key]) => [key, form.elements[key]?.value.trim()]).filter(([, value]) => value));
+      const scale = Object.keys(FOLLOW_UP_SCALE).map((key) => [key, !tool && form.elements[key]?.value]).filter(([, value]) => value);
       const body = await postLeadEmail(request, email.value, form.dataset.followUpType || "follow_up", CONTACT_COPY, tool || topic, note,
-        chosen?.value ?? null, who);
+        chosen?.value ?? null, { ...who, ...Object.fromEntries(scale) });
       form.dataset.requestState = "success";
       form.dataset.state = "success";
       setRecoveryVisible(false);
@@ -652,7 +680,8 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       // gone before the `finally` below could bring it back. The intent named is
       // the endpoint's stored one, or Home's explicitly local choice captured before sending.
       confirmation.show(address, topic, Boolean(note), body.intent ? FOLLOW_UP_INTENTS[body.intent] : FOLLOW_UP_INTENTS[localIntent] || "",
-        subjects.length ? tool || "Shiplog" : "", body.created, !body.intent && Boolean(localIntent));
+        subjects.length ? tool || "Shiplog" : "", body.created, !body.intent && Boolean(localIntent),
+        !tool && scaleFields.length ? Object.fromEntries(Object.entries(FOLLOW_UP_SCALE).map(([key, [label]]) => [label, body[key]])) : null);
     } catch (error) {
       // Copy this repository owns, never a string an intermediary supplied, and
       // never a claim that the address was lost when that is not known.
