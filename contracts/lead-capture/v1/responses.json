@@ -10,7 +10,9 @@
       "purpose": "field_notes, legacy follow_up, or one bounded follow_up_<surface> request type; no additional fields are accepted",
       "intent": "required on, and accepted only for, the purposes in FOLLOW_UP_INTENT_PURPOSES (src/leads.js): one of availability_pricing, demo, pilot, security_data",
       "name": "optional on every purpose: a string, trimmed server-side, max 100 chars (MAX_FOLLOW_UP_NAME_LENGTH, the form's maxlength); blank or absent is stored as NULL",
-      "organization": "optional on every purpose, under the same rules as name"
+      "organization": "optional on every purpose, under the same rules as name",
+      "team_size": "optional, accepted only where intent is (a Shiplog request, not a separate-tool one): one of the FOLLOW_UP_PROFILE keys in src/follow-up-profile.js — not_sure, no_answer, 1_10, 11_50, 51_200, 201_plus; absent or null is stored as NULL",
+      "evaluation_timeframe": "optional, under the same rules as team_size: one of not_sure, month, quarter, year, exploring"
     }
   },
   "intent": "Responses to a purpose that takes an intent also carry `intent`: the value the stored row holds after the write, read back from storage, or null. A repeated address and purpose keeps `created:false` but updates the stored intent to the one just sent. The browser names only this value in its receipt, never the one it sent.",
@@ -48,7 +50,7 @@
       "origin": "application",
       "captured": false,
       "retryable": true,
-      "meaning": "Body was not an object containing exactly email and purpose, or a name or organization was not a string of at most 100 characters after trimming."
+      "meaning": "Body was not an object containing exactly email and purpose, or a name or organization was not a string of at most 100 characters after trimming, or a team_size or evaluation_timeframe was not one of its listed keys."
     },
     {
       "id": "invalid_purpose",

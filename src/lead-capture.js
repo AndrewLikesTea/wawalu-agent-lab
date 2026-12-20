@@ -123,9 +123,9 @@ export const FOLLOW_UP_PRIVACY_WITH_NAME = "The work email address you type here
 // The same claim on a form that also asks what to discuss and offers a message
 // box, which cannot say nothing else is sent. It lists the arguments
 // `postLeadEmail` builds the body from instead: everything with a route to the wire.
-export const FOLLOW_UP_PRIVACY_WITH_MESSAGE = "Your request goes to the Wawalu team that operates Shiplog. We send only "
-  + "your work email, name and organization if given, the page named above, what you want to discuss, and anything"
-  + " else you add.";
+export const FOLLOW_UP_PRIVACY_WITH_MESSAGE = "Your request goes to the Wawalu team that operates Shiplog. We send "
+  + "your work email, name and organization if given, the page named above, and what you want to discuss. If you give"
+  + " them, we also send your team size, evaluation timeframe, and anything else you add.";
 
 // One refusal for both message fields: how long, how far over, and the limit.
 export function overLengthMessage(length, max = MAX_FOLLOW_UP_MESSAGE_LENGTH) {

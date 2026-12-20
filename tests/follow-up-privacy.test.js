@@ -139,8 +139,9 @@ test("the message form's note is two short sentences, and lists everything that 
   // Each stays under 25 words, and neither joins clauses with a semicolon.
   assert.deepEqual(FOLLOW_UP_PRIVACY_WITH_MESSAGE.split(/(?<=\.) /), [
     "Your request goes to the Wawalu team that operates Shiplog.",
-    "We send only your work email, name and organization if given, the page named above, what you want to"
-      + " discuss, and anything else you add.",
+    "We send your work email, name and organization if given, the page named above, and what you want to discuss.",
+    // #3328: the two optional Shiplog selects, named by their labels.
+    "If you give them, we also send your team size, evaluation timeframe, and anything else you add.",
   ]);
   for (const sentence of FOLLOW_UP_PRIVACY_WITH_MESSAGE.split(/(?<=\.) /)) {
     const words = sentence.split(/\s+/).filter(Boolean);

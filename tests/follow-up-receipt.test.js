@@ -71,6 +71,7 @@ for (const clipboardMode of ["success", "denied", "unavailable"]) {
       "Asked about: Shiplog.",
       `Fixed page topic: ${form.dataset.followUpTopic}.`,
       "What you want to discuss: A pilot evaluation.",
+      "Team size: not provided.", "Evaluation timeframe: not provided.",
       "A person replies by email, usually within two working days."].join("\n"));
     assert.doesNotMatch(text, /Private note|message you entered/);
     if (clipboardMode !== "success") {
