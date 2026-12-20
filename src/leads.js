@@ -1,4 +1,4 @@
-import { isFollowUpIntent, MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH } from "./lead-capture.js";
+import { FOLLOW_UP_FIT, isFollowUpIntent, MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH } from "./lead-capture.js";
 
 export { MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH };
 /**
@@ -6,6 +6,13 @@ export { MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH };
  * send them: they are the footer form's, and no purpose is refused for them.
  */
 export const FOLLOW_UP_IDENTITY_KEYS = Object.freeze(["name", "organization"]);
+/**
+ * The two optional Shiplog-fit answers (#3328), keyed as FOLLOW_UP_FIT names
+ * them. Only a Shiplog request on a form that asks an intent may send them,
+ * each must be one of the listed choices, and a missing one is stored as NULL.
+ */
+export const FOLLOW_UP_FIT_KEYS = Object.freeze(Object.keys(FOLLOW_UP_FIT));
+const STORED_KEYS = [...FOLLOW_UP_IDENTITY_KEYS, ...FOLLOW_UP_FIT_KEYS];
 export const MAX_EMAIL_LENGTH = 254;
 /**
  * The request types whose form offers a free-text message, and therefore the
@@ -162,7 +169,7 @@ export function createMemoryLeadStore() {
       const key = `${purpose}:${email}`;
       const created = !submissions.has(key);
       if (created) {
-        submissions.set(key, { topic, message, intent, name: identity.name ?? null, organization: identity.organization ?? null });
+        submissions.set(key, { topic, message, intent, ...Object.fromEntries(STORED_KEYS.map((name) => [name, identity[name] ?? null])) });
       }
       else if (FOLLOW_UP_INTENT_PURPOSES.includes(purpose)) Object.assign(submissions.get(key), { topic, intent });
       return { created, intent: submissions.get(key).intent };
@@ -204,12 +211,13 @@ export function createMemoryLeadStore() {
  *
  * The same holds for migration 0015: `name` and `organization` are named in the
  * insert only when the visitor gave them, so a request with both left blank
- * writes exactly the statement it wrote before those columns existed.
+ * writes exactly the statement it wrote before those columns existed. Migration
+ * 0016's `team_size` and `evaluation_timeframe` follow the same rule.
  */
 export function createD1LeadStore(db) {
   return {
     async capture(email, purpose, createdAt, topic = null, message = null, intent = null, identity = {}) {
-      const given = FOLLOW_UP_IDENTITY_KEYS.filter((key) => identity[key] != null);
+      const given = STORED_KEYS.filter((key) => identity[key] != null);
       const columns = ["email", "purpose", "created_at", "topic", "message", ...given];
       const values = [email, purpose, createdAt, topic, message, ...given.map((key) => identity[key])];
       const insert = (extra = []) => `INSERT INTO lead_submissions (${[...columns, ...extra].join(", ")})`
@@ -263,7 +271,7 @@ export async function handleLeadRequest(request, {
   const allowedKeys = [
     ...expectedKeys,
     ...(isObject && FOLLOW_UP_MESSAGE_PURPOSES.includes(input.purpose) ? ["message"] : []),
-    ...(asksIntent ? ["intent"] : []),
+    ...(asksIntent ? ["intent", ...FOLLOW_UP_FIT_KEYS] : []),
     ...FOLLOW_UP_IDENTITY_KEYS,
   ];
   if (!isObject || !keys.every((key) => allowedKeys.includes(key)) || !expectedKeys.every((key) => keys.includes(key))) {
@@ -308,6 +316,12 @@ export async function handleLeadRequest(request, {
       return json({ error: { code: "invalid_request", message: `Name and organization must each be ${MAX_FOLLOW_UP_NAME_LENGTH} characters or fewer.`, request_id: requestId } }, 400, requestId);
     }
     identity[key] = value;
+  }
+  for (const key of FOLLOW_UP_FIT_KEYS) {
+    if (input[key] !== undefined && !FOLLOW_UP_FIT[key][1].includes(input[key])) {
+      return json({ error: { code: "invalid_request", message: "Team size and evaluation timeframe must be one of the listed choices.", request_id: requestId } }, 400, requestId);
+    }
+    identity[key] = input[key] ?? null;
   }
 
   try {

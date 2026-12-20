@@ -29,7 +29,7 @@
 
 import { createFollowUpConfirmation } from "./follow-up-confirmation.js";
 import {
-  CONTACT_COPY, describeWith, emailFieldError, FOLLOW_UP_INTENTS, FOLLOW_UP_PRIVACY, FOLLOW_UP_PRIVACY_WITH_NAME, FOLLOW_UP_PRIVACY_WITH_MESSAGE,
+  CONTACT_COPY, describeWith, emailFieldError, FOLLOW_UP_FIT, FOLLOW_UP_INTENTS, FOLLOW_UP_PRIVACY, FOLLOW_UP_PRIVACY_WITH_NAME, FOLLOW_UP_PRIVACY_WITH_MESSAGE,
   FOLLOW_UP_REPLY, FOLLOW_UP_USE, knownNotSent, looksLikeEmail, MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH,
   overLengthMessage, postLeadEmail, SubmissionError,
 } from "./lead-capture.js";
@@ -480,10 +480,31 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
     guidance.textContent = sentence;
     guidance.hidden = !sentence;
   }
+  const doc = form.ownerDocument;
+  const make = (tag, props) => Object.assign(doc.createElement(tag), props);
+  const fit = intentGroup ? Object.entries(FOLLOW_UP_FIT).map(([key, [label, choices]]) => {
+    const field = make("div", { className: "site-footer-field", hidden: true });
+    const caption = make("label", { textContent: `${label} ` });
+    caption.setAttribute("for", `site-footer-${key}`);
+    caption.append(make("span", { className: "label-optional", textContent: "(optional)" }));
+    const select = make("select", { id: `site-footer-${key}` });
+    select.setAttribute("name", key);
+    for (const [value, text] of [["", "No selection"], ...choices.map((choice) => [choice, choice])]) {
+      const option = make("option", { textContent: text });
+      option.setAttribute("value", value);
+      select.append(option);
+    }
+    field.append(caption, select);
+    form.insertBefore(field, (message ?? email).parentNode);
+    return [key, label, field, select];
+  }) : [];
+  const fitShown = () => !subjects.find((radio) => radio.checked)?.value && intents.some((radio) => radio.checked);
+  const syncFit = () => fit.forEach(([, , field]) => { field.hidden = !fitShown(); });
   for (const radio of intents) {
     radio.addEventListener("change", () => {
       setIntentError(null);
       showNoteGuidance(radio.value);
+      syncFit();
     });
   }
   showNoteGuidance(intents.find((radio) => radio.checked)?.value);
@@ -491,8 +512,10 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
     radio.addEventListener("change", () => {
       setIntentError(null);
       intentGroup.disabled = Boolean(radio.value);
+      syncFit();
     });
   }
+  syncFit();
 
   // Failure swaps request for retry and hands a hidden button's focus to the
   // retained field. A retry hands focus to the guarded progress control.
@@ -540,6 +563,7 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       setIntentError(null);
       if (intentGroup) intentGroup.disabled = Boolean(subjects.find((radio) => radio.checked)?.value);
       showNoteGuidance(intents.find((radio) => radio.checked)?.value);
+      syncFit();
       overLimit();
     },
   });
@@ -642,6 +666,8 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       // request this form sent before it existed.
       const note = form.elements.message?.value.trim() || null;
       const who = Object.fromEntries(IDENTITY_FIELDS.map(([key]) => [key, form.elements[key]?.value.trim()]).filter(([, value]) => value));
+      const shown = fitShown();
+      for (const [key, , , select] of fit) if (shown && select.value) who[key] = select.value;
       const body = await postLeadEmail(request, email.value, form.dataset.followUpType || "follow_up", CONTACT_COPY, tool || topic, note,
         chosen?.value ?? null, who);
       form.dataset.requestState = "success";
@@ -652,7 +678,8 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       // gone before the `finally` below could bring it back. The intent named is
       // the endpoint's stored one, or Home's explicitly local choice captured before sending.
       confirmation.show(address, topic, Boolean(note), body.intent ? FOLLOW_UP_INTENTS[body.intent] : FOLLOW_UP_INTENTS[localIntent] || "",
-        subjects.length ? tool || "Shiplog" : "", body.created, !body.intent && Boolean(localIntent));
+        subjects.length ? tool || "Shiplog" : "", body.created, !body.intent && Boolean(localIntent),
+        shown ? fit.map(([key, label]) => `${label}: ${who[key] ?? "not provided"}. `).join("") : "");
     } catch (error) {
       // Copy this repository owns, never a string an intermediary supplied, and
       // never a claim that the address was lost when that is not known.
