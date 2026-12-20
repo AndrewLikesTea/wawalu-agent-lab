@@ -1093,6 +1093,18 @@
         <div id="security-boundaries-actions"></div>
       </section>
 
+      <!-- No focusable element: the home tab order is pinned. -->
+      <section class="hero-proof" id="data-handling" aria-labelledby="data-handling-title">
+        <h2 id="data-handling-title">Shiplog data handling</h2>
+        <ul>
+          <li id="data-handling-storage">Decisions and releases you record are kept in this browser’s local storage. No Shiplog account or server holds them.</li>
+          <li id="data-handling-archive">“Download complete Shiplog archive”, under “Export your Shiplog records” on this page, is the only control that sends records to a server. It sends every decision and release stored in this browser, with their links, to the Shiplog server, which builds the file and does not retain them.</li>
+          <li id="data-handling-json">“Download JSON” is different: it builds the file in this browser and sends nothing.</li>
+          <li id="data-handling-excluded">Shiplog does not use Wawalu customer data, production telemetry, internal APIs, or credentials.</li>
+          <li id="data-handling-follow-up">For anything this brief does not answer, press “Ask about Shiplog security or data handling” at the top of this page to send the Wawalu team a follow-up request.</li>
+        </ul>
+      </section>
+
       <section class="hero-finops" id="additional-capability" aria-labelledby="additional-capability-title">
         <p class="eyebrow">Runs on your own work</p>
         <h2 id="additional-capability-title">AI FinOps: understand your AI spend.</h2>
