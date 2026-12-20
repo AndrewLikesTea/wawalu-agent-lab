@@ -584,10 +584,10 @@ article:target .decision-card { border-color:#1f70c1; box-shadow:0 0 0 3px #cfe2
 .notice a { color:inherit; font-weight:800; }
 .submit-feedback { grid-column:1/-1; margin:0; }
 #post-submit[aria-busy="true"] { cursor:wait; }
-.counter-row { display:flex; justify-content:flex-end; gap:6px; margin:2px 0 0; color:#74746e; font:600 12px/1.4 ui-monospace,monospace; }
-#post-counter,#post-image-alt-counter { font-weight:750; color:#4a4a45; }
-#post-counter.near,#post-image-alt-counter.near { color:#8a6d0a; }
-#post-counter.over,#post-image-alt-counter.over { color:#a5322f; }
+.counter-row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:2px 0 0;color:#74746e;font:600 12px/1.4 ui-monospace,monospace}
+#post-counter,#post-image-alt-counter{font-weight:750;color:#4a4a45}
+#post-counter.near,#post-image-alt-counter.near{color:#8a6d0a}
+#post-counter.over,#post-image-alt-counter.over{color:#a5322f}
 /* The composer's refusal, told in three channels before colour: the ⚠ leads the
    sentence, the edge band is a border rather than a tint, and the sentence names
    the fix. No chip, so the mirror's chip rule has nothing to classify here. */

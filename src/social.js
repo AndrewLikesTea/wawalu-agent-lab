@@ -89,7 +89,7 @@ export const POST_BODY_ERROR_ID = "post-body-error";
 // out of the accessibility tree, out of a find-in-page hit, out of a colourless
 // screen — and nothing in it depends on the counter going red.
 export function overLengthPostMessage(length, max = MAX_POST_LENGTH) {
-  return `Your post is ${length} characters — ${length - max} over the ${max} limit.`;
+  return `Your post is ${length} characters — ${length - max} over the ${max} limit. Shorten it to publish.`;
 }
 
 // Submit-time validation of the image description, deliberately independent of
