@@ -12,7 +12,7 @@ test('composer sections preserve visible warnings, associations and reading orde
   const form = id('post-form');
   const sections = form.querySelectorAll('section');
   assert.deepEqual(sections.map(section => textOf(id(section.getAttribute('aria-labelledby')))),
-    ['Post content', 'Publisher identity', 'Publishing consequences']);
+    ['Post content', 'Publisher identity', 'Before you publish']);
   // The consequences are the last thing read before Publish post (#3249): no
   // reporting section restating the review stands between them.
   assert.doesNotMatch(textOf(form), /reviews reports|does not immediately remove/);
@@ -62,6 +62,33 @@ test('composer sections preserve visible warnings, associations and reading orde
   assert.ok(stops.indexOf(id('post-body')) < stops.indexOf(id('post-author')));
   assert.ok(stops.indexOf(id('post-author')) < stops.indexOf(id('post-submit')));
   assert.equal(form.querySelectorAll('details').length, 0, 'all policy remains visible without disclosure controls');
+});
+
+// The warning reads as a checklist a publisher can scan top to bottom (#3330):
+// the heading, where the post goes and who reads it, that it is final, the one
+// route to removal, the one instruction, and then the press it all qualifies.
+test('the pre-publish warning reads in order and ends at Publish post', async t => {
+  const page = await loadPage(new URL('../src/social.html', import.meta.url), {});
+  t.after(() => page.restore());
+  mountSocialFeed(page.document, { posts: [], state: 'ready', storage: page.storage });
+  const id = name => page.document.querySelector(`#${name}`);
+  id('post-compose-open').click();
+  const text = textOf(id('post-form'));
+  const steps = [
+    'Before you publish',
+    'Publishing stores this post on the Wawalu team’s server. Anyone can read a published post, on any device or browser.',
+    'cannot be edited or deleted by the person who published it.',
+    'select Report post on it and choose “Mistaken or posted in error”.',
+    'Do not include customer or production data.',
+    'Publish post',
+  ];
+  let from = 0;
+  for (const step of steps) {
+    const at = text.indexOf(step, from);
+    assert.ok(at >= 0, `the warning lost or reordered: ${step}`);
+    from = at + step.length;
+  }
+  assert.doesNotMatch(textOf(id('post-storage-scope')), /in this browser/);
 });
 
 
