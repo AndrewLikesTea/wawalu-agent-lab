@@ -83,8 +83,9 @@ const precedes = (document, id) => {
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 test("the over-length sentence states the typed length, the overshoot, and the limit", () => {
-  assert.equal(overLengthPostMessage(312), "Your post is 312 characters — 32 over the 280 limit.");
-  assert.equal(overLengthPostMessage(281), "Your post is 281 characters — 1 over the 280 limit.");
+  // …and what to do about it (#3332): a count alone leaves the next step implied.
+  assert.equal(overLengthPostMessage(312), "Your post is 312 characters — 32 over the 280 limit. Shorten it to publish.");
+  assert.equal(overLengthPostMessage(281), "Your post is 281 characters — 1 over the 280 limit. Shorten it to publish.");
   // Self-describing with the field label taken away: it opens with the field's
   // own words, so it is a whole sentence wherever it is read.
   assert.match(overLengthPostMessage(312), /^Your post is /);
@@ -100,7 +101,7 @@ test("an over-length post is named beside the field, and publishes nothing", asy
 
   const error = harness.document.querySelector(`#${POST_BODY_ERROR_ID}`);
   assert.equal(error.hidden, false);
-  assert.equal(textOf(error), "⚠Your post is 312 characters — 32 over the 280 limit.");
+  assert.equal(textOf(error), "⚠Your post is 312 characters — 32 over the 280 limit. Shorten it to publish.");
   // The submit summary announces; focus reads this associated field error.
   assert.equal(error.getAttribute("role"), null);
   // Marked on the control it blocks, and bound to it — with the field's own
@@ -175,6 +176,28 @@ test("an empty image description is answered at its own field, and focus goes to
   type(harness.document.querySelector("#post-image-alt"), "A card wrapped in a blue focus ring.");
   assert.equal(error.hidden, true);
   assert.equal(harness.document.querySelector("#post-image-alt").getAttribute("aria-invalid"), null);
+});
+
+test("a refused publish keeps the draft and its image, and leaves the media status silent", async (t) => {
+  const { document, feed, published } = await composer(t, { attached: true });
+  type(document.querySelector("#post-body"), "o".repeat(MAX_POST_LENGTH + 12));
+  publish(document);
+  await settle();
+  assert.equal(published.length, 0);
+  assert.equal(document.activeElement?.id, "post-body");
+  assert.equal(feed.composer.isOpen, true, "the refusal closed the composer");
+  assert.equal(document.querySelector("#post-body").value.length, MAX_POST_LENGTH + 12);
+  assert.equal(document.querySelector("#compose-media").hidden, false, "the attached image was dropped");
+  assert.equal(textOf(document.querySelector("#post-media-status")), "");
+  assert.match(textOf(document.querySelector("#post-error-summary")), /12 over the 280 limit\. Shorten it to publish\./);
+});
+
+test("the character counter wraps instead of clipping at 390px or 200% zoom", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+  const rule = css.match(/\.counter-row\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(rule, /flex-wrap:\s*wrap/);
+  assert.doesNotMatch(rule, /(^|;)\s*(min-)?width:/);
 });
 
 test("every refusal slot follows its own field and ships empty", async (t) => {
