@@ -268,7 +268,8 @@ test("decision list exposes semantic loading, empty, and error states", async ()
   assert.match(source, /"Record the title, context, owner, and status/);
   assert.match(source, /\["No records match your filters", "No decision or release matches/);
   assert.match(source, /"Couldn’t load your history"/);
-  assert.match(page, /id="exit-decision-recorder" type="button">Back to decision history<\/button>/);
+  assert.match(page, /id="exit-decision-recorder" type="button">Go to the Decision log<\/button>/);
+  assert.doesNotMatch(page, /Back to decision history/);
   assert.match(page, /id="decisions-title" tabindex="-1"/);
 });
 
