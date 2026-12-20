@@ -97,6 +97,12 @@ test("the storage distinction says browser-local records and public durable post
 
   const [local, published] = STORAGE_DISTINCTION;
   assert.match(local, /stay in this browser/);
+  // #3333: the browser-only promise names its one exception by the archive
+  // button's own label, and says the JSON download sends nothing.
+  const archive = textOf(document.getElementById("download-shiplog-archive"));
+  assert.equal(archive, "Download complete Shiplog archive");
+  assert.ok(local.includes(`The one exception is “${archive}”, which sends those records to the Shiplog server`));
+  assert.ok(local.includes(`“${textOf(document.getElementById("export-shiplog"))}” builds its file in this browser and sends nothing.`));
   assert.match(published, /public posts API/);
   assert.match(published, /anyone who visits Shiplog can read it/);
   assert.match(published, /cannot be edited or deleted after publishing/);
