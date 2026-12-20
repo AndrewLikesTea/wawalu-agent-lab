@@ -211,7 +211,7 @@ test("composer contains complete images at desktop and 390px and keeps Tab in th
       assert.equal(await page.locator('#post-body').inputValue(), 'P'.repeat(280));
       assert.equal(await page.locator('#post-image-alt').inputValue(), 'D'.repeat(200));
       assert.equal(await page.locator('#post-author').inputValue(), 'N'.repeat(60));
-      await page.getByRole('button', { name: 'Close', exact: true }).click();
+      await page.getByRole('button', { name: 'Close composer', exact: true }).click();
       assert.equal(await page.locator('#post-compose-open').evaluate(el => el === document.activeElement), true);
       // The empty-feed invitation is a distinct trigger, including mouse clicks.
       const other = page.locator('#feed-state button').filter({ hasText: 'Write a post' });
