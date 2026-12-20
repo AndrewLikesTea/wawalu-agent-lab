@@ -28,6 +28,7 @@
 // and see the note on CAPTURED for what it is willing to claim.
 
 import { createFollowUpConfirmation } from "./follow-up-confirmation.js";
+import { FOLLOW_UP_PROFILE, NOT_PROVIDED } from "./follow-up-profile.js";
 import {
   CONTACT_COPY, describeWith, emailFieldError, FOLLOW_UP_INTENTS, FOLLOW_UP_PRIVACY, FOLLOW_UP_PRIVACY_WITH_NAME, FOLLOW_UP_PRIVACY_WITH_MESSAGE,
   FOLLOW_UP_REPLY, FOLLOW_UP_USE, knownNotSent, looksLikeEmail, MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH,
@@ -487,10 +488,40 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
     });
   }
   showNoteGuidance(intents.find((radio) => radio.checked)?.value);
+  const doc = form.ownerDocument;
+  const profile = intentGroup ? FOLLOW_UP_PROFILE.map(([key, label, choices]) => {
+    const field = doc.createElement("div");
+    field.className = "site-footer-field";
+    const caption = doc.createElement("label");
+    caption.setAttribute("for", `site-footer-${key}`);
+    const optional = doc.createElement("span");
+    optional.className = "label-optional";
+    optional.textContent = "(optional)";
+    caption.append(`${label} `, optional);
+    const select = doc.createElement("select");
+    select.id = `site-footer-${key}`;
+    select.setAttribute("name", key);
+    for (const [value, text] of [["", "Choose…"], ...Object.entries(choices)]) {
+      const option = doc.createElement("option");
+      option.setAttribute("value", value);
+      option.textContent = text;
+      select.append(option);
+    }
+    field.append(caption, select);
+    form.insertBefore(field, fieldError);
+    return { key, label, choices, field, select };
+  }) : [];
+  const showProfile = () => {
+    const on = Boolean(email.value.trim()) && !subjects.find((radio) => radio.checked)?.value;
+    for (const { field, select } of profile) select.disabled = field.hidden = !on;
+  };
+  showProfile();
+  email.addEventListener("input", showProfile);
   for (const radio of subjects) {
     radio.addEventListener("change", () => {
       setIntentError(null);
       intentGroup.disabled = Boolean(radio.value);
+      showProfile();
     });
   }
 
@@ -540,6 +571,7 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       setIntentError(null);
       if (intentGroup) intentGroup.disabled = Boolean(subjects.find((radio) => radio.checked)?.value);
       showNoteGuidance(intents.find((radio) => radio.checked)?.value);
+      showProfile();
       overLimit();
     },
   });
@@ -642,6 +674,11 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       // request this form sent before it existed.
       const note = form.elements.message?.value.trim() || null;
       const who = Object.fromEntries(IDENTITY_FIELDS.map(([key]) => [key, form.elements[key]?.value.trim()]).filter(([, value]) => value));
+      const asked = tool ? [] : profile.map(({ key, label, choices, select }) => {
+        const value = Object.hasOwn(choices, select.value) ? select.value : "";
+        if (value) who[key] = value;
+        return `${label}: ${value ? choices[value] : NOT_PROVIDED}.`;
+      });
       const body = await postLeadEmail(request, email.value, form.dataset.followUpType || "follow_up", CONTACT_COPY, tool || topic, note,
         chosen?.value ?? null, who);
       form.dataset.requestState = "success";
@@ -652,7 +689,8 @@ export function initSiteFooter(root = document, request = (...args) => globalThi
       // gone before the `finally` below could bring it back. The intent named is
       // the endpoint's stored one, or Home's explicitly local choice captured before sending.
       confirmation.show(address, topic, Boolean(note), body.intent ? FOLLOW_UP_INTENTS[body.intent] : FOLLOW_UP_INTENTS[localIntent] || "",
-        subjects.length ? tool || "Shiplog" : "", body.created, !body.intent && Boolean(localIntent));
+        subjects.length ? tool || "Shiplog" : "", body.created, !body.intent && Boolean(localIntent),
+        asked);
     } catch (error) {
       // Copy this repository owns, never a string an intermediary supplied, and
       // never a claim that the address was lost when that is not known.

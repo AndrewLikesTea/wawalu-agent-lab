@@ -1,3 +1,4 @@
+import { FOLLOW_UP_PROFILE } from "./follow-up-profile.js";
 import { isFollowUpIntent, MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH } from "./lead-capture.js";
 
 export { MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH };
@@ -6,6 +7,13 @@ export { MAX_FOLLOW_UP_MESSAGE_LENGTH, MAX_FOLLOW_UP_NAME_LENGTH };
  * send them: they are the footer form's, and no purpose is refused for them.
  */
 export const FOLLOW_UP_IDENTITY_KEYS = Object.freeze(["name", "organization"]);
+/**
+ * The two optional Shiplog answers (#3328, migration 0016), keyed exactly as
+ * the footer's selects send them. Only a Shiplog request on a form that asks
+ * an intent may carry them; a value outside FOLLOW_UP_PROFILE is refused, and
+ * an absent one is stored as NULL.
+ */
+export const FOLLOW_UP_PROFILE_KEYS = Object.freeze(FOLLOW_UP_PROFILE.map(([key]) => key));
 export const MAX_EMAIL_LENGTH = 254;
 /**
  * The request types whose form offers a free-text message, and therefore the
@@ -154,17 +162,20 @@ function json(body, status, requestId, headers = {}) {
 // purpose has exactly one topic, so rewriting it changes nothing.
 //
 // `identity` is `{ name, organization }`, each a trimmed string or null. Like the
-// message, a repeat request keeps the first row's.
+// message, a repeat request keeps the first row's. It also carries the
+// FOLLOW_UP_PROFILE_KEYS answers; a repeat request overwrites only those given.
 export function createMemoryLeadStore() {
   const submissions = new Map();
   return {
     async capture(email, purpose, createdAt = null, topic = null, message = null, intent = null, identity = {}) {
       const key = `${purpose}:${email}`;
       const created = !submissions.has(key);
+      const answers = Object.fromEntries(FOLLOW_UP_PROFILE_KEYS.filter((k) => identity[k] != null).map((k) => [k, identity[k]]));
       if (created) {
-        submissions.set(key, { topic, message, intent, name: identity.name ?? null, organization: identity.organization ?? null });
+        submissions.set(key, { topic, message, intent, name: identity.name ?? null, organization: identity.organization ?? null,
+          team_size: null, evaluation_timeframe: null, ...answers });
       }
-      else if (FOLLOW_UP_INTENT_PURPOSES.includes(purpose)) Object.assign(submissions.get(key), { topic, intent });
+      else if (FOLLOW_UP_INTENT_PURPOSES.includes(purpose)) Object.assign(submissions.get(key), { topic, intent, ...answers });
       return { created, intent: submissions.get(key).intent };
     },
     has: (email, purpose = "field_notes") => submissions.has(`${purpose}:${email}`),
@@ -205,11 +216,15 @@ export function createMemoryLeadStore() {
  * The same holds for migration 0015: `name` and `organization` are named in the
  * insert only when the visitor gave them, so a request with both left blank
  * writes exactly the statement it wrote before those columns existed.
+ *
+ * Migration 0016's `team_size` and `evaluation_timeframe` follow the same rule,
+ * and a repeat Shiplog request overwrites whichever of the two it gives.
  */
 export function createD1LeadStore(db) {
   return {
     async capture(email, purpose, createdAt, topic = null, message = null, intent = null, identity = {}) {
-      const given = FOLLOW_UP_IDENTITY_KEYS.filter((key) => identity[key] != null);
+      const given = [...FOLLOW_UP_IDENTITY_KEYS, ...FOLLOW_UP_PROFILE_KEYS].filter((key) => identity[key] != null);
+      const updated = FOLLOW_UP_PROFILE_KEYS.filter((key) => identity[key] != null).map((key) => `, ${key} = excluded.${key}`).join("");
       const columns = ["email", "purpose", "created_at", "topic", "message", ...given];
       const values = [email, purpose, createdAt, topic, message, ...given.map((key) => identity[key])];
       const insert = (extra = []) => `INSERT INTO lead_submissions (${[...columns, ...extra].join(", ")})`
@@ -221,7 +236,7 @@ export function createD1LeadStore(db) {
       const [existing, written] = await db.batch([
         db.prepare("SELECT 1 AS found FROM lead_submissions WHERE email = ? AND purpose = ?").bind(email, purpose),
         db.prepare(
-          `${insert(["intent"])} ON CONFLICT (email, purpose) DO UPDATE SET intent = excluded.intent, topic = excluded.topic RETURNING intent`,
+          `${insert(["intent"])} ON CONFLICT (email, purpose) DO UPDATE SET intent = excluded.intent, topic = excluded.topic${updated} RETURNING intent`,
         ).bind(...values, intent),
       ]);
       return { created: (existing.results ?? []).length === 0, intent: written.results?.[0]?.intent ?? null };
@@ -263,7 +278,7 @@ export async function handleLeadRequest(request, {
   const allowedKeys = [
     ...expectedKeys,
     ...(isObject && FOLLOW_UP_MESSAGE_PURPOSES.includes(input.purpose) ? ["message"] : []),
-    ...(asksIntent ? ["intent"] : []),
+    ...(asksIntent ? ["intent", ...FOLLOW_UP_PROFILE_KEYS] : []),
     ...FOLLOW_UP_IDENTITY_KEYS,
   ];
   if (!isObject || !keys.every((key) => allowedKeys.includes(key)) || !expectedKeys.every((key) => keys.includes(key))) {
@@ -306,6 +321,15 @@ export async function handleLeadRequest(request, {
     const { value, invalid } = normalizeFollowUpIdentity(input[key]);
     if (invalid) {
       return json({ error: { code: "invalid_request", message: `Name and organization must each be ${MAX_FOLLOW_UP_NAME_LENGTH} characters or fewer.`, request_id: requestId } }, 400, requestId);
+    }
+    identity[key] = value;
+  }
+  // The selects offer only these choices, so anything else is a request the
+  // shipped form cannot make: `invalid_request` again, and missing is NULL.
+  for (const [key, , choices] of FOLLOW_UP_PROFILE) {
+    const value = input[key] ?? null;
+    if (value !== null && !(typeof value === "string" && Object.hasOwn(choices, value))) {
+      return json({ error: { code: "invalid_request", message: "Team size and evaluation timeframe must be one of the listed choices.", request_id: requestId } }, 400, requestId);
     }
     identity[key] = value;
   }

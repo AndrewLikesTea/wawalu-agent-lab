@@ -45,8 +45,10 @@ export function createFollowUpConfirmation({ form, status, submit, email, replyG
   intent.className = topic.className;
   const subject = document.createElement("strong");
   subject.className = topic.className;
+  const profile = document.createElement("strong");
+  profile.className = topic.className;
   const explanation = document.createElement("span");
-  detail.append(subject, topic, intent, explanation);
+  detail.append(subject, topic, intent, profile, explanation);
 
   const again = document.createElement("button");
   again.className = `${base}-confirmation-again`;
@@ -117,7 +119,7 @@ export function createFollowUpConfirmation({ form, status, submit, email, replyG
 
   let sent = false;
 
-  function show(value, submittedTopic = "", messageProvided = false, storedIntent = "", asked = "", created = true, discussionIsLocal = false) {
+  function show(value, submittedTopic = "", messageProvided = false, storedIntent = "", asked = "", created = true, discussionIsLocal = false, answers = []) {
     revision += 1;
     copying = false;
     feedback.textContent = "";
@@ -128,12 +130,13 @@ export function createFollowUpConfirmation({ form, status, submit, email, replyG
     subject.textContent = asked ? `${SUBJECT_LEAD}${asked}. ` : "";
     topic.textContent = submittedTopic ? `${TOPIC_LEAD}${submittedTopic}. ` : "";
     intent.textContent = storedIntent ? `${INTENT_LEAD}${storedIntent}${discussionIsLocal ? " (not sent with this request)" : ""}. ` : "";
+    profile.textContent = answers.map((line) => `${line} `).join("");
     explanation.textContent = (storedIntent && !discussionIsLocal) || asked
       ? (messageProvided ? CONFIRMATION_INTENT_MESSAGE_DETAIL : CONFIRMATION_INTENT_DETAIL)
       : messageProvided ? CONFIRMATION_MESSAGE_DETAIL : CONFIRMATION_DETAIL;
     if (!created && messageProvided) explanation.textContent = REPEAT_NOTE_DETAIL;
     receipt = ["Request received.", `Submitted work email: ${address.textContent}`,
-      subject.textContent.trim(), topic.textContent.trim(), intent.textContent.trim(),
+      subject.textContent.trim(), topic.textContent.trim(), intent.textContent.trim(), ...answers,
       reply.textContent].filter(Boolean).join("\n");
     if (!region.parentNode) form.parentNode.insertBefore(region, form);
     form.hidden = true;
