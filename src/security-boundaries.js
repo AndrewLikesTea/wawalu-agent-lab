@@ -47,8 +47,12 @@ export const DEMO_BOUNDARIES = Object.freeze([
 // local nor private, and this copy may never imply that it is. The second
 // sentence is the consequence the Social composer already states beside its
 // own publish control, said again where a buyer is reading about boundaries.
+// #3333: the records sentence also names its one server path. "Download JSON"
+// is a Blob built in src/shiplog-export.js with no request; "Download complete
+// Shiplog archive" POSTs the records to /api/shiplog-archive, a stateless
+// function with no database binding (functions/api/shiplog-archive.js).
 export const STORAGE_DISTINCTION = Object.freeze([
-  "Decisions and releases you record here stay in this browser. Recording one sends it nowhere, no account holds it, and clearing this browser’s storage removes it.",
+  "Decisions and releases you record here stay in this browser. Recording one sends it nowhere, no account holds it, and clearing this browser’s storage removes it. “Download JSON” builds its file in this browser and sends nothing. “Download complete Shiplog archive” is the one exception: it sends those records to the Shiplog server to build the file, and the server does not retain them.",
   "Posts published through Social are the opposite, on purpose: a published post is sent to this site’s public posts API and kept there, and anyone who visits Shiplog can read it, its image, and the display name it was published with. A published post is not private, is not browser-only, and cannot be edited or deleted after publishing.",
 ]);
 

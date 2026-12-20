@@ -114,6 +114,30 @@ test("the storage distinction says browser-local records and public durable post
   assert.doesNotMatch(local, /Social|post/i);
 });
 
+// #3333: "stay in this browser" was true of recording and silent about the
+// archive, which sends every record to the server. The records sentence names
+// both download controls, character for character, and which one leaves.
+test("the records sentence names the JSON export as local and the complete archive as the server path", async () => {
+  const [local] = STORAGE_DISTINCTION;
+  assert.match(local, /“Download JSON” builds its file in this browser and sends nothing\./);
+  assert.match(local, /“Download complete Shiplog archive” is the one exception: it sends those records to the Shiplog server to build the file, and the server does not retain them\./);
+  const document = parseHtml(await read());
+  // The quoted names are the live controls on this page.
+  assert.equal(textOf(document.getElementById("export-shiplog")), "Download JSON");
+  assert.equal(textOf(document.getElementById("download-shiplog-archive")), "Download complete Shiplog archive");
+  assert.equal(SECURITY_BOUNDARY_TEXT.split("\n\n")[3], local, "the copied text carries the same sentence");
+  // And the claims are true of the code: the export makes no request, the
+  // archive endpoint is the one the archive control calls, and it is stateless.
+  const source = (path) => readFile(new URL(path, import.meta.url), "utf8");
+  assert.doesNotMatch(await source("../src/shiplog-export.js"), /\bfetch\(|sendBeacon|XMLHttpRequest/);
+  assert.match(await source("../src/shiplog-archive-page.js"), /send\("\/api\/shiplog-archive"/);
+  // The function reads only the request: no env, so no binding to keep anything in.
+  assert.match(await source("../functions/api/shiplog-archive.js"), /onRequest = \(\{ request \}\) => handleArchiveRequest\(request\)/);
+  // The email-only follow-up route beside the hero is untouched.
+  assert.equal(textOf(document.getElementById("hero-security-inquiry")), "Ask about Shiplog security or data handling");
+  assert.equal(document.getElementById("hero-security-inquiry").getAttribute("href"), "#site-footer-form");
+});
+
 test("both evidence links render, labelled as independently inspectable", async () => {
   const document = parseHtml(await read());
   const block = section(document);
