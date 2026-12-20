@@ -632,6 +632,20 @@ test("Tab from the recorder's last control reaches the next step", async (t) => 
   assert.equal(page.document.querySelectorAll('[tabindex="1"]').length, 0);
 });
 
+test("the recorder's exit names the Decision log and lands there (#3331)", async (t) => {
+  const page = await openHistory(t);
+  const exit = page.document.querySelector("#decision-form").querySelector("#exit-decision-recorder");
+  assert.equal(textOf(exit), "Go to the Decision log");
+  assert.doesNotMatch(textOf(byId(page, "decision-record-release")), /Decision log/,
+    "the exit and the Releases step stay distinct");
+  exit.click();
+  assert.equal(focusedId(page), "decisions-title");
+  let panel = page.document.activeElement;
+  while (panel && panel.getAttribute?.("aria-labelledby") !== "record-history-title") panel = panel.parentNode;
+  assert.ok(panel, "focus lands inside the Decision log panel");
+  assert.equal(textOf(byId(page, "record-history-title")), "Decision log");
+});
+
 test("a failed save, a refusal, or the next edit never leaves the next step standing", async (t) => {
   const page = await openHistory(t);
 
