@@ -22,7 +22,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 // the field in src/post-report.js, so the answer a reader gets here is the
 // answer the form gives. src/social.html ships the assembled paragraph, and
 // tests/post-page-flow.test.js reads the two back against each other.
-const REPORT_DISCLOSURE_SUMMARY = "How reporting works";
+const REPORT_DISCLOSURE_SUMMARY = "How to report a post";
 // Since #2932 the body is Social's steps as a numbered list, then the email
 // note and the outcome as their own paragraphs, the way Social lays them out.
 const REPORT_DISCLOSURE_PARAGRAPHS = [

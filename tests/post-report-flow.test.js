@@ -171,7 +171,7 @@ test("Social: the reporting route sits outside the composer and points at the ex
   const route = id("post-report-route");
   // Only the link (#3249): the sentence before it restated the explanation's
   // first step and its review, so the process was said twice.
-  assert.equal(textOf(route), "How reporting works");
+  assert.equal(textOf(route), "How to report a post");
   const links = route.querySelectorAll("a");
   assert.equal(links.length, 1);
   assert.equal(links[0].getAttribute("href"), "#post-report-about");
@@ -194,7 +194,7 @@ test("Social: the reporting route sits outside the composer and points at the ex
   // Since #3096 the explanation's heading carries the link's words, so the
   // phrase is read exactly twice: the link and the heading it lands on.
   const main = textOf(id("main-content")).split(textOf(id("post-report-panel"))).join(" ");
-  assert.equal(main.split("How reporting works").length - 1, 2, "Social says \"How reporting works\" other than on its link and its heading");
+  assert.equal(main.split("How to report a post").length - 1, 2, "Social says \"How to report a post\" other than on its link and its heading");
   assert.equal(main.split("The post stays up unless the team decides").length - 1, 1, "Social explains what a report leads to other than exactly once");
   // And the form's fields are described in that one place and nowhere else on
   // the painted page: the composer's terms point at the control, they do not
@@ -217,7 +217,7 @@ test("Social: reporting a post is a headed list of steps, then what happens afte
   const region = id("post-report-about");
   assert.equal(region.getAttribute("aria-labelledby"), "post-report-about-title");
   // The heading is the feed link's words, so the link lands on its own name (#3096).
-  assert.equal(textOf(id("post-report-about-title")), "How reporting works");
+  assert.equal(textOf(id("post-report-about-title")), "How to report a post");
   assert.equal(textOf(id("post-report-route").querySelectorAll("a")[0]), textOf(id("post-report-about-title")));
   assert.equal(id("post-report-about-title").tagName, "H2");
 

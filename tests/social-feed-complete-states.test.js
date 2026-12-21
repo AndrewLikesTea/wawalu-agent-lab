@@ -83,7 +83,7 @@ test("Social transitions exclusively through all states and preserves an open dr
   pressTab(document);
   assert.equal(textOf(document.activeElement), "Clear filters");
   pressTab(document);
-  assert.equal(textOf(document.activeElement), "How reporting works");
+  assert.equal(textOf(document.activeElement), "How to report a post");
   const clear = document.querySelector(".feed-status-action");
   clear.focus();
   pressEnter(document);

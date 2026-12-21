@@ -350,14 +350,14 @@ test("the composer is read after the feed and before the contact route, and adds
     .sort((a, b) => a[1] - b[1]).map(([selector]) => selector);
   assert.deepEqual(named, RENDERED_ORDER, `rendered reading order is ${named.join(" ")}`);
 
-  // The same criterion as text: from "How reporting works" to the sentence it
+  // The same criterion as text: from "How to report a post" to the sentence it
   // links to, no Shiplog demonstration or pilot ask is read (#2883), and every
   // one of the Shiplog asks is read after the feed and the composer — and no
   // text on the page calls the form a "Shiplog follow-up request" (#3231).
   const text = textOf(document);
-  const route = text.indexOf("How reporting works");
+  const route = text.indexOf("How to report a post");
   // The heading repeats the link's words (#3096), so the answer is the second.
-  const answer = text.indexOf("How reporting works", route + 1);
+  const answer = text.indexOf("How to report a post", route + 1);
   assert.ok(route >= 0 && answer > route, "the reporting route or its answer is missing");
   assert.doesNotMatch(text.slice(route, answer), /Shiplog demonstration|Shiplog pilot|Shiplog follow-up request/);
   assert.equal(text.indexOf("Shiplog follow-up request"), -1);
