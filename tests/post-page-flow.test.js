@@ -363,7 +363,7 @@ test("the permalink opens with the post in every state, not with its caveats", a
 // imported rather than typed out, because the form renders the same string
 // beside its email field: a reword there has to reach Social's note and this
 // page's quote of it, or fail here.
-const REPORT_SUMMARY = "How reporting works";
+const REPORT_SUMMARY = "How to report a post";
 // What happens to a report and what it can lead to: the account this page states
 // once, and the bytes every other surface that mentions a report uses.
 //

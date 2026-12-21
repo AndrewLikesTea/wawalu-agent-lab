@@ -27,7 +27,7 @@ export const REPORT_REVIEW_NOTE = "This report goes to the Wawalu team, who revi
 export const REPORT_SENT_NOTE = "Send report sends this post, your reason, your note if you write one, and your email address. Only the Wawalu team sees them; none of it is shown on Social or People.";
 // What the form does with the one personal thing it asks for (#2745). Held in
 // one string and rendered in two places — beside the field here, and inside
-// Social's "How reporting works" note, which src/post-page.js quotes whole —
+// Social's "How to report a post" note, which src/post-page.js quotes whole —
 // so a reader who reads it before pressing Report post and a reader who reads
 // it with the field in front of them read the same bytes.
 //
@@ -45,7 +45,7 @@ export const REPORT_EMAIL_NOTE = "Your email address is required, and the Wawalu
 // How to file a report, one step per control a reader meets, each named as it
 // is drawn: the card's Report post button, the "Reason" radios, the optional
 // "Note for the team", the "Your email address" field and Send report (#2932).
-// Social ships these as its list under "How reporting works"; src/post-page.js
+// Social ships these as its list under "How to report a post"; src/post-page.js
 // draws the same list, and tests/post-page-flow.test.js holds the two together.
 export const REPORT_STEPS = Object.freeze([
   "Select Report post on the post you want reviewed.",
