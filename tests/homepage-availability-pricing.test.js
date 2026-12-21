@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { loadPage, pressEnter, tabSequence, textOf } from "./support/browser.js";
 import { importPageModule } from "./support/page-module.js";
+import { OFFER } from "../src/site-footer.js";
 
 const pageURL = new URL("../src/index.html", import.meta.url);
 const route = "?discussion=availability_pricing#site-footer-panel";
@@ -17,7 +18,9 @@ for (const keyboard of [false, true]) test(`Home availability action selects and
   assert.equal(link.getAttribute("href"), route);
   assert.equal(link.parentNode, document.getElementById("core-demo-link").parentNode);
   assert.ok(tabSequence(document).includes(link));
-  assert.match(textOf(document.getElementById(link.getAttribute("aria-describedby"))), /person.*replies by email, usually within two working days/);
+  const [replyId, termsId] = link.getAttribute("aria-describedby").split(" ");
+  assert.match(textOf(document.getElementById(replyId)), /person.*replies by email, usually within two working days/);
+  assert.equal(termsId, "hero-pricing-terms");
   const email = document.getElementById("site-footer-email");
   email.value = "reader@example.com";
   link.focus();
@@ -66,6 +69,33 @@ test("the action names no price, date or promise", async () => {
   const hero = html.slice(html.indexOf('class="hero-actions"'), html.indexOf('id="hero-demonstration-reply"'));
   assert.match(hero, />Ask about availability or pricing</);
   assert.doesNotMatch(hero.replace(/<[^>]*>/g, " "), /[$€£¥]|\d|free|guarantee/i);
+});
+
+// #3351: before a buyer asks, the row says how buying works, in the footer
+// OFFER's exact first sentence, right after the reply-time line it relies on.
+test("the pricing action states the buying terms beside the reply time, as plain text", async (t) => {
+  const page = await loadPage(pageURL);
+  t.after(page.restore);
+  const { document } = page;
+  const link = document.getElementById("hero-availability-pricing");
+  const reply = document.getElementById("hero-demonstration-reply");
+  const terms = document.getElementById("hero-pricing-terms");
+  assert.equal(document.querySelectorAll("#hero-pricing-terms").length, 1);
+  assert.equal(terms.parentNode, link.parentNode);
+  const row = link.parentNode.childElements.filter((node) => node.getAttribute?.("id"));
+  const at = (node) => row.indexOf(node);
+  assert.equal(at(reply), at(link) + 1, "the reply time sits right after the pricing action");
+  assert.equal(at(terms), at(reply) + 1, "the terms sit right after the reply time");
+  const text = textOf(terms);
+  assert.ok(text.startsWith(OFFER.split(". ")[0]), "reuse the footer's signup and price wording");
+  assert.match(text, /no self-serve signup and no published price/);
+  assert.match(text, /Wawalu team answers availability and pricing through the follow-up request/);
+  assert.match(textOf(reply), /^A person on the Wawalu team replies by email, usually within two working days\.$/);
+  assert.doesNotMatch(text, /[$€£¥]|\d|free|guarantee|limited|only a few|today|customers?\b/i);
+  assert.equal(terms.getAttribute("class"), "hint");
+  assert.equal(terms.getAttribute("tabindex"), null);
+  assert.equal(terms.querySelectorAll("a").length + terms.querySelectorAll("button").length, 0);
+  assert.equal(tabSequence(document).filter((node) => node === terms).length, 0);
 });
 
 test("without scripts the native link still targets the visible follow-up form", async (t) => {
