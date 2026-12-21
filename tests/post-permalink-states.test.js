@@ -1665,14 +1665,16 @@ test("the painted page tells a cold visitor what Social is, once, and no longer 
 
 // Both feeds explain opening a post and sharing its link. People names
 // "a link you can share"; Social now names the copy control in a separate step.
-// The destination still explains that its address is the post's link.
+// The destination tells the reader what to do: copy this page's address to
+// share the post (#3352 — it used to only describe the address as shareable).
 //
 // Standing copy — no code in src/post-page.js writes this paragraph — which is
 // how it holds through a fetch that empties #post-detail and repaints the page
 // around it. Asserted in the painted page per state rather than inferred from
 // the markup, because "nothing rewrites it" is the claim being tested.
 const SHARED_PHRASE = "a link you can share";
-const ADDRESS_NOTE = `This page’s address opens this one post, so it is ${SHARED_PHRASE}.`;
+const ADDRESS_NOTE = "To share this post, copy this page’s address.";
+const RETIRED_ADDRESS_NOTE = `This page’s address opens this one post, so it is ${SHARED_PHRASE}.`;
 const FEED_PROMISE = "Select Open post to see a post on its own page, with a link you can share.";
 
 // What the note may never do: name a control. The copy button is drawn on the
@@ -1686,26 +1688,32 @@ function assertAddressNoteStands(document, where) {
   assert.equal(textOf(main.querySelector("#post-address")), ADDRESS_NOTE,
     `${where}: the page stopped naming the link the feeds promised`);
   assert.equal(times(text, ADDRESS_NOTE), 1, `${where}: the note is said ${times(text, ADDRESS_NOTE)} times`);
-  assert.equal(times(text, SHARED_PHRASE), 1,
-    `${where}: the phrase the feeds use is on the page ${times(text, SHARED_PHRASE)} times`);
+  assert.equal(times(text, RETIRED_ADDRESS_NOTE), 0, `${where}: the descriptive note this instruction replaced is back`);
+  assert.equal(times(text, "To share this post"), 1,
+    `${where}: the sharing instruction is said ${times(text, "To share this post")} times`);
 
   // Outside the region every render empties — asserted as a boolean, never as a
   // node compared against null.
   assert.equal(Boolean(main.querySelector("#post-address").closest("#post-detail")), false,
     `${where}: the note sits inside the region the fetch replaces`);
-  assert.equal(textOf(document.querySelector("#post-detail")).includes(SHARED_PHRASE), false,
-    `${where}: the panel says the phrase the standing note owns`);
+  assert.equal(textOf(document.querySelector("#post-detail")).includes("To share this post"), false,
+    `${where}: the panel says the instruction the standing note owns`);
 
   // And it reads after the post and after the routes out: a reader gets what the
-  // link promised before they are told what the link is.
+  // link promised before they are told what the link is. It reads before the
+  // longer provenance guidance, so the short instruction is not buried under it.
   const flow = main.querySelectorAll("h1,p,a,#post-detail");
   const detail = flow.findIndex((node) => node.id === "post-detail");
   const note = flow.findIndex((node) => node.id === "post-address");
   const social = flow.findIndex((node) => node.id === "post-back");
-  assert.ok(detail >= 0 && note >= 0 && social >= 0,
-    `${where}: the post region, the note or the feed route left the page's content`);
+  const provenance = flow.findIndex((node) => node.id === "post-provenance");
+  assert.ok(detail >= 0 && note >= 0 && social >= 0 && provenance >= 0,
+    `${where}: the post region, the note, the feed route or the provenance guidance left the page's content`);
   assert.ok(detail < social && social < note,
     `${where}: the note must read after the post and after the routes out`);
+  assert.ok(note < provenance, `${where}: the sharing instruction must read before the provenance guidance`);
+  assert.ok(text.indexOf(ADDRESS_NOTE) < text.indexOf(textOf(main.querySelector("#post-provenance"))),
+    `${where}: the rendered text puts the provenance guidance ahead of the sharing instruction`);
 }
 
 test("the post page explains the link both feeds promise", async () => {
@@ -1723,8 +1731,11 @@ test("the post page explains the link both feeds promise", async () => {
   assert.ok(ADDRESS_NOTE.split(/\s+/).length <= 25, "the note stays at 25 words or fewer");
   assert.doesNotMatch(ADDRESS_NOTE, NAMES_A_CONTROL, "the note names a control this page does not always draw");
 
-  // It is the address that is the link, not a thing the reader must go and find.
-  assert.match(ADDRESS_NOTE, /This page’s address/);
+  // A direct instruction about the post, and the address is what it tells the
+  // reader to copy — not a thing the reader must go and find.
+  assert.match(ADDRESS_NOTE, /^To share this post, copy this page’s address\.$/);
+  assert.doesNotMatch(ADDRESS_NOTE, /\b(entry|item|record)\b/i, "the note calls the post something else");
+  assert.equal(html.includes(RETIRED_ADDRESS_NOTE), false, "the descriptive note this instruction replaced still ships");
 
   // Placed under the post, outside the region the lookup empties.
   const at = (needle) => html.indexOf(needle);
@@ -1742,7 +1753,6 @@ test("the post page explains the link both feeds promise", async () => {
     assert.equal(times(source, promise), 1, `src/${file} no longer explains opening and sharing exactly once`);
   }
   assert.ok(FEED_PROMISE.includes(SHARED_PHRASE), "the phrase the feeds promise was reworded");
-  assert.ok(ADDRESS_NOTE.includes(SHARED_PHRASE), "the note stopped borrowing the feeds' phrase word for word");
   assert.equal(html.includes(FEED_PROMISE), false, "the permalink restates the feeds' instruction instead of answering it");
 });
 
