@@ -45,7 +45,7 @@ test("homepage presents the promise, demo and proof before evaluation material",
   }
   const hero = doc.getElementById("top");
   assert.deepEqual(hero.querySelectorAll("a").map((a) => a.getAttribute("href")),
-    ["#site-footer-form", "#decision-form-title", "/release.html?id=demo-r-1-3-0&example=1", "/releases.html#repository-proof", "#site-footer-form", "?discussion=availability_pricing#site-footer-panel"]);
+    ["#site-footer-form", "#decision-form-title", "/release.html?id=demo-r-1-3-0&example=1", "/releases.html#repository-proof", "#site-footer-form", "?discussion=availability_pricing#site-footer-panel", "#shiplog-pilot-scorecard", "#site-footer-panel"]);
 
   const sections = doc.getElementById("main-content").children.filter((node) => node.tagName === "SECTION");
   assert.deepEqual(sections.slice(0, 5).map((node) => node.id),
@@ -429,4 +429,34 @@ test("repository proof quotes the decision's why and alternatives from its recor
   record.focus();
   pressEnter(doc);
   assert.deepEqual(doc.navigations, [`/decision.html?id=${decision.id}`]);
+});
+
+test("Home explains the pilot beside the opening actions and links its existing paths", async (t) => {
+  const page = await loadPage(file("index.html"));
+  t.after(page.restore);
+  const doc = page.document;
+  const explanation = doc.getElementById("hero-pilot-evaluation");
+  const hero = doc.getElementById("top");
+  const children = hero.childElements;
+  assert.ok(children[children.indexOf(hero.querySelector(".hero-actions")) + 1] === explanation);
+  const paragraphs = explanation.querySelectorAll("p");
+  assert.equal(textOf(paragraphs[0]), "A Shiplog pilot evaluates this workflow: record a decision, link it to a release, then review or export the resulting history. This build stores records in your browser and transfers them by file.");
+  assert.equal(textOf(paragraphs[1]), "Check whether decision context is complete enough to explain the choice, and whether reviewers can trace a release back to its decisions. Record your observations in the Blank pilot scorecard. To ask about a pilot, Discuss a Shiplog pilot.");
+  for (const [id, label, destination] of [
+    ["hero-pilot-scorecard", "Blank pilot scorecard", "#shiplog-pilot-scorecard"],
+    ["hero-pilot-follow-up", "Discuss a Shiplog pilot", "#site-footer-panel"],
+  ]) {
+    const link = doc.getElementById(id);
+    assert.ok(link.closest("#hero-pilot-evaluation") === explanation);
+    assert.equal(textOf(link), label);
+    assert.equal(link.getAttribute("href"), destination);
+    assert.ok(doc.getElementById(destination.slice(1)));
+    assert.ok(tabSequence(doc).includes(link));
+    for (let node = link; node; node = node.parentNode) {
+      assert.equal(node.hidden, false);
+      assert.notEqual(node.tagName, "DETAILS");
+    }
+    link.click();
+    assert.equal(doc.navigations.at(-1), destination, "native links work without scripts");
+  }
 });

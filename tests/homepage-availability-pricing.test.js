@@ -126,3 +126,16 @@ test("replacing a shared pricing topic clears only its URL parameter", async (t)
   assert.equal(window.location.pathname, "/index.html");
   assert.equal(window.location.hash, "#site-footer-panel");
 });
+
+for (const keyboard of [false, true]) test(`Home pilot explanation opens the pilot follow-up (keyboard=${keyboard})`, async (t) => {
+  const page = await loadPage(pageURL);
+  t.after(page.restore);
+  await importPageModule("/homepage-buyer-intent.js");
+  const link = page.document.getElementById("hero-pilot-follow-up");
+  link.focus();
+  if (keyboard) pressEnter(page.document); else link.click();
+  assert.equal(page.document.getElementById("buyer-intent-topic").value, "pilot");
+  assert.equal(textOf(page.document.getElementById("buyer-intent-choice")), "Discussion topic: A pilot evaluation");
+  assert.equal(page.document.activeElement.id, "site-footer-email");
+  assert.equal(page.document.navigations.at(-1), "#site-footer-panel");
+});

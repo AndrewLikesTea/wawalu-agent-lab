@@ -280,7 +280,7 @@ test("the painted front door leads with the promise, then names the log", async 
   const heroStops = sequence.filter((node) => ancestorIds(node).includes("top"));
   const example = hero.querySelector(".hero-actions").querySelectorAll("a")[1];
   assert.match(textOf(example), /complete example release/);
-  assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-repository-proof"), document.getElementById("hero-demonstration"), document.getElementById("hero-availability-pricing")].map((node) => node.id || node.getAttribute("href")));
+  assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-repository-proof"), document.getElementById("hero-demonstration"), document.getElementById("hero-availability-pricing"), document.getElementById("hero-pilot-scorecard"), document.getElementById("hero-pilot-follow-up")].map((node) => node.id || node.getAttribute("href")));
   const demoAt = sequence.indexOf(demo);
   assert.equal(sequence[demoAt - 1].id, "hero-security-inquiry", "the storage inquiry comes immediately before recording");
   assert.ok(ancestorIds(sequence[sequence.indexOf(heroStops.at(-1)) + 1]).includes("record-history"), "the recorder follows the hero actions");
