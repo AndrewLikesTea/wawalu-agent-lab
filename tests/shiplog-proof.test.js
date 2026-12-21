@@ -184,10 +184,11 @@ test("the log's heading, count, search, filters, records and export all come bef
     "release-count",
     "release-search",
     "release-status",
+    // The rows, then the folded advanced filters and export (#3350).
+    "release-list",
     "release-decision",
     "release-decision-status-all",
     "release-export",
-    "release-list",
     "shiplog-proof",
     "shipped-build",
     "deployment-status",
