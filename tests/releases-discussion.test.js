@@ -158,15 +158,14 @@ test('the shipped entry wires the footer and a direct-linked topic independently
 });
 
 for (const keyboard of [false, true]) {
-  test(`introductory demonstration CTA: ${keyboard ? 'Enter' : 'click'} uses the shipped form route`, async (t) => {
+  test(`supporting demonstration CTA: ${keyboard ? 'Enter' : 'click'} uses the shipped form route`, async (t) => {
     const page = await loadPage(new URL('../src/releases.html', import.meta.url));
     t.after(() => page.restore());
     window.Event = DomEvent;
     const { importPageModule } = await import('./support/page-module.js');
     await importPageModule('/releases-discussion-page.js');
     const { document } = page;
-    const hero = document.querySelector('#top');
-    const link = hero.querySelector('#releases-demo-link');
+    const link = document.querySelector('#releases-demo-link');
     assert.equal(link.tagName, 'A');
     assert.equal(textOf(link), 'Request a Shiplog demonstration');
     assert.equal(link.getAttribute('href'), '#site-footer-intent-demo');
@@ -195,10 +194,10 @@ for (const keyboard of [false, true]) {
   });
 }
 
-test('intro CTA keeps the release log next and inherits wrapping and visible keyboard focus', async () => {
+test('supporting CTA follows the release log and inherits wrapping and visible keyboard focus', async () => {
   const html = await readFile(new URL('../src/releases.html', import.meta.url), 'utf8');
   assert.ok(html.indexOf('id="releases-promise"') < html.indexOf('id="releases-demo-link"'));
-  assert.ok(html.indexOf('id="releases-demo-link"') < html.indexOf('id="releases-title"'));
+  assert.ok(html.indexOf('id="release-list"') < html.indexOf('id="releases-demo-link"'));
   assert.ok(html.indexOf('id="releases-title"') < html.indexOf('id="record-release"'));
   const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.match(css, /\.hero-actions\s*\{[^}]*flex-wrap:wrap/);

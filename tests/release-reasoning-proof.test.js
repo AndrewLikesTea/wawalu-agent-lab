@@ -728,8 +728,8 @@ test("the figure stands below the log it describes and does not repeat the examp
     .map((node) => node.getAttribute("id"));
   assert.deepEqual(order, [
     "releases-title",
-    "release-count",
     "release-search",
+    "release-count",
     "shiplog-proof",
     "evaluation-path",
     "reasoning-proof",

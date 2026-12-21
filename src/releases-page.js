@@ -284,6 +284,8 @@ export function initReleasesPage(root = document, storage = localStorage, option
   const listStatus = root.querySelector("#release-list-status");
   const announce = (state) => {
     if (listStatus) renderReleaseListStatus(listStatus, state, { actions: true });
+    const loadingAction = root.querySelector("#release-loading-action");
+    if (loadingAction) loadingAction.hidden = state !== "loading";
   };
   const seed = options.seed ?? {};
   // The strict read, or null when the store refused it.
@@ -486,6 +488,22 @@ export function initReleasesPage(root = document, storage = localStorage, option
       .filter((value) => value !== "all").length;
     if (secondarySummary) secondarySummary.textContent = "More filters and export"
       + (activeSecondary ? ` (${activeSecondary} active)` : "");
+    const activeSummary = root.querySelector("#release-active-filters");
+    if (activeSummary) {
+      const labels = [];
+      if (filters.decisionId !== "all") {
+        const decision = decisions.find((item) => item.id === filters.decisionId);
+        labels.push(`Linked decision: ${decision?.title ?? filters.decisionId}`);
+      }
+      if (filters.decisionStatus !== "all") {
+        const input = decisionStatusInputs.find((item) => item.checked);
+        const label = root.querySelector(`label[for="${input.id}"]`);
+        labels.push(`Status of linked decisions: ${label.textContent}`);
+      }
+      if (filters.unaccepted !== "all") labels.push("Only releases with unaccepted linked decisions: On");
+      activeSummary.textContent = labels.join(" · ");
+      activeSummary.hidden = labels.length === 0;
+    }
     if (unread || logState === "loading") {
       // Nothing is shown, so nothing is counted, exported or followed up.
       shown = [];
@@ -510,6 +528,8 @@ export function initReleasesPage(root = document, storage = localStorage, option
       : releases;
     logState = listed.length === 0 ? "empty" : "ready";
     shown = view.render({ releases: listed, decisions, exampleIds: exampleReleaseIds }, filters);
+    const loadingAction = root.querySelector("#release-loading-action");
+    if (loadingAction) loadingAction.hidden = true;
     if (releaseFilterSearch("", filters) !== sharedSearch) sharedSearch = "";
     showShared(Boolean(sharedSearch && listStatus) && releases.length > 0 && shown.length === 0);
     summaryCopy.update();

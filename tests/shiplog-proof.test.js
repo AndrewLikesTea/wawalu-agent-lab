@@ -181,13 +181,13 @@ test("the log's heading, count, search, filters, records and export all come bef
     .map((node) => node.id);
   assert.deepEqual(order, [
     "releases-title",
-    "release-count",
     "release-search",
     "release-status",
+    "release-count",
+    "release-list",
     "release-decision",
     "release-decision-status-all",
     "release-export",
-    "release-list",
     "shiplog-proof",
     "shipped-build",
     "deployment-status",
@@ -227,8 +227,8 @@ test("tab order reaches the log's controls before the recorder's fields, and add
   const hero = page.document.querySelector(".hero");
   const heroStops = sequence.filter((node) => isWithin(node, hero));
   assert.deepEqual(heroStops.map((node) => node.id),
-    ["record-release-link", "deployment-check-link", "releases-demo-link"],
-    "the hero must retain its routes and offer the demonstration once");
+    ["record-release-link"],
+    "the hero retains the recording route; supporting routes follow the log");
   assert.equal(textOf(heroStops[0]), "Open the form to record a release");
   assert.equal(heroStops[0].getAttribute("href"), "#record-release");
 

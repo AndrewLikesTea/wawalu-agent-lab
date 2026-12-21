@@ -13,7 +13,7 @@ import { STORAGE_KEY } from "../src/app.js";
 import { readReleaseFilters } from "../src/release-filter-url.js";
 import { RELEASE_STORAGE_KEY } from "../src/releases.js";
 import { initReleasesPage } from "../src/releases-page.js";
-import { DomEvent, loadPage, pressEnter, pressSpace, tabSequence, textOf } from "./support/browser.js";
+import { DomEvent, loadPage, pressEnter, pressSpace, pressTab, tabSequence, textOf } from "./support/browser.js";
 
 const RELEASES_PAGE = new URL("../src/releases.html", import.meta.url);
 const NO_SEED = { decisions: [], releases: [] };
@@ -66,8 +66,9 @@ function shown(node) {
   return true;
 }
 
-const LOG_FIRST = ["page-title", "record-release-link", "deployment-check-link", "releases-title", "release-search", "release-status",
-  "release-decision", "release-unaccepted-only", "release-list-status", "release-list", "repository-proof", "shiplog-proof"];
+const LOG_FIRST = ["page-title", "record-release-link", "releases-title", "release-search", "release-status",
+  "release-count", "release-list-status", "release-list", "release-secondary-summary",
+  "release-decision", "release-unaccepted-only", "deployment-check-link", "releases-demo-link", "repository-proof", "shiplog-proof"];
 const BELOW_THE_LOG = ["real-deployment", "evaluation-path", "ask-about-shiplog-actions",
   "release-discussion-actions", "reasoning-proof"];
 
@@ -94,7 +95,7 @@ test("the introduction, log, evidence and recorder follow DOM reading order", as
   }
 });
 
-test("the hero's deployment link targets the existing check and lands focus on it", async (t) => {
+test("the supporting deployment link targets the existing check and lands focus on it", async (t) => {
   const { page } = await openPage(t);
   const link = byId(page, "deployment-check-link");
   assert.equal(textOf(link), "Go to the deployment check");
@@ -208,7 +209,7 @@ test("secondary controls have a named native disclosure below the primary contro
   }
   const ids = documentIds(byId(page, "main-content"));
   assert.ok(ids.indexOf("release-status") < ids.indexOf(summary.id));
-  assert.ok(ids.indexOf(summary.id) < ids.indexOf("release-list"));
+  assert.ok(ids.indexOf("release-list") < ids.indexOf(summary.id));
   summary.focus();
   pressEnter(page.document);
   assert.equal(details.hasAttribute("open"), true);
@@ -232,4 +233,87 @@ test("secondary controls and subordinate proof retain wrapping and visible focus
   assert.match(css, /\.release-secondary \.share-button \{ white-space:normal/);
   assert.match(css, /#repository-proof, #shiplog-proof \{ background:transparent; border:1px solid #d1cfc7/);
   assert.doesNotMatch(css, /[;{]\s*(?:order|grid-area):/);
+});
+
+test("advanced selections survive keyboard operation and closing with a visible explicit summary", async (t) => {
+  const { page } = await openPage(t);
+  const summary = byId(page, "release-secondary-summary");
+  const details = byId(page, "release-secondary");
+  summary.focus();
+  pressSpace(page.document);
+  assert.equal(details.hasAttribute("open"), true);
+  pressTab(page.document);
+  assert.equal(page.document.activeElement.id, "release-decision");
+  const decision = byId(page, "release-decision");
+  decision.value = DECISION.id;
+  decision.dispatchEvent(new DomEvent("change", { bubbles: true }));
+  assert.equal(page.document.activeElement.id, decision.id);
+  pressTab(page.document);
+  assert.equal(page.document.activeElement.id, "release-decision-status-all");
+  const status = byId(page, "release-decision-status-accepted");
+  status.focus();
+  pressSpace(page.document);
+  assert.equal(status.checked, true);
+  assert.equal(page.document.activeElement.id, status.id);
+  const unaccepted = byId(page, "release-unaccepted-only");
+  unaccepted.focus();
+  pressSpace(page.document);
+  assert.equal(unaccepted.checked, true);
+  // Reverse traversal reaches the disclosure through its controls.
+  pressTab(page.document, { shift: true });
+  assert.equal(page.document.activeElement.id, status.id);
+  pressTab(page.document, { shift: true });
+  assert.equal(page.document.activeElement.id, decision.id);
+  pressTab(page.document, { shift: true });
+  assert.equal(page.document.activeElement.id, summary.id);
+  pressEnter(page.document);
+  assert.equal(details.hasAttribute("open"), false);
+  assert.equal(page.document.activeElement.id, summary.id);
+  const active = byId(page, "release-active-filters");
+  assert.ok(shown(active));
+  assert.equal(active.closest("details"), null);
+  assert.equal(textOf(active), "Linked decision: Adopt a durable queue · Status of linked decisions: Accepted · Only releases with unaccepted linked decisions: On");
+  assert.equal(active.getAttribute("tabindex"), null);
+  assert.equal(active.querySelectorAll("button").length, 0);
+  const clear = page.document.querySelector(".release-reset-action");
+  assert.ok(shown(clear), "no-results recovery is outside the folded controls");
+  pressSpace(page.document);
+  assert.equal(decision.value, DECISION.id);
+  assert.equal(status.checked, true);
+  assert.equal(unaccepted.checked, true);
+  pressSpace(page.document);
+  clear.focus();
+  pressEnter(page.document);
+  assert.equal(byId(page, "release-active-filters").hidden, true);
+  assert.equal(page.document.querySelectorAll(".release-toggle").length, 2);
+});
+
+test("compact introduction and filter summary reuse product scales without clipping", async () => {
+  const css = await readFile(new URL("../src/releases-proof.css", import.meta.url), "utf8");
+  assert.match(css, /\.hero\.releases-intro \{ padding:24px 0/);
+  assert.match(css, /#release-active-filters \{ overflow-wrap:anywhere/);
+  assert.doesNotMatch(css, /(?:max-height|overflow:hidden|text-overflow:ellipsis)/);
+});
+
+test("loading offers search setup without unfolding advanced controls", async (t) => {
+  const { page } = await openPage(t, { boot: false });
+  const action = byId(page, "release-loading-action").querySelector("a");
+  assert.ok(shown(action));
+  action.focus();
+  pressEnter(page.document);
+  // This harness records fragment navigation; native fragment focus is not modeled.
+  assert.deepEqual(page.document.navigations, ["#release-search"]);
+  assert.equal(byId(page, "release-secondary").hasAttribute("open"), false);
+});
+
+test("settled states remove the loading action and keep recovery ahead of advanced controls", async (t) => {
+  for (const options of [{ releases: [] }, { refuse: true }, { search: "?q=no-match" }]) {
+    const { page } = await openPage(t, options);
+    assert.equal(byId(page, "release-loading-action").hidden, true);
+    const action = byId(page, "release-list-status").querySelector("button");
+    assert.ok(shown(action));
+    assert.equal(action.getAttribute("aria-disabled"), "false");
+    assert.ok(tabSequence(page.document).indexOf(action) <
+      tabSequence(page.document).indexOf(byId(page, "release-secondary-summary")));
+  }
 });

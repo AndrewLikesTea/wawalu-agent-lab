@@ -398,7 +398,7 @@ test("Social and People preserve guidance explaining the other surface", async (
 test("Social and People lead with the same one-line, verb-first tagline the rest of the site does", async () => {
   // The register they join, pinned so a rewrite of either source moves both.
   assert.match(await readFile(pageUrl("releases.html"), "utf8"),
-    /<h1 id="page-title">See every release,<br \/>and why\.<\/h1>/,
+    /<h1 id="page-title">See every release, and why\.<\/h1>/,
     "Releases no longer leads with the line these two copy");
   const coach = await readFile(pageUrl("coach.html"), "utf8");
   assert.match(coach,

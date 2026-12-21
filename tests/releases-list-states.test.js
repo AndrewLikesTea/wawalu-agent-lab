@@ -591,7 +591,9 @@ test("keyboard Retry keeps navigation usable and does not steal departed focus",
   pressEnter(page.document);
   assert.equal(regionText(page), LOADING);
   assert.equal(page.document.activeElement, retry);
-  assert.deepEqual(tabSequence(page.document).filter((node) => node.tagName === "A"), before);
+  const after = tabSequence(page.document).filter((node) => node.tagName === "A");
+  for (const link of before) assert.ok(after.includes(link), "retry removed an existing navigation link");
+  assert.ok(after.some((link) => link.getAttribute("href") === "#release-search"));
   byId(page, "record-release-link").focus();
   control.refuse = false;
   pending.shift()();

@@ -273,12 +273,10 @@ for (const [state, open] of [
     assert.deepEqual(demo.querySelectorAll("a").map((a) => a.getAttribute("aria-label")).filter((label) => /Adopt a durable job queue/.test(label ?? "")),
       ["View example decision: Adopt a durable job queue"]);
 
-    // The hero keeps its three actions, in order.
+    // The hero keeps recording primary; supporting routes follow the log.
     const hero = byId(page, "top");
     assert.deepEqual(hero.querySelectorAll("a").filter((a) => a.getAttribute("class") === "text-link").map((a) => [a.getAttribute("href"), textOf(a)]), [
       ["#record-release", "Open the form to record a release"],
-      ["#deployment-status", "Go to the deployment check"],
-      ["#site-footer-intent-demo", "Request a Shiplog demonstration"],
     ]);
   });
 }

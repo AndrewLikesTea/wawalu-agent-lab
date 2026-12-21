@@ -230,3 +230,11 @@
 .release-secondary .share-button { white-space:normal; }
 .release-secondary .release-filters { margin-top:14px; }
 #record-release { margin-top:24px; }
+
+/* A compact log introduction, using existing product spacing and type sizes.
+ * Native document order also governs the visual and keyboard order. */
+.hero.releases-intro { padding:24px 0; }
+.hero.releases-intro h1 { font-size:34px; line-height:1.2; margin:14px 0; }
+.hero.releases-intro>p:not(.eyebrow) { font-size:15px; line-height:1.5; }
+.releases-intro .hero-actions { margin-top:14px; }
+#release-active-filters { overflow-wrap:anywhere; }

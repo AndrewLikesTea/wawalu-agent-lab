@@ -348,7 +348,7 @@ test("the releases page states its order in the site's words and repeats no head
   // The destination keeps one name in all three places it names itself.
   assert.match(page, /<title>Releases · Shiplog<\/title>/);
   assert.match(page, /<a aria-current="page" href="\/releases\.html">Releases<\/a>/);
-  assert.match(page, /<h1 id="page-title">See every release,<br \/>and why\.<\/h1>/);
+  assert.match(page, /<h1 id="page-title">See every release, and why\.<\/h1>/);
   // The order moved off the heading and onto the log's summary sentence, which
   // is the line that also carries the count — one line, both facts, the shape
   // Social's feed summary already uses. The heading names the panel, once, and
