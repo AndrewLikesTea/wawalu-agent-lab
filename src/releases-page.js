@@ -482,10 +482,21 @@ export function initReleasesPage(root = document, storage = localStorage, option
     // A shared view can activate folded controls. Keep that visible without
     // opening the disclosure or moving focus on every filter change.
     const secondarySummary = root.querySelector("#release-secondary-summary");
-    const activeSecondary = [filters.decisionStatus, filters.decisionId, filters.unaccepted]
-      .filter((value) => value !== "all").length;
-    if (secondarySummary) secondarySummary.textContent = "More filters and export"
-      + (activeSecondary ? ` (${activeSecondary} active)` : "");
+    // Each active filter by label and value, so the closed summary says what
+    // narrows the list in words rather than a bare count.
+    const activeSecondary = [];
+    if (filters.decisionId !== ALL_DECISIONS_FILTER) {
+      const title = decisions.find((item) => item.id === filters.decisionId)?.title ?? filters.decisionId;
+      activeSecondary.push(`Linked decision: ${title}`);
+    }
+    if (filters.decisionStatus !== "all") {
+      const checked = decisionStatusInputs.find((input) => input.checked);
+      const label = checked && root.querySelector(`label[for="${checked.id}"]`);
+      activeSecondary.push(`Status of linked decisions: ${label?.textContent ?? filters.decisionStatus}`);
+    }
+    if (filters.unaccepted !== "all") activeSecondary.push("Only unaccepted linked decisions");
+    if (secondarySummary) secondarySummary.textContent = "More filters and export" + (activeSecondary.length
+      ? ` (${activeSecondary.length} active: ${activeSecondary.join("; ")})` : "");
     if (unread || logState === "loading") {
       // Nothing is shown, so nothing is counted, exported or followed up.
       shown = [];

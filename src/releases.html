@@ -130,6 +130,39 @@
             </select>
           </div>
         </div>
+        <!-- One action per key, and only the keys the list answers. Space
+             expands the row in place — the same verb the paragraph above the
+             list uses — while Enter leaves for the release's own page, so a
+             reader can tell the two apart before pressing either. Exercised
+             key by key in tests/release-keyboard-line.test.js. -->
+        <p class="hint release-hint">Use ↑ and ↓ to move between releases, Home and End to jump to the first and last release, Space to expand a release in place, and Enter to open its details page.</p>
+        <!-- One prioritised follow-up for whatever the filters left on screen.
+             Filled by releases-page.js and hidden while nothing is outstanding;
+             it is not a live region, because #release-count already announces
+             that the view changed. -->
+        <div class="release-followup-slot" id="release-followup" hidden></div>
+        <!-- The log's one status region: the only place loading, no releases
+             yet, no match and a failed load are ever drawn, and the only live
+             region the list has. It is visible rather than visually hidden so
+             one node serves both readers — the shape this replaced kept a
+             hidden region for the announcement and a second, aria-hidden panel
+             for the eye, which stated the wait twice in the markup and had no
+             correct answer once the panel grew a Retry button.
+             It ships holding the wait so a reader is told before any module
+             runs, and releases-page.js only ever updates it: the glyph, the
+             heading, the sentence and the one action are permanent children, so
+             the control a reader is standing on is relabelled rather than
+             removed. Its Clear filters resets the folded filters too, so no
+             state needs the disclosure below opened. The list below holds
+             nothing but rows and is not live. -->
+        <div class="list-state list-state-loading" id="release-list-status" aria-label="Release log status" role="status" aria-live="polite" aria-atomic="true">
+          <span class="list-state-glyph" aria-hidden="true"></span>
+          <h3>Loading releases…</h3>
+        </div>
+        <div id="release-list" aria-busy="true" aria-describedby="release-count"></div>
+        <!-- Below the rows, so a first visit scans releases before tools. The
+             summary names every active folded filter with its value, in text,
+             so a collapsed disclosure never hides why the list is narrowed. -->
         <details class="release-secondary" id="release-secondary">
           <summary id="release-secondary-summary">More filters and export</summary>
           <div class="release-filters" role="search" aria-label="More release filters">
@@ -250,34 +283,6 @@
           </div>
         </div>
         </details>
-        <!-- One action per key, and only the keys the list answers. Space
-             expands the row in place — the same verb the paragraph above the
-             list uses — while Enter leaves for the release's own page, so a
-             reader can tell the two apart before pressing either. Exercised
-             key by key in tests/release-keyboard-line.test.js. -->
-        <p class="hint release-hint">Use ↑ and ↓ to move between releases, Home and End to jump to the first and last release, Space to expand a release in place, and Enter to open its details page.</p>
-        <!-- One prioritised follow-up for whatever the filters left on screen.
-             Filled by releases-page.js and hidden while nothing is outstanding;
-             it is not a live region, because #release-count already announces
-             that the view changed. -->
-        <div class="release-followup-slot" id="release-followup" hidden></div>
-        <!-- The log's one status region: the only place loading, no releases
-             yet, no match and a failed load are ever drawn, and the only live
-             region the list has. It is visible rather than visually hidden so
-             one node serves both readers — the shape this replaced kept a
-             hidden region for the announcement and a second, aria-hidden panel
-             for the eye, which stated the wait twice in the markup and had no
-             correct answer once the panel grew a Retry button.
-             It ships holding the wait so a reader is told before any module
-             runs, and releases-page.js only ever updates it: the glyph, the
-             heading, the sentence and the one action are permanent children, so
-             the control a reader is standing on is relabelled rather than
-             removed. The list below holds nothing but rows and is not live. -->
-        <div class="list-state list-state-loading" id="release-list-status" aria-label="Release log status" role="status" aria-live="polite" aria-atomic="true">
-          <span class="list-state-glyph" aria-hidden="true"></span>
-          <h3>Loading releases…</h3>
-        </div>
-        <div id="release-list" aria-busy="true" aria-describedby="release-count"></div>
       </div>
 
       </section>

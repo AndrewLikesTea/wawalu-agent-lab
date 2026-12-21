@@ -13,7 +13,7 @@ import { STORAGE_KEY } from "../src/app.js";
 import { readReleaseFilters } from "../src/release-filter-url.js";
 import { RELEASE_STORAGE_KEY } from "../src/releases.js";
 import { initReleasesPage } from "../src/releases-page.js";
-import { DomEvent, loadPage, pressEnter, pressSpace, tabSequence, textOf } from "./support/browser.js";
+import { DomEvent, loadPage, pressEnter, pressSpace, pressTab, tabSequence, textOf } from "./support/browser.js";
 
 const RELEASES_PAGE = new URL("../src/releases.html", import.meta.url);
 const NO_SEED = { decisions: [], releases: [] };
@@ -66,8 +66,9 @@ function shown(node) {
   return true;
 }
 
-const LOG_FIRST = ["page-title", "record-release-link", "deployment-check-link", "releases-title", "release-search", "release-status",
-  "release-decision", "release-unaccepted-only", "release-list-status", "release-list", "repository-proof", "shiplog-proof"];
+const LOG_FIRST = ["page-title", "record-release-link", "deployment-check-link", "releases-title", "release-count",
+  "release-search", "release-status", "release-list-status", "release-list", "release-secondary-summary",
+  "release-decision", "release-unaccepted-only", "release-export", "release-summary-copy", "repository-proof", "shiplog-proof"];
 const BELOW_THE_LOG = ["real-deployment", "evaluation-path", "ask-about-shiplog-actions",
   "release-discussion-actions", "reasoning-proof"];
 
@@ -190,7 +191,7 @@ test("at 390px the hero's routes and the filters stack using the existing rules"
 
 // Native summary activation is modeled by the harness; it does not model layout
 // or closed-details tab exclusion, so do not claim those from tabSequence.
-test("secondary controls have a named native disclosure below the primary controls", async (t) => {
+test("secondary controls have a named native disclosure below the primary controls and the list", async (t) => {
   const { page } = await openPage(t);
   const details = byId(page, "release-secondary");
   const summary = byId(page, "release-secondary-summary");
@@ -208,7 +209,7 @@ test("secondary controls have a named native disclosure below the primary contro
   }
   const ids = documentIds(byId(page, "main-content"));
   assert.ok(ids.indexOf("release-status") < ids.indexOf(summary.id));
-  assert.ok(ids.indexOf(summary.id) < ids.indexOf("release-list"));
+  assert.ok(ids.indexOf("release-list") < ids.indexOf(summary.id));
   summary.focus();
   pressEnter(page.document);
   assert.equal(details.hasAttribute("open"), true);
@@ -220,9 +221,95 @@ test("secondary controls have a named native disclosure below the primary contro
 
 test("a shared secondary filter remains discoverable while collapsed", async (t) => {
   const { page } = await openPage(t, { search: "?decision-status=accepted" });
-  assert.equal(textOf(byId(page, "release-secondary-summary")), "More filters and export (1 active)");
+  assert.equal(textOf(byId(page, "release-secondary-summary")),
+    "More filters and export (1 active: Status of linked decisions: Accepted)");
   byId(page, "release-clear-filters").click();
   assert.equal(textOf(byId(page, "release-secondary-summary")), "More filters and export");
+});
+
+// #3350: a first visit scans releases before the advanced tools.
+test("on first render the search, status, count and first release all precede the folded tools", async (t) => {
+  const { page } = await openPage(t);
+  const details = byId(page, "release-secondary");
+  assert.ok(!details.open, "the disclosure is open on first render");
+  assert.equal(details.hasAttribute("open"), false);
+  const ids = documentIds(byId(page, "main-content"));
+  const rowIds = documentIds(byId(page, "release-list"));
+  assert.ok(rowIds.length > 0 && page.document.querySelectorAll(".release-toggle").length > 0, "no release row rendered");
+  for (const id of ["release-search", "release-status", "release-count", "release-list-status", ...rowIds]) {
+    assert.ok(ids.indexOf(id) >= 0 && ids.indexOf(id) < ids.indexOf("release-secondary"), `#${id} follows the disclosure`);
+  }
+  // Nothing supporting sits between the primary controls and the rows.
+  const between = ids.slice(ids.indexOf("release-status"), ids.indexOf("release-list"));
+  for (const id of ["repository-proof", "deployment-status", "real-deployment", "releases-demo-link", "evaluation-path"]) {
+    assert.equal(between.includes(id), false, `#${id} sits between the controls and the list`);
+  }
+});
+
+test("a collapsed summary names every active folded filter by label and value", async (t) => {
+  const { page } = await openPage(t, { search: "?decision=d-queue&decision-status=accepted&unaccepted=only" });
+  assert.ok(!byId(page, "release-secondary").open);
+  assert.equal(textOf(byId(page, "release-secondary-summary")), "More filters and export (3 active: "
+    + "Linked decision: Adopt a durable queue; Status of linked decisions: Accepted; Only unaccepted linked decisions)");
+});
+
+test("Clear filters in the no-match state resets the folded filters without opening them", async (t) => {
+  const { page, location } = await openPage(t, { search: "?q=nothing-matches&decision=d-queue&decision-status=accepted&unaccepted=only" });
+  const details = byId(page, "release-secondary");
+  const action = byId(page, "release-list-status").querySelector("button");
+  assert.match(textOf(action), /^Clear (search and )?filters$/);
+  assert.ok(shown(action), "the no-match action is folded away");
+  action.focus();
+  pressEnter(page.document);
+  assert.ok(!details.open, "clearing opened the disclosure");
+  assert.equal(byId(page, "release-decision").value, "all");
+  assert.equal(byId(page, "release-decision-status-all").checked, true);
+  assert.equal(byId(page, "release-unaccepted-only").checked, false);
+  assert.equal(location.search, "");
+  assert.equal(textOf(byId(page, "release-secondary-summary")), "More filters and export");
+  assert.equal(page.document.querySelectorAll(".release-toggle").length, 2);
+});
+
+test("a failed load offers Retry in the list's place with the disclosure closed", async (t) => {
+  const { page } = await openPage(t, { refuse: true });
+  assert.ok(!byId(page, "release-secondary").open);
+  const retry = byId(page, "release-list-status").querySelector("button");
+  assert.equal(textOf(retry), "Retry");
+  assert.ok(shown(retry), "Retry is folded away");
+  assert.equal(retry.getAttribute("aria-disabled"), "false");
+  const sequence = tabSequence(page.document);
+  assert.ok(sequence.indexOf(retry) >= 0);
+  assert.ok(sequence.indexOf(retry) < sequence.indexOf(byId(page, "release-secondary-summary")));
+});
+
+// The harness keeps a closed details' controls in tabSequence; a browser does
+// not, so the closed case models that rule here and the open case uses pressTab.
+test("Tab moves from the rows to the summary, then into the open disclosure, with no focus jump", async (t) => {
+  const { page } = await openPage(t);
+  const details = byId(page, "release-secondary");
+  const summary = byId(page, "release-secondary-summary");
+  const browserSequence = () => tabSequence(page.document).filter((node) => shown(node));
+  const closed = browserSequence();
+  const at = closed.indexOf(summary);
+  assert.ok(at > 0);
+  assert.equal(closed[at - 1].classList.contains("release-toggle"), true, "the stop before the summary is not a release row");
+  assert.notEqual(closed[at + 1]?.closest("details")?.id, details.id, "a folded control is reachable while closed");
+  summary.focus();
+  pressEnter(page.document);
+  assert.equal(details.hasAttribute("open"), true);
+  assert.equal(page.document.activeElement.id, summary.id, "opening moved focus");
+  pressTab(page.document);
+  assert.equal(page.document.activeElement.id, "release-decision");
+  // Operating a filter leaves focus where it is.
+  const select = byId(page, "release-decision");
+  select.value = "d-queue";
+  select.dispatchEvent(new DomEvent("change", { bubbles: true }));
+  assert.equal(page.document.activeElement.id, "release-decision", "a filter change moved focus");
+  pressTab(page.document, { shift: true });
+  assert.equal(page.document.activeElement.id, summary.id);
+  pressSpace(page.document);
+  assert.equal(details.hasAttribute("open"), false);
+  assert.equal(page.document.activeElement.id, summary.id, "closing moved focus");
 });
 
 test("secondary controls and subordinate proof retain wrapping and visible focus rules", async () => {
