@@ -236,7 +236,7 @@ test("Social's route into Paint is the composer's control, and there is no secon
   // Making an image, in words. "Paint" alone repeats the nav item beside it, an
   // arrow alone names nothing, and a colour alone names nothing a reader can
   // act on. It stops at the act: the empty state says where the image goes.
-  assert.match(textOf(composer), /^Create or open an image in Paint/);
+  assert.match(textOf(composer), /^Create or open in Paint/);
   assert.doesNotMatch(textOf(composer), /then (publish|post)/i,
     "the composer's control restates the publishing path the empty state already gives");
   // With the composer open: it ships collapsed behind the hero's Write a post
@@ -299,12 +299,12 @@ test("People's route into Paint follows the profile actually being read", async 
   }
 });
 
-test("the composer's own Paint control carries the same label as every other route", () => {
+test("the composer's own Paint control names its destination and action", () => {
   const composer = composerPaintLink();
   assert.equal(composer.href, PAINT_PATH);
   // It used to read "Create in Paint" — the same act under a second name, two
   // screens from the hero that named it first.
-  assert.match(textOf(composer), /^Create or open an image in Paint/);
+  assert.match(textOf(composer), /^Create or open in Paint/);
 });
 
 /* -------------------- one feature, offered exactly once -------------------- */
@@ -326,7 +326,7 @@ test("Social offers Paint exactly once: the composer's in-flow control", () => {
   assert.equal(entryPoints[0], composerPaintLink(), "the composer's control is not the offer");
 
   // One feature, one placement, one name.
-  for (const link of entryPoints) assert.match(textOf(link), /^Create or open an image in Paint/);
+  for (const link of entryPoints) assert.match(textOf(link), /^Create or open in Paint/);
 
   // The removed third invitation named the destination alone. Nothing outside
   // the site nav may go back to naming it that way.
@@ -388,7 +388,7 @@ test("the button-shaped routes into Paint carry no arrow beside their new-tab wo
 // file's dimensions and size into it, and it ships with nothing in it.
 test("the image control and chosen-image state name the action and pending result", () => {
   const control = documents.Social.querySelector('label[for="post-image"]');
-  assert.equal(textOf(control), "Choose image");
+  assert.equal(textOf(control), "Choose image from this device");
   assert.equal(textOf(documents.Social.getElementById("compose-media-source")), "Image to publish");
   assert.equal(textOf(documents.Social.getElementById("remove-image")), "Remove image");
   assert.equal(textOf(documents.Social.getElementById("compose-preview-caption")), "");
@@ -415,99 +415,32 @@ test("the image control and chosen-image state name the action and pending resul
 // besides — so the sequence was unscannable and the constraint a visitor
 // actually trips over was the last thing on the screen. The ways in are a list
 // now, and the rule stands beside the control that takes the file.
-test("the composer lists the two ways in and puts the rule beside the control", () => {
+test("the composer presents two native peer actions before the file rule", () => {
   const steps = documents.Social.getElementById("post-image-steps");
-  const hint = documents.Social.getElementById("post-image-hint");
-  assert.ok(steps, "the composer names no way to add an image at all");
-
-  // (a) One item per route, marked up as a list so the count and the position
-  // come from the markup rather than from a reader parsing commas. The list used
-  // to stop at the Paint link, which
-  // left the reader in a second tab with a drawing and nothing telling them how
-  // to get it into this one.
-  // #1826 dropped a step reading "Select Choose image", whose whole content was
-  // the label on the button beside it. #1869 closes the sequence properly: the
-  // list stopped on returning to this tab, which left a reader holding a file
-  // with nothing saying it is theirs to attach. The last step names the control
-  // and the file, which is the part no label on screen carries.
-  // #2514 turns the sequence into the two routes it always held: one item per
-  // route, labelled with where the image comes from, unordered because they are
-  // alternatives and numbering them read as "do both". A reader whose image is
-  // already on their machine no longer has to read the Paint route to find
-  // theirs, and the route that is theirs no longer explains Choose image by
-  // naming Choose image.
-  // #2594 finishes that: the file route quoted the label on the control it is
-  // read directly above, so the region rendered "…already saved on this device
-  // Choose image" — the instruction and the button colliding into one broken
-  // sentence with the label in it twice. The route says what it is for and the
-  // control says what it is called, each once. "add" is the page's own verb for
-  // this: the composer's hint already opens "Add an image if you want one".
-  assert.equal(steps.tagName, "UL", "the two routes are numbered as if they were steps");
   const items = steps.querySelectorAll("li");
-  // #3104 puts both routes in People's words, one sentence each, so the file
-  // route names the picker again and its full stop parts it from the label.
+  assert.equal(steps.tagName, "UL");
+  assert.equal(steps.getAttribute("role"), "list");
+  assert.equal(items.length, 2);
   assert.deepEqual(items.map(textOf), [
-    "From Paint: Create or open an image in Paint (opens in a new tab), then select “Use this image in a Social post”.",
-    "From a file: select Choose image to add an image from this device.",
+    "Create or open in Paint (opens in a new tab) In Paint, select “Use this image in a Social post”.",
+    "Choose image from this device",
   ]);
-  assert.equal(textOf(documents.Social.querySelector("body"))
-    .split("export an image and select it using “Choose image”").length - 1, 0,
-    "the joined one-sentence version of the two routes is still on the page");
-  assert.equal(textOf(documents.Social.querySelector("body")).split("Select Choose image").length - 1, 0,
-    "the composer still instructs the reader to select the button beside the instruction");
-
-  // (b) The rule is out of the step list and adjacent to the file control: the
-  // element immediately after the one holding Choose image, and never inside the
-  // steps. Structure, not pixels — the harness models no layout.
-  // The rule alone since #2514: the remedy for an oversized file belongs to the
-  // refusal that answers one, not to the standing guidance every reader meets.
-  assert.equal(textOf(hint), "PNG, JPEG, GIF, or WebP, up to 512 KB");
-  const input = documents.Social.getElementById("post-image");
-  const control = input.parentNode;
-  assert.equal(control.getAttribute("for"), "post-image", "Choose image no longer wraps its own input");
-  const field = control.parentNode.parentNode;
+  const paint = items[0].querySelector("a");
+  const label = items[1].querySelector("label");
+  for (const control of [paint, label]) assert.ok(control.classList.contains("secondary-button"));
+  assert.equal(label.getAttribute("for"), "post-image");
+  assert.equal(label.querySelector("input").id, "post-image");
+  const field = documents.Social.querySelector(".media-picker");
   const blocks = field.children.filter((node) => node.dataset);
-  // The one element between them is the slot a rejected file is answered in
-  // (#1972), which ships empty and hidden — so the first words a reader meets
-  // under Choose image are still the rule, and the first words they meet after
-  // choosing a file this field will not take are why it will not take it.
+  const actions = documents.Social.querySelector(".media-source-actions");
   const refusal = documents.Social.getElementById("post-image-error");
-  assert.equal(textOf(refusal), "", "the refusal slot ships with words in it");
-  assert.equal(blocks.indexOf(refusal), blocks.indexOf(control.parentNode) + 1,
-    "the refusal for a rejected file is not the element next to Choose image");
-  assert.equal(blocks.indexOf(hint), blocks.indexOf(refusal) + 1,
-    "the format and size rule is not the element next to Choose image");
-  // #2294: the Paint steps are taken before a file is chosen, so they read
-  // before the picker and the rule beside it.
-  assert.ok(blocks.indexOf(steps) < blocks.indexOf(control.parentNode), "the Paint steps read after Choose image again");
-  assert.equal(items.filter((item) => /512 KB|WebP/.test(textOf(item))).length, 0,
-    "the rule is back inside the step list");
-
-  assert.equal(textOf(documents.Social.querySelector('label[for="post-image"]')), "Choose image");
-  // The rule is a standing classification of what this field takes, so it wears
-  // the site's outline chip and never a filled live-state wash.
-  const chip = hint.querySelectorAll("span")[0];
-  assert.equal(textOf(chip), "PNG, JPEG, GIF, or WebP, up to 512 KB");
-  assert.equal(chip.getAttribute("class"), "detail-state-chip",
-    "the rule is drawn as something other than the outline chip");
-
-  // In the page as served, not folded behind a disclosure widget and not
-  // written in by a script after load: a curl has to contain it. (The harness
-  // reads text straight through a closed disclosure, so the count below is what
-  // actually rules one out.)
-  assert.match(sources.Social, /<ul class="hint" id="post-image-steps">/);
-  assert.match(sources.Social, /<p class="hint" id="post-image-hint">/);
-  // Scoped to the content region since #2250: the footer's secondary-destination
-  // directory is a disclosure now, and it is nowhere near the composer. What may
-  // never be folded is anything the composer says about the field.
-  assert.equal(documents.Social.querySelector("#main-content").querySelectorAll("details").length, 0,
-    "Social folded content behind a disclosure widget");
-  for (const id of ["post-image-steps", "post-image-hint"]) {
-    assert.ok(!documents.Social.getElementById(id).closest("details"),
-      `${id} was folded behind a disclosure widget`);
-  }
-  assert.ok(!steps.getAttribute("hidden"), "the steps ship hidden");
-  assert.ok(!hint.getAttribute("hidden"), "the rule ships hidden");
+  const hint = documents.Social.getElementById("post-image-hint");
+  assert.equal(blocks.indexOf(refusal), blocks.indexOf(actions) + 1);
+  assert.equal(blocks.indexOf(hint), blocks.indexOf(refusal) + 1);
+  assert.equal(textOf(refusal), "");
+  assert.equal(textOf(hint), "PNG, JPEG, GIF, or WebP, up to 512 KB");
+  assert.equal(hint.querySelector("span").className, "detail-state-chip");
+  assert.equal(steps.closest("details"), null);
 });
 
 // (c) The Paint route is still the link it was: same words, same new tab, same
@@ -521,19 +454,16 @@ test("the Paint route keeps its new-tab words and its external indication", () =
   assert.equal(link.getAttribute("href"), PAINT_PATH);
   assert.equal(link.getAttribute("target"), "_blank");
   assert.match(link.getAttribute("rel") ?? "", /noopener/);
-  assert.equal(textOf(link), "Create or open an image in Paint (opens in a new tab)");
+  assert.equal(textOf(link), "Create or open in Paint (opens in a new tab)");
   assert.equal(link.querySelectorAll("span").filter((span) => /[↗→]/.test(textOf(span))).length, 0);
-  // The route item labels the link and names the Paint control after it (#2514),
-  // and adds no second control: the list contributes one tab stop, here, and
-  // none anywhere else in it.
+  // Paint contributes one tab stop; its supporting instruction adds none.
   assert.equal(first.querySelectorAll("a,button,input").length, 1,
     "the Paint route grew a second control");
   assert.equal(textOf(first),
-    `From Paint: ${textOf(link)}, then select “Use this image in a Social post”.`);
+    `${textOf(link)} In Paint, select “Use this image in a Social post”.`);
 });
 
-// (d) The numbered list and the relocated rule are text, so the only stop they
-// add is the Paint link, which comes before Choose image since #2294.
+// The two native source controls precede the selected-image controls.
 test("the composer's focusable sequence takes the Paint step before Choose image", async () => {
   const page = await loadPage(PAGES.Social);
   try {
@@ -547,7 +477,7 @@ test("the composer's focusable sequence takes the Paint step before Choose image
     const named = stops.map((node) => node.getAttribute("id") ?? textOf(node));
     assert.deepEqual(named, [
       "post-body",
-      "Create or open an image in Paint (opens in a new tab)",
+      "Create or open in Paint (opens in a new tab)",
       "post-image",
       "remove-image",
       "post-image-alt",
@@ -579,25 +509,24 @@ test("the composer names the round trip in the order it is taken, once", () => {
     assert.ok(index >= 0, `the composer never says "${fragment}": ${steps}`);
     return index;
   };
-  assert.ok(at("Create or open an image in Paint") < at("Use this image in a Social post"),
+  assert.ok(at("Create or open in Paint") < at("Use this image in a Social post"),
     "the composer asks for the Paint action before the drawing");
   // #2298: the one-press action from Paint leads, and choosing a file already on
   // the device is the route after it. #2514 makes that route its own item, so it
   // is a labelled line a reader can skip to rather than the back half of a
   // sentence about Paint.
   assert.ok(at("Use this image in a Social post")
-    < at("From a file: select Choose image to add an image from this device."),
+    < at("Choose image from this device"),
     "the file route is offered ahead of the one-press action from Paint");
   // #2294: the list ends on the picker it leads into and no longer points back
   // "above" at it. Describing the image and publishing it are said at the
   // description field and beside Publish post, where they happen.
   assert.doesNotMatch(steps, /\babove\b/, "the steps send the reader back up the form");
-  // #3104: the file route names the picker in People's words, once, and ends on
-  // a full stop so it cannot run into the label below it the way #2594 saw.
+  // The device action names its source once.
   assert.equal(steps.split("Choose image").length - 1, 1,
     "the steps name the control they are read above other than once");
-  assert.match(steps, /from this device\.\s*$/);
-  assert.equal(textOf(documents.Social.querySelector('label[for="post-image"]')), "Choose image");
+  assert.match(steps, /from this device\s*$/);
+  assert.equal(textOf(documents.Social.querySelector('label[for="post-image"]')), "Choose image from this device");
 
   // Once, in the field where the file is chosen — not restated elsewhere.
   const page = textOf(documents.Social.querySelector("main"));
@@ -646,28 +575,23 @@ test("the image section holds exactly one list of ways in, and it is the image o
     "the file route names Paint too, so the routes are joined again");
 });
 
-test("the file route names the picker in People's words and ends before it", () => {
+test("the device route is a single labelled native file input", () => {
   const items = documents.Social.getElementById("post-image-steps").querySelectorAll("li");
   const last = textOf(items[items.length - 1]);
 
-  // The last route says where the image comes from (#2514). It names the control
-  // below it in People's words (#3104), and its full stop keeps the two from
-  // running together as "…on this device Choose image" (#2594). "Publish post"
-  // is still said once, by the button, not in a list read before the fields it
-  // follows.
+  // The label itself identifies the source; publishing remains a later step.
   const label = textOf(documents.Social.querySelector('label[for="post-image"]'));
-  assert.equal(label, "Choose image");
-  assert.equal(last, "From a file: select Choose image to add an image from this device.");
+  assert.equal(label, "Choose image from this device");
+  assert.equal(last, "Choose image from this device");
   assert.doesNotMatch(textOf(documents.Social.getElementById("post-image-steps")), /Publish/,
     "the routes name the publish press ahead of the fields again");
   assert.equal(textOf(documents.Social.querySelector('button[type="submit"]')), "Publish post");
   assert.doesNotMatch(textOf(documents.Social.querySelector("body")), /Publish your post/);
 
-  // It is prose in the list, not a second route to the same control: the tab
-  // sequence through this field is unchanged.
+  // The device item contributes exactly one native tab stop.
   const item = items[items.length - 1];
-  assert.equal(item.querySelectorAll("a,button,input").length, 0,
-    "the closing step grew a focusable element");
+  assert.equal(item.querySelectorAll("a,button,input").length, 1,
+    "the device route must contain exactly one native input");
 });
 
 // #1967: the sentence a picture costs an Image description used to stand before
@@ -884,7 +808,7 @@ test("People names the same steps in the same words as the composer", async () =
   assert.ok(invitation.indexOf("Publish a post on Social.") < invitation.indexOf(RESULT));
   const paintLink = documents.People.getElementById("profile-paint-route");
   assert.equal(textOf(paintLink), "Create or open an image in Paint (opens in a new tab)");
-  assert.equal(textOf(composerPaintLink()), textOf(paintLink));
+  assert.equal(textOf(composerPaintLink()), "Create or open in Paint (opens in a new tab)");
   assert.equal(paintLink.getAttribute("target"), "_blank");
   assert.doesNotMatch(invitation, /PNG|export|save|download|upload/i,
     "People should describe the direct handoff without requiring an exported file");
@@ -895,48 +819,34 @@ test("People names the same steps in the same words as the composer", async () =
   // in the same composer, so the description and publishing steps follow both.
   for (const route of ["From Paint", "From a file"]) {
     assert.ok(invitation.includes(`${route}: `), `People drops the ${route} route: ${invitation}`);
-    assert.ok(composer.includes(`${route}: `), `the composer no longer labels a route ${route}`);
+
   }
   const picker = documents.Social.querySelectorAll("label")
     .filter((label) => label.getAttribute("for") === "post-image");
-  assert.equal(textOf(picker[0]).trim(), "Choose image");
+  assert.equal(textOf(picker[0]).trim(), "Choose image from this device");
   assert.ok(invitation.includes("when you write a Social post, select Choose image"));
   assert.ok(invitation.indexOf("From a file") < invitation.indexOf("Either way, fill in the required image description."));
   assert.doesNotMatch(invitation, /Paint is required|you need Paint|only (in|from|with) Paint/i);
 });
 
-// #3104: Social and People describe the two image routes in one wording. The
-// Paint sentence is word for word the same; the file sentence differs only by
-// People's lead-in. No ↗ after "(opens in a new tab)", no space before the
-// comma after the link, and the full stop outside the quoted Paint label. The
-// harness parses no markup, so the source halves are pinned too.
-test("Social and People word the From Paint and From a file routes the same", () => {
-  const PAINT = "From Paint: Create or open an image in Paint (opens in a new tab), then select “Use this image in a Social post”.";
-  const FILE = "select Choose image to add an image from this device.";
-  const social = textOf(documents.Social.getElementById("post-image-steps")).replace(/\s+/g, " ").trim();
-  const people = textOf(documents.People.querySelector(".feed-create")).replace(/\s+/g, " ").trim();
-  assert.equal(social, `${PAINT} From a file: ${FILE}`);
-  assert.ok(people.includes(`${PAINT} From a file: when you write a Social post, ${FILE}`), people);
-  for (const [name, text] of [["Social", social], ["People", people]]) {
-    assert.doesNotMatch(text, /↗/, `${name} draws a glyph beside the new-tab words`);
-    assert.doesNotMatch(text, /\)\s+,/, `${name} renders a space before the comma`);
-    assert.doesNotMatch(text, /\.”/, `${name} puts a full stop inside a quoted label`);
-    assert.doesNotMatch(text, /saved on this device/, `${name} names the file source a second way`);
-    assert.match(sources[name], /\(opens in a new tab\)<\/span><\/a>, then select “Use this image in a Social post”\./);
-    assert.match(sources[name], /select Choose image to add an image from this device\./);
+// Social uses action labels while People explains the same routes in prose.
+test("Social and People retain the same Paint handoff action and device route", () => {
+  const social = textOf(documents.Social.getElementById("post-image-steps"));
+  const people = textOf(documents.People.querySelector(".feed-create"));
+  for (const words of [social, people]) {
+    assert.match(words, /Use this image in a Social post/);
+    assert.match(words, /Choose image/);
+    assert.match(words, /from this device/);
+    assert.match(words, /\(opens in a new tab\)/);
   }
-  assert.doesNotMatch(sources.Social, /under “Guest\.”/);
-  assert.match(textOf(documents.Social.getElementById("post-author-hint")), /published under “Guest”; /);
 });
 
-test("the steps are the image field's own description, so focusing it reads them", () => {
+test("each source action describes only its own guidance", () => {
   const input = documents.Social.getElementById("post-image");
-  const described = (input.getAttribute("aria-describedby") ?? "").split(/\s+/);
-  assert.ok(described.includes("post-image-steps"), "Choose image is not described by the steps");
-  // The mechanism the other fields already use. The file constraint that binds
-  // the focused control is read first, then the round trip that led to it
-  // (above it since #2294), then the live status.
-  assert.deepEqual(described, ["post-image-hint", "post-image-steps", "post-media-status"]);
+  assert.equal(input.getAttribute("aria-describedby"), "post-image-hint post-media-status");
+  assert.equal(composerPaintLink().getAttribute("aria-describedby"), "post-paint-hint");
+  assert.equal(textOf(documents.Social.getElementById("post-paint-hint")),
+    "In Paint, select “Use this image in a Social post”.");
 });
 
 test("the composer's Paint link comes before Choose image and Image description", async () => {

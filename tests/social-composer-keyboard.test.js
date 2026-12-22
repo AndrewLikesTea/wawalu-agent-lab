@@ -199,14 +199,12 @@ test("the composer reads Paint, Choose image, the preview, the fields and the no
   const missing = expected.filter((name) => !order.includes(name));
   assert.deepEqual(missing, [], `the composer lost part of its sequence: ${order.join(" ")}`);
   assert.deepEqual([...expected].sort((a, b) => order.indexOf(a) - order.indexOf(b)), expected);
-  // Two labelled routes since #2514 — Paint first, a file already on the device
-  // second — both still read before the picker they lead into.
+  // The source actions precede the selected image and description.
   const steps = id("post-image-steps").querySelectorAll("li").map((item) => textOf(item));
   assert.equal(steps.length, 2);
-  assert.match(steps[0], /^From Paint: .*, then select “Use this image in a Social post”\.$/);
-  // #3104: the file route names the picker in People's words and ends on a full
-  // stop, so it no longer runs into the picker's label below it (#2594).
-  assert.equal(steps[1], "From a file: select Choose image to add an image from this device.");
+  assert.match(steps[0], /^Create or open in Paint .* In Paint, select “Use this image in a Social post”\.$/);
+  // The device source is identified by the control itself.
+  assert.equal(steps[1], "Choose image from this device");
 
   // One Publish post control, and it is the last button before Close.
   const named = ["a", "button", "input", "summary"]

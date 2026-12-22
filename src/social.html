@@ -533,63 +533,24 @@
 
             <fieldset class="media-picker">
               <legend>Image <span class="label-optional">(optional)</span></legend>
-              <!-- Two ways in, one item each (#2514). Both routes used to share
-                   the second item, joined by an "or", so a visitor whose image
-                   was already on their machine had to read the Paint route
-                   first — and the half that was theirs explained the button by
-                   naming the button, which says nothing a reader cannot already
-                   see on it. Each route is labelled with where the image comes
-                   from now, so a reader takes the one that is true of them.
-                   Marked up as an unordered list because these are
-                   alternatives: numbering them asked a reader to do both. Paint
-                   leads because it is the shorter route and the only one this
-                   site owns end to end (#2298).
-                   Both routes come before Choose image because both are taken
-                   before a file is chosen (#2294); they used to follow the
-                   picker and say "above", so a reader who took them in order
-                   tabbed back up the form. They stop at the picker: describing
-                   the image and publishing are said at the description field and
-                   beside Publish post, where they happen. The input's
-                   aria-describedby still names them.
-                   The file route no longer quotes the picker's label (#2594).
-                   Sitting directly above that control, it rendered "…already
-                   saved on this device Choose image" — the two choices read as
-                   one broken sentence with the same words twice, and a reader
-                   meeting the field for the first time could not tell the routes
-                   apart at a glance. The route says where the image comes from;
-                   the control says what it is called; neither repeats the other.
-                   "add" is the verb the composer's own hint already uses.
-                   The two routes are the whole of the standing help now (#2627).
-                   A paragraph under them used to read the arrival out in
-                   advance — which heading the image lands under, that a From
-                   Paint confirmation appears, where focus goes, what a failed
-                   transfer says and how to recover from it — so a reader met a
-                   narration of two states before either had happened, and the
-                   one that never happens to them was the longer half. Both
-                   states already speak for themselves when they occur: the
-                   arrival panel above this fieldset names the transfer and the
-                   step that is left, and src/social-page.js writes the
-                   "did not arrive" refusal, with both ways forward and the route
-                   back to Paint, into the slot below the picker. This section
-                   says what to do; the page says what happened.
-                   Both routes now read word for word as People's do (#3104):
-                   one sentence each, the full stop keeping the file route apart
-                   from the picker below it, and no glyph beside "(opens in a new
-                   tab)", which already says the tab changes. -->
-              <ul class="hint" id="post-image-steps">
-                <li>From Paint: <a class="secondary-button paint-link" href="/paint/" target="_blank" rel="noopener">Create or open an image in Paint <span class="new-tab-note">(opens in a new tab)</span></a>, then select “Use this image in a Social post”.</li>
-                <li>From a file: select Choose image to add an image from this device.</li>
-              </ul>
+              <!-- Native link and file input remain the two keyboard stops.
+                   Equal controls identify the source in words, before the preview. -->
               <div class="media-source-actions">
-                <label class="secondary-button file-button" for="post-image">Choose image
-                  <input id="post-image" name="image" type="file"
-                    accept="image/png,image/jpeg,image/gif,image/webp" aria-describedby="post-image-hint post-image-steps post-media-status" />
-                </label>
+                <ul class="hint" id="post-image-steps" role="list">
+                  <li>
+                    <a class="secondary-button paint-link" href="/paint/" target="_blank" rel="noopener" aria-describedby="post-paint-hint"><span>Create or open in Paint <span class="new-tab-note">(opens in a new tab)</span></span></a>
+                    <span id="post-paint-hint">In Paint, select “Use this image in a Social post”.</span>
+                  </li>
+                  <li>
+                    <label class="secondary-button file-button" for="post-image">Choose image from this device
+                      <input id="post-image" name="image" type="file"
+                        accept="image/png,image/jpeg,image/gif,image/webp" aria-describedby="post-image-hint post-media-status" />
+                    </label>
+                  </li>
+                </ul>
               </div>
-              <!-- Ships empty, and stands immediately after the control that
-                   takes the file — before the rule, before the steps — because
-                   a refusal is news and the two lines below it are standing
-                   help. src/social-page.js writes the refusal here, naming the
+              <!-- Ships empty, immediately after the two source actions and
+                   before the file rule, so a refusal precedes standing help. src/social-page.js writes the refusal here, naming the
                    rejected file's own size or type beside the stated limit, the
                    step that answers that particular rule, and whether anything
                    is still attached — a refused file is not a change to the

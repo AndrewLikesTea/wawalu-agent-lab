@@ -197,34 +197,25 @@ test("the help text and the refusals state the limit and the formats identically
   for (const mention of formats) assert.equal(mention, "PNG, JPEG, GIF, or WebP");
 });
 
-// #2594: the two ways in, read the way the region actually renders. The file
-// route quoted the label on the control immediately below it, so a visitor
-// reading straight down the open composer met "Choose image" twice in a row,
-// once as the end of a sentence and once as a button — one broken line where
-// there are meant to be two choices. This reads the whole fieldset's text back
-// in order and pins the shape: two labelled routes, and the rule about the file
-// still beside it.
-// #3104 names the picker in the file route again, in People's words, and closes
-// the route on a full stop — so the instruction and the control read as two
-// sentences, "…from this device. Choose image", not one broken line.
-test("the image field offers Paint and a file as two routes, ending the file route before the picker", async (t) => {
+// The source is part of each action label, without a repeated device instruction.
+test("the image field offers Paint and a file as two clearly named actions", async (t) => {
   const { document } = await openComposer(t);
   const picker = document.querySelector(".media-picker");
   const region = textOf(picker);
 
-  // Said once by the route and once by the control, and nowhere else.
-  assert.equal(region.split("Choose image").length - 1, 2,
-    `"Choose image" is not said exactly twice in the image field: ${region}`);
-  assert.match(region, /from this device\.\s+Choose image/,
-    `the file route runs into the control's label: ${region}`);
-  assert.equal(textOf(document.querySelector('label[for="post-image"]')), "Choose image");
+  // Said once by the device control.
+  assert.equal(region.split("Choose image").length - 1, 1,
+    `"Choose image" is not said exactly once in the image field: ${region}`);
+  assert.match(region, /Choose image from this device/,
+    `the device source is missing from the control's label: ${region}`);
+  assert.equal(textOf(document.querySelector('label[for="post-image"]')), "Choose image from this device");
 
   // Two routes, each readable on its own: one names where the image is made,
   // the other where it already is, and neither carries the other's words.
   const routes = document.querySelector("#post-image-steps").querySelectorAll("li").map(textOf);
   assert.equal(routes.length, 2, `the field offers ${routes.length} routes`);
-  assert.match(routes[0], /^From Paint: /);
-  assert.equal(routes[1], "From a file: select Choose image to add an image from this device.");
+  assert.match(routes[0], /^Create or open in Paint /);
+  assert.equal(routes[1], "Choose image from this device");
   assert.doesNotMatch(routes[1], /Paint/, "the file route carries the Paint route too");
 
   // The Paint route still names the control to press inside Paint, byte for
@@ -268,8 +259,8 @@ test("the image field states the formats and the size exactly once, in plain sen
   // it applies to, at the moment it applies.
   assert.equal(textOf(hint), "PNG, JPEG, GIF, or WebP, up to 512 KB");
   assert.doesNotMatch(textOf(document.querySelector(".media-picker")), /Reduce or re-export/);
-  assert.equal(textOf(document.querySelector('label[for="post-image"]')), "Choose image");
-  // The file route names the control once (#3104); the rule never does.
+  assert.equal(textOf(document.querySelector('label[for="post-image"]')), "Choose image from this device");
+  // The list names the device action once; the rule never does.
   assert.equal(help.split("Choose image").length - 1, 1,
     `the help names the control's label other than once: ${help}`);
   assert.equal(textOf(hint).split("Choose image").length - 1, 0,
@@ -281,19 +272,18 @@ test("the image field states the formats and the size exactly once, in plain sen
   // The two routes stay two labelled items — not one sentence joined by "or"
   // (#2514) — and the new-tab behavior remains declared in the link's own text.
   assert.equal(textOf(steps),
-    "From Paint: Create or open an image in Paint (opens in a new tab),"
-    + " then select “Use this image in a Social post”."
-    + " From a file: select Choose image to add an image from this device.");
+    "Create or open in Paint (opens in a new tab)"
+    + " In Paint, select “Use this image in a Social post”."
+    + " Choose image from this device");
   const paint = steps.querySelector("a");
   assert.equal(paint.getAttribute("href"), "/paint/");
   assert.equal(paint.getAttribute("target"), "_blank");
   assert.equal(paint.getAttribute("rel"), "noopener");
   assert.match(textOf(paint), /\(opens in a new tab\)/);
 
-  // Both lines are still there and still described, so nothing the file input
-  // names has been left pointing at a node that no longer exists.
+  // The input describes its constraint and status, without repeating Paint help.
   assert.equal(document.querySelector("#post-image").getAttribute("aria-describedby"),
-    "post-image-hint post-image-steps post-media-status");
+    "post-image-hint post-media-status");
   assert.equal(document.querySelectorAll("#post-image-hint").length, 1);
   assert.equal(document.querySelectorAll("#post-image-steps").length, 1);
 });
@@ -381,7 +371,7 @@ test("the refusal goes when a file the field accepts arrives", async (t) => {
   assert.equal(textOf(error), "");
   assert.equal(document.querySelector("#post-image").getAttribute("aria-invalid"), null);
   assert.equal(document.querySelector("#post-image").getAttribute("aria-describedby"),
-    "post-image-hint post-image-steps post-media-status");
+    "post-image-hint post-media-status");
   // And the accepted file is where a refused one never got to: on screen, with
   // the control that takes it back off again.
   assert.equal(document.querySelector("#compose-media").hidden, false);
@@ -498,7 +488,7 @@ test("a refused file leaves an accepted image attached, described, and publishab
   assert.equal(input.value, "");
   assert.equal(input.getAttribute("aria-invalid"), "true");
   assert.equal(input.getAttribute("aria-describedby"),
-    "post-image-hint post-image-steps post-media-status post-image-error");
+    "post-image-hint post-media-status post-image-error");
 });
 
 // Nothing attached is the other half, and it is a different sentence: an empty
@@ -551,7 +541,7 @@ test("Remove image clears the refusal along with the image", async (t) => {
   assert.equal(textOf(error), "");
   const input = document.querySelector("#post-image");
   assert.equal(input.getAttribute("aria-invalid"), null);
-  assert.equal(input.getAttribute("aria-describedby"), "post-image-hint post-image-steps post-media-status");
+  assert.equal(input.getAttribute("aria-describedby"), "post-image-hint post-media-status");
   assert.equal(document.querySelector("#compose-media").hidden, true);
   assert.equal(removeImageControls(document).length, 0);
   assert.equal(document.activeElement?.id, "post-image");

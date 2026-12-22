@@ -417,7 +417,7 @@ test("the composer describes no failure that has not happened yet", async (t) =>
   // One offer of Paint on the page, and it is the composer's. The hero carried a
   // second button with the same four words, and the feed's empty state a third.
   const paint = page.document.querySelectorAll("a")
-    .filter((anchor) => textOf(anchor).startsWith("Create or open an image in Paint"));
+    .filter((anchor) => textOf(anchor).startsWith("Create or open in Paint"));
   assert.equal(paint.length, 1, "Social offers Paint more than once again");
   assert.match(textOf(paint[0]), /\(opens in a new tab\)/);
 });
@@ -479,7 +479,7 @@ test("the opener and heading use Write a post, and the submit reads Publish post
   assert.equal(textOf(page.document.querySelector("#post-submit")), "Publish post",
     "the submit control drifted from its own label, or grew an arrow back");
   const panelWords = textOf(page.document.querySelector("#post-compose-panel"))
-    .replaceAll("Create or open an image in Paint", "");
+    .replaceAll("Create or open in Paint", "");
   assert.doesNotMatch(panelWords, /\bcreate\b/i,
     "the composer names the post with a second verb again");
   // Counted, not compared against null: a surviving element sends assert.equal
