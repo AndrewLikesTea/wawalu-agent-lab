@@ -121,7 +121,7 @@ for (const [name, document] of Object.entries(NEARBY_INVITATION)) {
     assert.ok(sentence.indexOf(lead) + lead.length <= sentence.indexOf("From a file:"),
       `${name}'s helper gives the file step before saying where posts are published`);
     const steps = sentence.slice(sentence.indexOf(lead) + lead.length);
-    assert.ok(steps.indexOf("Paint") < steps.indexOf("Publish a post on Social"),
+    assert.ok(steps.indexOf("Paint") < steps.indexOf("Write a post on Social"),
       `${name}'s helper names the two steps out of order`);
 
     // The destination, then the two linked steps that reach it. It used to read
@@ -142,7 +142,7 @@ for (const [name, document] of Object.entries(NEARBY_INVITATION)) {
     const result = "A published post with an image appears on People, under the display name you publish it with.";
     assert.equal(sentence.split(result).length - 1, 1,
       `${name}'s helper does not explain where the post appears exactly once`);
-    assert.ok(sentence.indexOf("Publish a post on Social.") < sentence.indexOf(result),
+    assert.ok(sentence.indexOf("Write a post on Social.") < sentence.indexOf(result),
       `${name}'s helper states the result before the step that produces it`);
     assert.ok(sentence.indexOf(result) < sentence.indexOf("A published post is public"),
       `${name}'s helper states the consequence before it says what publishing does`);
@@ -165,7 +165,7 @@ for (const [name, document] of Object.entries(NEARBY_INVITATION)) {
       .filter((anchor) => (anchor.getAttribute("href") ?? "").startsWith("/social.html"));
     // One: the step. The conditions are stated here, not linked (#2484).
     assert.equal(toSocial.length, 1, `${name}'s helper names Social without linking it, or links it too often`);
-    assert.equal(textOf(toSocial[0]), "Publish a post on Social");
+    assert.equal(textOf(toSocial[0]), "Write a post on Social");
     // The composer, not the top of the feed: src/social-page.js reveals the
     // collapsed panel for this hash, so the reader lands on the field.
     assert.equal(toSocial[0].getAttribute("href"), `${SOCIAL_COMPOSER_PATH}#post-form`);
@@ -761,7 +761,7 @@ test("People names the same steps in the same words as the composer", async () =
     + "From Paint: Create or open an image in Paint (opens in a new tab), then select “Use this image in a Social post”. "
     + "From a file: when you write a Social post, select Choose image to add an image from this device. "
     + "Either way, fill in the required image description. "
-    + "Publish a post on Social. A published post with an image appears on People, "
+    + "Write a post on Social. A published post with an image appears on People, "
     + "under the display name you publish it with. "
     // Who can read a published post, in the one wording Social and the shared
     // post page also render (#2734). Social says it in the storage block above
@@ -778,7 +778,7 @@ test("People names the same steps in the same words as the composer", async () =
   const DESCRIPTION_FIELD = "image description";
   assert.ok(invitation.includes(`the required ${DESCRIPTION_FIELD}`),
     `People does not name the description as required: ${invitation}`);
-  assert.ok(invitation.indexOf(DESCRIPTION_FIELD) < invitation.indexOf("Publish a post on Social."),
+  assert.ok(invitation.indexOf(DESCRIPTION_FIELD) < invitation.indexOf("Write a post on Social."),
     "People names the description after the publishing step it is required for");
   assert.doesNotMatch(invitation, /caption|alt text/i,
     "People invents a second name for the field Social calls the image description");
@@ -805,7 +805,7 @@ test("People names the same steps in the same words as the composer", async () =
   assert.ok(composer.includes(`“${handoff}”`));
   assert.ok(invitation.includes(`“${handoff}”`));
   assert.ok(invitation.indexOf(handoff) < invitation.indexOf(DESCRIPTION_FIELD));
-  assert.ok(invitation.indexOf("Publish a post on Social.") < invitation.indexOf(RESULT));
+  assert.ok(invitation.indexOf("Write a post on Social.") < invitation.indexOf(RESULT));
   const paintLink = documents.People.getElementById("profile-paint-route");
   assert.equal(textOf(paintLink), "Create or open an image in Paint (opens in a new tab)");
   assert.equal(textOf(composerPaintLink()), "Create or open in Paint (opens in a new tab)");

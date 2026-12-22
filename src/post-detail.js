@@ -46,15 +46,15 @@ import { EXAMPLE_POST_LABEL, isExamplePost, normalizeImage } from "./social.js";
 // collapsed panel. Its words are about the reader, not about this post, so it
 // stands in every state, including the one where the lookup is still running.
 //
-// The label names Social so readers know this link opens another page to publish.
-// It names the destination and the act, not a control: Social's own composer
-// trigger reads "Write a post" and its submit reads "Publish post" (#2389).
+// The label names Social so readers know this link opens another page to write.
+// It only opens the composer, so it says "Write", like Social's own composer
+// trigger; "Publish" names only the submit, "Publish post" (#2389, #3362).
 //
 // Each label leads with its own verb (#2717). Both read "Open Social to read the
 // Social feed" and "Open Social to publish a post", so the words a reader scans
 // first were the same four on both, and the act that tells them apart arrived
 // fifth. The action comes first now, and the two actions differ on their first
-// word: "Read" and "Publish". The feed is still named the way the rest of the
+// word: "Read" and "Write". The feed is still named the way the rest of the
 // site names it — "the Social feed", Social's own heading and People's sentence
 // about this destination since #2698, which replaced a "whole feed" that was a
 // third name for one surface — and the publishing route still names Social,
@@ -62,7 +62,7 @@ import { EXAMPLE_POST_LABEL, isExamplePost, normalizeImage } from "./social.js";
 export const POST_EXITS = {
   social: { href: "/social.html", label: "Read the Social feed" },
   people: { href: "/profile.html" },
-  publish: { href: "/social.html#post-form", label: "Publish a post on Social" },
+  publish: { href: "/social.html#post-form", label: "Write a post on Social" },
 };
 // Display names are data, not slugs: preserve the same value in words and URL.
 // A blank name is no name, so neither half may promise one.

@@ -64,7 +64,7 @@ function exits(document) {
   return document.querySelectorAll("a").filter((link) => !link.hidden && (
     // Each route leads with its own act since #2717, so this matches the three
     // openers rather than one shared "Open … to".
-    /^Read the Social feed|^Publish a post on Social|^See image posts by .* on People|←|Back to/.test(link.textContent)
+    /^Read the Social feed|^Write a post on Social|^See image posts by .* on People|←|Back to/.test(link.textContent)
     // …and any chrome link that is on the page with no words in it. The People
     // label is now written from the loaded display name, so a name the page
     // cannot put in a label leaves a focusable link holding nothing — the one
@@ -105,7 +105,7 @@ const RETIRED_IDENTITY = "Whoever published this post chose the display name on 
 
 const SOCIAL = { label: "Read the Social feed", href: "/social.html" };
 const PEOPLE = { label: "See image posts by Mina Okafor on People", href: "/profile.html" };
-const PUBLISH = { label: "Publish a post on Social", href: "/social.html#post-form" };
+const PUBLISH = { label: "Write a post on Social", href: "/social.html#post-form" };
 const MINA = "/profile.html?author=Mina%20Okafor";
 
 test("a post that loads is headed by its display name and reads name, time, caption, image, description", async () => {
@@ -138,6 +138,26 @@ test("a post that loads is headed by its display name and reads name, time, capt
     // The post named its author, so the People link now points at that one
     // display name's view — which is what its words promised all along.
     assertExits(page, MINA, "loaded");
+  } finally {
+    page.restore();
+  }
+});
+
+// #3362: "Publish" names one control on the site, Social's submit "Publish
+// post". The route from here only opens that composer, so it says "Write", the
+// verb on Social's own opener; this page has no control that publishes.
+test("the route to Social's composer says Write a post, and nothing on the post page says Publish a post", async () => {
+  const page = await openPostPage("?id=p-image", seedOnly([SEED_POST]));
+  try {
+    const { document } = page;
+    const toComposer = document.querySelectorAll("a")
+      .filter((link) => (link.getAttribute("href") ?? "").includes("#post-form"));
+    assert.equal(toComposer.length, 1, "the post page offers the composer route more or less than once");
+    assert.equal(textOf(toComposer[0]), "Write a post on Social");
+    assert.equal(document.querySelectorAll("a,button,summary")
+      .filter((node) => /\bPublish\b/.test(textOf(node))).length, 0,
+    "a control on the post page says Publish, but only Social's submit publishes");
+    assert.doesNotMatch(textOf(document.body), /Publish a post/);
   } finally {
     page.restore();
   }

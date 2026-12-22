@@ -126,7 +126,7 @@ test("a display name with zero image posts is answered under that name, with a s
     // is the reset rather than the editor.
     assert.equal(document.querySelectorAll(".empty-state").length, 1);
     const panel = document.querySelector("#profile-feed-status").querySelector(".empty-state");
-    assert.equal(textOf(panel), "The display name “Ari” has no image posts yet.Choose another display nameClear selection and show all display namesPublish a post on Social");
+    assert.equal(textOf(panel), "The display name “Ari” has no image posts yet.Choose another display nameClear selection and show all display namesWrite a post on Social");
     assert.equal(textOf(panel.querySelectorAll("a")[0]), "Choose another display name");
     assert.equal(panel.querySelectorAll("a")[0].getAttribute("href"), "#profile-name-picker");
     // And the page's one voice names the display name, because an announcement
@@ -154,11 +154,11 @@ test("a feed with no pictures under any name states the path once, under the gri
     assert.equal(textOf(panel.querySelector("h3")), "No one has published an image post on Social yet.");
     assert.equal(textOf(panel), "The display name “Ari” has no image posts yet.No one has published an image post on Social yet."
       + "Image posts appear here, under the display name they were published under, once someone publishes one."
-      + "Go to the steps for adding the first image postClear selection and show all display namesPublish a post on Social");
+      + "Go to the steps for adding the first image postClear selection and show all display namesWrite a post on Social");
     assert.doesNotMatch(textOf(panel), /published as|Showing \d+ image post/);
     assert.equal(textOf(document.querySelector("#profile-announcer")), "No one has published an image post on Social yet.");
     const routes = panel.querySelectorAll("a");
-    assert.deepEqual(routes.map((route) => textOf(route)), ["Go to the steps for adding the first image post", "Publish a post on Social"]);
+    assert.deepEqual(routes.map((route) => textOf(route)), ["Go to the steps for adding the first image post", "Write a post on Social"]);
     assert.equal(routes[0].getAttribute("href"), "#profile-create-steps");
     assert.equal(routes[1].getAttribute("href"), "/social.html#post-form");
     // The fragment lands on the sequence that carries the Paint and Social links.
@@ -176,7 +176,7 @@ test("a feed with no pictures under any name states the path once, under the gri
     // The page states the path from a blank grid to a picture on it, in the
     // order the steps happen, beside the state that needs it.
     assert.match(textOf(document.querySelector(".feed-create")),
-      /People shows image posts\. To add your image post, publish it on Social, starting from Paint or from a file\. From Paint: Create or open an image in Paint \(opens in a new tab\), then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image to add an image from this device\. Either way, fill in the required image description\. Publish a post on Social\. A published post with an image appears on People, under the display name you publish it with\./);
+      /People shows image posts\. To add your image post, publish it on Social, starting from Paint or from a file\. From Paint: Create or open an image in Paint \(opens in a new tab\), then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image to add an image from this device\. Either way, fill in the required image description\. Write a post on Social\. A published post with an image appears on People, under the display name you publish it with\./);
   } finally {
     page.restore();
   }

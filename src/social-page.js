@@ -517,7 +517,7 @@ async function init() {
   // the post field would skip it — so it opens without taking focus.
   //
   // A plain #post-form arrival has no such panel and no such explanation. It is
-  // somebody who followed a link that named the act ("Publish a post on Social"
+  // somebody who followed a link that named the act ("Write a post on Social"
   // on the shared post page) and asked for this form by name, and the browser's own
   // fragment jump scrolls the panel into view without moving the keyboard
   // anywhere: a keyboard reader would land looking at a form whose first field

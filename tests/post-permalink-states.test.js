@@ -623,7 +623,7 @@ test("a post with no image renders no image element and no empty frame to hold o
 const SOCIAL_LINK = "Read the Social feed";
 const PEOPLE_LINK = "See image posts by Mina Okafor on People";
 // Both routes name Social; their labels explain whether to read or publish.
-const PUBLISH_LINK = "Publish a post on Social";
+const PUBLISH_LINK = "Write a post on Social";
 const CHROME_LINKS = [SOCIAL_LINK, PEOPLE_LINK, PUBLISH_LINK];
 // What each state offers. Social is true whatever the lookup did — the feed
 // exists either way — so it stands in all four. People is offered only where

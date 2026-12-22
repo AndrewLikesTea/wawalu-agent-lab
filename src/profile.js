@@ -361,13 +361,11 @@ export function profileEmptyText(author, { anyImages = true } = {}) {
 //
 // It used to be built from Social's composer label, so the words a reader was
 // sent to were the words on the control they arrived at. Social's trigger is
-// "Write a post" now and its submit is "Publish post" (#2389), and this phrase
-// is deliberately neither: it describes the destination and the act, not a
-// control. The href is what keeps the promise — /social.html#post-form opens
-// the composer on arrival — and the reader completes the act at the button that
-// still says "Publish post". If this phrase is ever re-read as a control label,
-// it is "Write a post on Social" that would name one.
-export const PUBLISH_ON_SOCIAL = "Publish a post on Social";
+// "Write a post" now and its submit is "Publish post" (#2389). This link only
+// opens the composer — /social.html#post-form opens it on arrival — so it says
+// "Write" too, and "Publish" stays the word for the one button that makes a post
+// public (#3362). It adds the page name because it sends the reader elsewhere.
+export const PUBLISH_ON_SOCIAL = "Write a post on Social";
 export const PUBLISH_ON_SOCIAL_HREF = "/social.html#post-form";
 
 // The grid's first-load status says exactly what People is retrieving, and then

@@ -28,13 +28,14 @@ import assert from "node:assert/strict";
 import { loadPage, pressTab, tabSequence, textOf } from "./support/browser.js";
 import { POST_EXITS } from "../src/post-detail.js";
 import { DEMOS } from "../src/site-footer.js";
+import { COMPOSE_POST_LABEL } from "../src/social-links.js";
 import { importPageModule, waitFor } from "./support/page-module.js";
 
 const POST_PAGE = new URL("../src/post.html", import.meta.url);
 const SOCIAL_PAGE = new URL("../src/social.html", import.meta.url);
 
 const FEED_NAME = "Read the Social feed";
-const PUBLISH_NAME = "Publish a post on Social";
+const PUBLISH_NAME = "Write a post on Social";
 const FEED_HREF = "/social.html";
 const PUBLISH_HREF = "/social.html#post-form";
 
@@ -227,10 +228,9 @@ test("arriving on Social at the publish fragment lands the reader in the open co
 // words a reader scanned first were identical on both routes, so the act that
 // tells them apart arrived fifth and the two names read as one name twice.
 //
-// The verbs are not asserted as literals either. They are read off the footer's
-// Social row, which is the directory every page carries and so the site's
-// authority on what a visitor does at this destination; this page agreeing with
-// it is what keeps one name per concept across the two surfaces.
+// The verbs are not asserted as literals either. The feed's is read off the
+// footer's Social row, the directory every page carries; the composer's is read
+// off Social's opener label, so one name per concept holds across the surfaces.
 test("the two routes to Social are told apart by the words a reader scans first", async (t) => {
   const page = await loadPage(POST_PAGE, { location: { search: "?id=p-image" } });
   t.after(() => page.restore());
@@ -259,14 +259,17 @@ test("the two routes to Social are told apart by the words a reader scans first"
   assert.notDeepEqual(feed.slice(0, 3), publish.slice(0, 3),
     `both routes open on "${feed.slice(0, 3).join(" ")}", so the act that differs arrives too late`);
 
-  // Each opens on the act itself, in the verb the footer's Social row uses for
-  // it: that row says a visitor goes there to read posts or to publish one.
+  // Each opens on the act itself. The feed route uses the verb the footer's
+  // Social row opens on. The composer route only opens the composer, so it uses
+  // the verb on Social's own opener, never "Publish", which names only the
+  // submit that makes a post public (#3362).
   const social = DEMOS.find((demo) => demo.href === "/social.html");
   assert.ok(social, "the footer directory no longer has a Social row to agree with");
   assert.ok(social.purpose.startsWith(feed[0]),
     `the footer's Social row opens "${social.purpose}", not the page's "${feed[0]}…"`);
-  assert.ok(new RegExp(`\\b${publish[0]}\\b`).test(social.purpose),
-    `the footer's Social row never says "${publish[0]}", so the two surfaces name publishing differently`);
+  assert.ok(names.publish.startsWith(COMPOSE_POST_LABEL),
+    `the composer route "${names.publish}" does not use Social's opener "${COMPOSE_POST_LABEL}"`);
+  assert.notEqual(publish[0], "publish", "a route that only opens the composer says Publish");
 });
 
 test("Social without the publish fragment leaves the composer collapsed and focus alone", async (t) => {

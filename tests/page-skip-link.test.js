@@ -357,7 +357,7 @@ test("the post page's loading tab order reaches Social without a placeholder Peo
       "Separate lab tools",
       ...SITE_NAV.slice(3).map((link) => link.label),
       "Read the Social feed",
-      "Publish a post on Social",
+      "Write a post on Social",
     ],
     "the post page's tab order changed",
   );
@@ -453,7 +453,7 @@ test("the post page withholds People until it can name the loaded display name",
     [
       ["/social.html", "Read the Social feed"],
       ["/profile.html", ""],
-      ["/social.html#post-form", "Publish a post on Social"],
+      ["/social.html#post-form", "Write a post on Social"],
     ],
   );
   // People alone is withheld in the shipped markup, which is the loading state:
