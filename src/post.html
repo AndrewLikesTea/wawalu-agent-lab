@@ -162,12 +162,12 @@
              The Social link is offered in all four states — the feed is true
              whether or not this one post is.
 
-             The third route names Social as the place to publish a post. It
-             names the destination and the act, not a control: Social's own
-             composer trigger reads "Write a post" and its submit reads
-             "Publish post" (#2389).
+             The third route names Social as the place to write a post. It
+             opens the composer and publishes nothing, so it says "Write", the
+             word on Social's own composer trigger; "Publish" names only the
+             submit, "Publish post" (#2389, #3362).
 
-             The two routes to Social read "Read the Social feed" and "Publish a
+             The two routes to Social read "Read the Social feed" and "Write a
              post on Social" (#2717). Both used to open on "Open Social to", so
              the first words a reader scanned were the same on both and the act
              that tells them apart came fifth. The act leads now, and the two
@@ -190,7 +190,7 @@
         <p class="detail-page-exits">
           <a class="detail-back detail-page-back" id="post-back" href="/social.html">Read the Social feed</a>
           <a class="detail-back detail-page-back" id="post-people" href="/profile.html" hidden></a>
-          <a class="detail-back detail-page-back" id="post-publish" href="/social.html#post-form">Publish a post on Social</a>
+          <a class="detail-back detail-page-back" id="post-publish" href="/social.html#post-form">Write a post on Social</a>
         </p>
 
         <!-- The promise the two feeds make about this page, kept here by the

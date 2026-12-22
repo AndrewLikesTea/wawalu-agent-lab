@@ -427,7 +427,7 @@ test("the post page's two routes out sit after the site frame, and name where th
   assert.match(html, /<a class="detail-back detail-page-back" id="post-back" href="\/social\.html">Read the Social feed<\/a>/);
   assert.match(html, /<a class="detail-back detail-page-back" id="post-people" href="\/profile\.html" hidden><\/a>/);
   // Publishing opens Social's composer; the visible label names that destination.
-  assert.match(html, /<a class="detail-back detail-page-back" id="post-publish" href="\/social\.html#post-form">Publish a post on Social<\/a>/);
+  assert.match(html, /<a class="detail-back detail-page-back" id="post-publish" href="\/social\.html#post-form">Write a post on Social<\/a>/);
   assert.equal(html.includes("post-back-feed"), false, "the old stacked exit is gone");
   const exits = html.match(/<p class="detail-page-exits">[\s\S]*?<\/p>/)[0];
   assert.doesNotMatch(exits, /aria-label/, "an exit must not depend on aria-label to name its destination");
@@ -461,7 +461,7 @@ test("both destinations ship as constants, and only the People link's target nar
   assert.deepEqual(POST_EXITS, {
     social: { href: "/social.html", label: "Read the Social feed" },
     people: { href: "/profile.html" },
-    publish: { href: "/social.html#post-form", label: "Publish a post on Social" },
+    publish: { href: "/social.html#post-form", label: "Write a post on Social" },
   });
   // Both name a destination the nav offers: this site has a People page and no
   // page called Profile, so a link here cannot promise one.
@@ -469,7 +469,7 @@ test("both destinations ship as constants, and only the People link's target nar
 
   // The two Social routes name their different purposes and keep distinct targets.
   assert.notEqual(POST_EXITS.social.href, POST_EXITS.publish.href);
-  assert.equal(POST_EXITS.publish.label, "Publish a post on Social");
+  assert.equal(POST_EXITS.publish.label, "Write a post on Social");
 
   // Each leads with the act, and the acts differ on the first word a reader
   // scans (#2717): both labels used to open on "Open Social to", so the words

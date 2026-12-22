@@ -120,8 +120,8 @@ test("the Shiplog asks are read after the filter, the image posts and the publis
     // The heading's words follow the selection, so it is read off the heading.
     const heading = textOf(document.querySelector("#grid-title")).trim();
     assert.match(heading, /image posts/i);
-    const toolEnd = text.indexOf("Publish a post on Social");
-    for (const tool of ["Filter image posts by display name", heading, "Publish a post on Social"])
+    const toolEnd = text.indexOf("Write a post on Social");
+    for (const tool of ["Filter image posts by display name", heading, "Write a post on Social"])
       assert.ok(text.indexOf(tool) >= 0, `${tool} is not on the page`);
     for (const ask of ["A person on the Wawalu team replies by email","Request a Shiplog demonstration", "Discuss a Shiplog pilot"]) {
       const at = text.indexOf(ask);
@@ -395,7 +395,7 @@ test("People states the images-only rule once and keeps the shortcut separate fr
     assert.equal(toSocial[0].parentNode?.getAttribute("id"), "profile-social-route",
       "the filtered route to Social is not the link the picker draws");
     assert.equal(toSocial[2].getAttribute("href"), "/social.html#post-form");
-    assert.equal(textOf(toSocial[2]), "Publish a post on Social");
+    assert.equal(textOf(toSocial[2]), "Write a post on Social");
     assert.equal(toSocial[2].parentNode?.classList?.contains("feed-create"), true,
       "the route to the composer is not in the helper beside the grid");
 
@@ -592,7 +592,7 @@ test("a name whose posts are all gone is offered the publishing flow", async () 
     assert.equal(document.querySelectorAll(".empty-state").length, 1);
     const panel = document.querySelector(".empty-state");
     assert.equal(document.querySelectorAll(".empty-state-filtered").length, 0);
-    assert.equal(textOf(panel), "The display name “Bea” has no image posts yet.Choose another display nameClear selection and show all display namesPublish a post on Social");
+    assert.equal(textOf(panel), "The display name “Bea” has no image posts yet.Choose another display nameClear selection and show all display namesWrite a post on Social");
     assert.equal(panel.querySelectorAll("a")[0].getAttribute("href"), "#profile-name-picker");
   } finally {
     page.restore();
@@ -628,7 +628,7 @@ test("an empty display name is named in prose once and counted once", async () =
     // feed holds image posts under other display names, so it is the filter that
     // emptied the view. Guidance rather than a second telling of the count.
     assert.equal(document.querySelectorAll(".empty-state").length, 1);
-    assert.equal(textOf(document.querySelector(".empty-state")), "The display name “Nova” has no image posts yet.Choose another display nameClear selection and show all display namesPublish a post on Social");
+    assert.equal(textOf(document.querySelector(".empty-state")), "The display name “Nova” has no image posts yet.Choose another display nameClear selection and show all display namesWrite a post on Social");
   } finally {
     page.restore();
   }
@@ -1301,23 +1301,23 @@ test("a selected name with no image posts offers the picker and Social, and the 
     // One region, not two, and not an empty list.
     assert.equal(document.querySelectorAll(".empty-state").length, 1);
     const empty = document.querySelector(".empty-state");
-    assert.equal(textOf(empty), "The display name “Nova” has no image posts yet.Choose another display nameClear selection and show all display namesPublish a post on Social");
+    assert.equal(textOf(empty), "The display name “Nova” has no image posts yet.Choose another display nameClear selection and show all display namesWrite a post on Social");
     assert.equal(document.querySelector("#profile-grid").querySelectorAll(".profile-grid").length, 0,
       "the grid drew an empty list beside the region that explains it");
     assert.deepEqual(empty.querySelectorAll("a").map((a) => [textOf(a), a.getAttribute("href")]), [
       ["Choose another display name", "#profile-name-picker"],
-      ["Publish a post on Social", "/social.html#post-form"],
+      ["Write a post on Social", "/social.html#post-form"],
     ]);
     // One ordered account of the handoff on the page, and it is the sequence
     // under the grid — Paint, the control, the description, publish, People.
     const invitation = textOf(document.querySelector(".feed-create"));
     assert.match(invitation,
-      /People shows image posts\. To add your image post, publish it on Social, starting from Paint or from a file\. From Paint: Create or open an image in Paint \(opens in a new tab\), then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image to add an image from this device\. Either way, fill in the required image description\. Publish a post on Social\. A published post with an image appears on People, under the display name you publish it with\./);
+      /People shows image posts\. To add your image post, publish it on Social, starting from Paint or from a file\. From Paint: Create or open an image in Paint \(opens in a new tab\), then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image to add an image from this device\. Either way, fill in the required image description\. Write a post on Social\. A published post with an image appears on People, under the display name you publish it with\./);
     assert.match(invitation, /A published post is public and cannot be edited or deleted/);
     assert.match(invitation, /Do not include customer or production data\./);
     // The panel's direct link and the sequence's step: twice, never a third time.
     const main = textOf(document.getElementById("main-content"));
-    assert.equal((main.match(/Publish a post on Social/g) ?? []).length, 2,
+    assert.equal((main.match(/Write a post on Social/g) ?? []).length, 2,
       "People prompts the trip to Social's composer a third time");
     assert.equal((main.match(/image in Paint/g) ?? []).length, 2,
       "Paint appears in the compact action group and the detailed guidance");

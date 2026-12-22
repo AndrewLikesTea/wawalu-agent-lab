@@ -12,7 +12,7 @@ import { importPageModule, waitFor } from "./support/page-module.js";
 const PAGE_URL = new URL("../src/profile.html", import.meta.url);
 const SEED_ROUTE = "/social-demo-data.json";
 const LIVE_ROUTE = "/api/social-posts?limit=100";
-const PUBLISH = ["Publish a post on Social", "/social.html#post-form"];
+const PUBLISH = ["Write a post on Social", "/social.html#post-form"];
 
 const seedPost = (id, author, withImage = true) => ({
   id, author, body: `${id} from ${author}`, caption: null,

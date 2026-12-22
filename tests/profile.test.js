@@ -682,7 +682,7 @@ test("the People picker and the page's own description use one term for what is 
   // the term and the link rather than to the whole sentence, which is the helper
   // beside the grid and is worded with Social's composer.
   assert.match(html, /A published post with an image appears on People, under the display name you publish it with\./);
-  assert.match(html, /then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image to add an image from this device\. Either way, fill in the required image description\. <a[^>]+>Publish a post on Social<\/a>\. A published post with an image appears on People, under the display name you publish it with\./);
+  assert.match(html, /then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image to add an image from this device\. Either way, fill in the required image description\. <a[^>]+>Write a post on Social<\/a>\. A published post with an image appears on People, under the display name you publish it with\./);
   const social = await readFile(new URL("../src/social.html", import.meta.url), "utf8");
   assert.match(social, /<label for="post-author">Display name <span class="label-optional">\(optional\)<\/span><\/label>/,
     "the composer names the same thing the picker selects");
@@ -919,7 +919,7 @@ test("People offers the trip to Social's composer in one phrase, in one place", 
   // People's one phrase for the trip names the act and the page it happens on,
   // and nothing else is added, so a reader who follows the offer meets the words
   // the page gave them.
-  assert.equal(PUBLISH_ON_SOCIAL, "Publish a post on Social");
+  assert.equal(PUBLISH_ON_SOCIAL, "Write a post on Social");
   // And the wait over the grid is not a second copy of it (#2735).
   assert.equal(loadingSummaryText(), "Image posts are loading. Each one was published on Social.");
   assert.doesNotMatch(loadingSummaryText(), new RegExp(PUBLISH_ON_SOCIAL),
