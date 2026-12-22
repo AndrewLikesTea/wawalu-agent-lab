@@ -499,6 +499,47 @@ for (const openerId of ["post-compose-open", "feed-state"]) {
   });
 }
 
+// #3360. The order above is read off tabSequence, a list; this walks it press by
+// press from where open() lands, the way a keyboard reader travels. pressTab
+// silently restarts at stop 0, so every step is also checked to sit exactly one
+// further along than the last — a wrap would land on an earlier name and fail.
+test("Tab walks forward from the opened heading in visible order without wrapping", async (t) => {
+  const { document, feed, id } = await setup(t);
+  id("post-compose-open").focus();
+  pressKey(document, "Enter");
+  assert.equal(document.activeElement?.id, "post-form-title");
+  // The description field is a stop only once an image is attached.
+  feed.description.setAttached(true);
+  id("compose-media").hidden = false;
+  const expected = [
+    "post-body", "secondary-button paint-link", "post-image", "remove-image",
+    "post-image-alt", "post-author", "post-submit", "post-compose-cancel",
+  ];
+  let last = -1;
+  for (const name of expected) {
+    const landed = nameOf(pressTab(document));
+    const at = expected.indexOf(landed);
+    assert.equal(at, last + 1, `Tab landed on ${landed} after step ${last}; the walk wrapped or skipped`);
+    last = at;
+  }
+});
+
+// #3360. Escape before the composer has ever opened: the press is left to the
+// page, nothing throws, and focus and the opener's state stay put. close() on a
+// closed composer is the same no-op.
+test("Escape and close() while the composer is closed do nothing and do not throw", async (t) => {
+  const { document, feed, id } = await setup(t);
+  const trigger = id("post-compose-open");
+  trigger.focus();
+  assert.doesNotThrow(() => pressKey(document, "Escape"));
+  assert.equal(id("post-compose-panel").hidden, true);
+  assert.equal(trigger.getAttribute("aria-expanded"), "false");
+  assert.equal(document.activeElement?.id, "post-compose-open");
+  id("post-name-filter").focus();
+  assert.doesNotThrow(() => feed.composer.close());
+  assert.equal(document.activeElement?.id, "post-name-filter");
+});
+
 test("a removed opener falls back safely and an unfocusable heading falls back to the post", async (t) => {
   const { document, feed, id } = await setup(t);
   const opener = id("feed-state").querySelector("button");
