@@ -125,3 +125,13 @@ dialog#post-compose-panel::backdrop { background:rgba(0,0,0,.55); }
   border-top:1px solid #d1cfc7; min-width:0;
 }
 #post-compose-actions button { min-width:0; max-width:100%; flex:1 1 0; }
+
+/* Social's source choices share a neutral control treatment and equal tracks.
+   The label's keyboard ring is styles.css's .file-button:has(input:focus-visible). */
+#post-image-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; width:100%; margin:0; padding:0; list-style:none; }
+#post-image-steps li { min-width:0; }
+#post-image-steps .secondary-button { width:100%; min-height:64px; margin:0; line-height:1.5; text-align:center; overflow-wrap:anywhere; }
+#post-paint-hint { display:block; margin-top:6px; }
+@media (max-width:600px) {
+  #post-image-steps { grid-template-columns:minmax(0,1fr); }
+}
