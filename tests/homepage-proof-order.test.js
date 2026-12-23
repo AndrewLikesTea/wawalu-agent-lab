@@ -286,7 +286,8 @@ test("evaluation kit previews the canonical blank criteria without interaction",
   const kit = doc.getElementById("hero-evaluation-kit");
   assert.equal(kit.tagName, "SECTION");
   assert.equal(doc.getElementById(kit.getAttribute("aria-labelledby")).tagName, "H2");
-  const rows = kit.querySelectorAll("li");
+  // The criteria list only: the evaluation summary's link list sits in the kit too (#3368).
+  const rows = kit.querySelector("ol").querySelectorAll("li");
   assert.deepEqual(rows.map((row) => textOf(row.querySelector("h3"))),
     PILOT_SCORECARD_CRITERIA.map(([name]) => name));
   const descriptions = [

@@ -12,21 +12,35 @@ export const TEAM_SUMMARY_IDS = Object.freeze({
   status: "evaluation-team-summary-status",
 });
 
-export const TEAM_SUMMARY_COPY_LABEL = "Copy evaluation summary";
+export const TEAM_SUMMARY_COPY_LABEL = "Copy summary";
 export const TEAM_SUMMARY_MESSAGES = Object.freeze({
   copying: "Copying the evaluation summary…",
-  copied: "Evaluation summary copied. Paste it into a message to your team.",
+  copied: "Summary copied.",
   unavailable: "This browser does not allow copying from this page. Select the summary above and copy it by hand.",
   failed: "Could not copy the evaluation summary. Select the summary above and copy it by hand.",
 });
 
 const clean = (node) => (node.textContent ?? "").replace(/\s+/g, " ").trim();
 
-/** The copied plain text: the visible summary's heading and paragraphs, in order. */
+/** Each listed destination as "label: absolute URL", resolved against this page (#3368). */
+function linkLines(root, doc) {
+  const loc = [doc.location, globalThis.location, globalThis.window?.location].find((l) => l?.origin) ?? {};
+  const base = `${loc.origin ?? ""}${loc.pathname || "/"}`;
+  const anchors = Array.from(root.querySelectorAll("li"), (li) => li.querySelector("a")).filter(Boolean);
+  return anchors.map((a) => {
+    let url = a.getAttribute("href") ?? "";
+    try { url = new URL(url, base).href; } catch { /* keep the authored href */ }
+    return `${clean(a)}: ${url}`;
+  });
+}
+
+/** The copied plain text: the visible summary's heading, paragraphs and links, in order. */
 export function teamSummaryText(doc = globalThis.document) {
   const root = doc?.getElementById(TEAM_SUMMARY_IDS.text);
   if (!root) return "";
-  return Array.from(root.querySelectorAll("h3, p"), clean).filter(Boolean).join("\n\n");
+  const blocks = Array.from(root.querySelectorAll("h3, p"), clean).filter(Boolean);
+  const links = linkLines(root, doc);
+  return [...blocks, ...(links.length ? [links.join("\n")] : [])].join("\n\n");
 }
 
 /** Resolve the message the status line should carry after one copy attempt. */
