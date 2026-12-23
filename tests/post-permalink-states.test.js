@@ -24,6 +24,7 @@ import { POST_EXAMPLE_PROVENANCE, POST_PUBLISHED_PROVENANCE, postProvenanceSente
 import { EXAMPLE_POST_LABEL, FEED_LOADING_LINE, PUBLISHED_POST_REACH, PUBLISHED_POST_TERMS } from "../src/social.js";
 import { loadingSummaryText } from "../src/profile.js";
 import { importPageModule, waitFor } from "./support/page-module.js";
+import { POST_COPY_LABEL } from "../src/post-share.js";
 
 const SEED_URL = "/social-demo-data.json";
 
@@ -1663,31 +1664,42 @@ test("the painted page tells a cold visitor what Social is, once, and no longer 
 
 /* ------------- the link the feeds promise, named on arrival --------------- */
 
-// Both feeds explain opening a post and sharing its link. People names
-// "a link you can share"; Social now names the copy control in a separate step.
-// The destination tells the reader what to do: copy this page's address to
-// share the post (#3352 — it used to only describe the address as shareable).
+// Both feeds and the destination give one instruction for sharing a post, and
+// all three name the same control (#3374). Social and People say: select Open
+// post, then select Copy link to this post. The post page ships "copy this
+// page's address" — the one route its waiting, not-found and error states have —
+// and src/post-page.js rewrites that same paragraph to name the Copy link to
+// this post button once the loaded post draws it, seed and live alike.
 //
-// Standing copy — no code in src/post-page.js writes this paragraph — which is
-// how it holds through a fetch that empties #post-detail and repaints the page
-// around it. Asserted in the painted page per state rather than inferred from
-// the markup, because "nothing rewrites it" is the claim being tested.
+// Asserted in the painted page per state rather than inferred from the markup,
+// because which sentence stands in which state is the claim being tested.
 const SHARED_PHRASE = "a link you can share";
 const ADDRESS_NOTE = "To share this post, copy this page’s address.";
+const LOADED_NOTE = `To share this post, select ${POST_COPY_LABEL}.`;
 const RETIRED_ADDRESS_NOTE = `This page’s address opens this one post, so it is ${SHARED_PHRASE}.`;
-const FEED_PROMISE = "Select Open post to see a post on its own page, with a link you can share.";
+const FEED_PROMISE = `Select Open post to see a post on its own page, then select ${POST_COPY_LABEL} to share it.`;
+const RETIRED_FEED_PROMISES = [
+  "Select Open post to see a post on its own page, with a link you can share.",
+  "Select Open post to see a post on its own page. Then select Copy link to this post to share its link.",
+];
 
-// What the note may never do: name a control. The copy button is drawn on the
-// loaded post and on nothing else, so an instruction to select one is an
+// What the shipped note may never do: name a control. The copy button is drawn
+// on the loaded post and on nothing else, so an instruction to select one is an
 // instruction three of this page's four states cannot be followed on.
 const NAMES_A_CONTROL = /\bselect\b|\bbutton\b|copy link|\bpress\b|\btap\b|address bar/i;
 
-function assertAddressNoteStands(document, where) {
+function assertAddressNoteStands(document, where, { loaded = false } = {}) {
   const main = document.querySelector("#main-content");
   const text = textOf(main);
-  assert.equal(textOf(main.querySelector("#post-address")), ADDRESS_NOTE,
-    `${where}: the page stopped naming the link the feeds promised`);
-  assert.equal(times(text, ADDRESS_NOTE), 1, `${where}: the note is said ${times(text, ADDRESS_NOTE)} times`);
+  const wanted = loaded ? LOADED_NOTE : ADDRESS_NOTE;
+  const other = loaded ? ADDRESS_NOTE : LOADED_NOTE;
+  assert.equal(textOf(main.querySelector("#post-address")), wanted,
+    `${where}: the sharing instruction does not match the controls on the page`);
+  assert.equal(times(text, wanted), 1, `${where}: the note is said ${times(text, wanted)} times`);
+  assert.equal(times(text, other), 0, `${where}: the other state's sharing instruction is on the page`);
+  assert.equal(document.querySelectorAll("#post-copy").length, loaded ? 1 : 0,
+    `${where}: the instruction and the ${POST_COPY_LABEL} button disagree`);
+  if (loaded) assert.equal(textOf(document.querySelector("#post-copy")), POST_COPY_LABEL);
   assert.equal(times(text, RETIRED_ADDRESS_NOTE), 0, `${where}: the descriptive note this instruction replaced is back`);
   assert.equal(times(text, "To share this post"), 1,
     `${where}: the sharing instruction is said ${times(text, "To share this post")} times`);
@@ -1712,7 +1724,7 @@ function assertAddressNoteStands(document, where) {
   assert.ok(detail < social && social < note,
     `${where}: the note must read after the post and after the routes out`);
   assert.ok(note < provenance, `${where}: the sharing instruction must read before the provenance guidance`);
-  assert.ok(text.indexOf(ADDRESS_NOTE) < text.indexOf(textOf(main.querySelector("#post-provenance"))),
+  assert.ok(text.indexOf(wanted) < text.indexOf(textOf(main.querySelector("#post-provenance"))),
     `${where}: the rendered text puts the provenance guidance ahead of the sharing instruction`);
 }
 
@@ -1744,16 +1756,28 @@ test("the post page explains the link both feeds promise", async () => {
   assert.equal(html.match(/<div id="post-detail"[\s\S]*?<\/div>/)[0].includes(ADDRESS_NOTE), false,
     "the note must not sit in #post-detail");
 
-  // Both feeds explain opening and sharing once, in their own guidance.
+  // Both feeds give the same one instruction, word for word, and it names the
+  // control the loaded post page draws by the name that page gives it.
   for (const file of ["social.html", "profile.html"]) {
     const source = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
-    const promise = file === "social.html"
-      ? "Select Open post to see a post on its own page. Then select Copy link to this post to share its link."
-      : FEED_PROMISE;
-    assert.equal(times(source, promise), 1, `src/${file} no longer explains opening and sharing exactly once`);
+    assert.equal(times(source, FEED_PROMISE), 1, `src/${file} no longer explains opening and sharing exactly once`);
+    assert.equal(times(source, POST_COPY_LABEL), 1, `src/${file} names ${POST_COPY_LABEL} more or less than once`);
+    for (const retired of RETIRED_FEED_PROMISES) {
+      assert.equal(source.includes(retired), false, `src/${file} still ships a retired sharing instruction`);
+    }
   }
-  assert.ok(FEED_PROMISE.includes(SHARED_PHRASE), "the phrase the feeds promise was reworded");
+  assert.ok(LOADED_NOTE.includes(POST_COPY_LABEL), "the loaded post page names the copy control another way");
   assert.equal(html.includes(FEED_PROMISE), false, "the permalink restates the feeds' instruction instead of answering it");
+});
+
+test("the post page's sharing instruction falls back to the address when no post loads", async () => {
+  const page = await openPostPage("?id=no-such-post", seedOnly([IMAGE_POST]));
+  try {
+    assertOneState(page, "not-found", "a post that is not there");
+    assertAddressNoteStands(page.document, "a post that is not there");
+  } finally {
+    page.restore();
+  }
 });
 
 test("the note about this page's address stands through loading, a loaded example, and a visitor's post", async () => {
@@ -1777,7 +1801,7 @@ test("the note about this page's address stands through loading, a loaded exampl
     assert.equal(textOf(panel.querySelector(".detail-author-link")), IMAGE_POST.author);
     assert.equal(textOf(waiting.document.querySelector("#post-provenance")), POST_EXAMPLE_PROVENANCE,
       "the seeded post did not load as an invented example");
-    assertAddressNoteStands(waiting.document, "once the example post arrived");
+    assertAddressNoteStands(waiting.document, "once the example post arrived", { loaded: true });
   } finally {
     waiting.restore();
   }
@@ -1794,7 +1818,7 @@ test("the note about this page's address stands through loading, a loaded exampl
     assert.ok(textOf(page.panel).includes(row.content), "the visitor's post rendered without its text");
     assert.equal(textOf(page.document.querySelector("#post-provenance")), POST_PUBLISHED_PROVENANCE,
       "the page did not read this as a post a visitor published");
-    assertAddressNoteStands(page.document, "a post a visitor published");
+    assertAddressNoteStands(page.document, "a post a visitor published", { loaded: true });
   } finally {
     page.restore();
   }

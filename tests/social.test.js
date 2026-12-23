@@ -662,12 +662,16 @@ test("the feed says who wrote the posts, where the posts are", async (t) => {
   // warning four screens from the act, which is a warning a reader skims.
   assert.doesNotMatch(intro, /anyone can read a post you publish/,
     "the intro warns about publishing again, away from the control that publishes");
-  // Name the opening and sharing controls in separate steps.
-  // Social previously said nothing about opening a post.
+  // Name the opening and sharing controls, in the one sentence People and the
+  // post page share (#3374): Copy link to this post is the name the loaded post
+  // page prints on its button.
   // Not "in full": a Social card is never shortened, so the post page adds its
   // own page and a link to share, not more of the text.
-  assert.match(intro, /Select Open post to see a post on its own page\. Then select Copy link to this post to share its link\./,
+  assert.match(intro, /Select Open post to see a post on its own page, then select Copy link to this post to share it\./,
     "the intro never says what Open post leads to");
+  const mainText = textOf(page.document.querySelector("#main-content"));
+  assert.equal(mainText.split("Copy link to this post").length - 1, 1,
+    "Social gives more or fewer than one sharing instruction");
 
   // The eyebrow describes public posts; the provenance sentence distinguishes
   // invented posts from real visitor posts.

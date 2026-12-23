@@ -39,6 +39,10 @@ const REPORT_DISCLOSURE_PARAGRAPHS = [
 // paragraph has always read in.
 const INVITATION_REPORT = "To ask the Wawalu team to review this post, select Report post.";
 const INVITATION_ATTACHMENT = "Nothing about the post is attached to the request automatically.";
+// #3374: src/post.html's standing sharing sentence names the page's address,
+// the one route every state has. Beside a drawn Copy link to this post button
+// it names that button, in the words Social and People use for it.
+const SHARE_INSTRUCTION = "To share this post, select Copy link to this post.";
 const INVITATION_COPY = "Select Copy link to this post above, then paste the link into the Anything else we should know? field so the team knows which post you mean.";
 // Social's and People's reporting clause, in their bytes, closing the terms
 // sentence in #post-published-terms on the same rule: only beside a drawn
@@ -119,9 +123,12 @@ async function init() {
   const invitation = document.querySelector(".site-footer-invitation");
   const waitingInvitation = invitation?.textContent ?? "";
   const loadedInvitation = `${waitingInvitation.replace(INVITATION_ATTACHMENT, `${INVITATION_REPORT} ${INVITATION_ATTACHMENT}`)} ${INVITATION_COPY}`;
+  const address = document.querySelector("#post-address");
+  const waitingAddress = address?.textContent ?? "";
   const terms = document.querySelector("#post-published-terms");
   const waitingTerms = terms?.textContent ?? "";
   const nameControls = (drawn) => {
+    if (address) address.textContent = drawn ? SHARE_INSTRUCTION : waitingAddress;
     if (invitation) invitation.textContent = drawn ? loadedInvitation : waitingInvitation;
     if (terms) terms.textContent = drawn ? `${waitingTerms} ${OWN_POST_REMOVAL} ${TERMS_REPORT}` : waitingTerms;
     if (!reporting) return;
