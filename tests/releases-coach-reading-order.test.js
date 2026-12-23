@@ -179,7 +179,13 @@ for (const surface of surfaces) {
       for (let node = described[0]; node; node = node.parentNode) {
         assert.ok(!node.open && !node.hidden, "the description is inside a disclosure or hidden region");
       }
-      assert.deepEqual(row.querySelectorAll("a").map((link) => link.getAttribute("aria-describedby")),
+      // The shared follow-up disclosure keeps its promise outside and its
+      // intent shortcuts inside, after the tool's primary reading sequence.
+      assert.equal(row.querySelectorAll("a").length, 0);
+      const panel = document.getElementById("site-footer-panel");
+      assert.equal(panel.hidden, true);
+      assert.deepEqual(panel.querySelectorAll("[data-follow-up-intent]")
+        .map((link) => link.getAttribute("aria-describedby")),
         [ASK_ABOUT_SHIPLOG_DESCRIPTION_ID, ASK_ABOUT_SHIPLOG_DESCRIPTION_ID]);
       return;
     }

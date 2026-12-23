@@ -3,7 +3,7 @@
 // tests/site-footer.test.js checks the authored pages against this generator.
 // #3264: the button after the two asks unfolds the form (src/follow-up-disclosure.js);
 // it ships hidden and open-labelled, so with no script the form simply shows.
-const toggle = (indent, describedBy) => `${indent}<button type="button" class="secondary-button" id="site-footer-toggle" aria-expanded="true" aria-controls="site-footer-panel" aria-describedby="${describedBy}" hidden>Write a follow-up request</button>`;
+const toggle = (indent, describedBy) => `${indent}<button type="button" class="secondary-button" id="site-footer-toggle" aria-expanded="true" aria-controls="site-footer-panel" aria-describedby="${describedBy}" hidden>Shiplog follow-up</button>`;
 
 export const LAB_SHIPLOG_ACTIONS = [
       '    <div class="hero-actions" id="ask-about-shiplog-actions">',
