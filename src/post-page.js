@@ -39,6 +39,7 @@ const REPORT_DISCLOSURE_PARAGRAPHS = [
 // paragraph has always read in.
 const INVITATION_REPORT = "To ask the Wawalu team to review this post, select Report post.";
 const INVITATION_ATTACHMENT = "Nothing about the post is attached to the request automatically.";
+const SHARE_INSTRUCTION = "Select Copy link to this post to share its link.";
 const INVITATION_COPY = "Select Copy link to this post above, then paste the link into the Anything else we should know? field so the team knows which post you mean.";
 // Social's and People's reporting clause, in their bytes, closing the terms
 // sentence in #post-published-terms on the same rule: only beside a drawn
@@ -121,7 +122,13 @@ async function init() {
   const loadedInvitation = `${waitingInvitation.replace(INVITATION_ATTACHMENT, `${INVITATION_REPORT} ${INVITATION_ATTACHMENT}`)} ${INVITATION_COPY}`;
   const terms = document.querySelector("#post-published-terms");
   const waitingTerms = terms?.textContent ?? "";
+  // The sharing step, worded as the second step of Social's and People's guide.
+  const share = document.querySelector("#post-address");
   const nameControls = (drawn) => {
+    if (share) {
+      share.textContent = drawn ? SHARE_INSTRUCTION : "";
+      share.hidden = !drawn;
+    }
     if (invitation) invitation.textContent = drawn ? loadedInvitation : waitingInvitation;
     if (terms) terms.textContent = drawn ? `${waitingTerms} ${OWN_POST_REMOVAL} ${TERMS_REPORT}` : waitingTerms;
     if (!reporting) return;

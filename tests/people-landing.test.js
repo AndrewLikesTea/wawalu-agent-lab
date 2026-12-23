@@ -308,7 +308,7 @@ test("a first-time visitor lands on a display name that has image posts", async 
     // rather than telling a reader to "select a post" and leaving them to guess
     // what part of one is selectable.
     assert.match(textOf(document.querySelectorAll(".profile-lede")[1]),
-      /Select Open post to see a post on its own page, with a link you can share\./);
+      /Select Open post to see a post on its own page\. Then select Copy link to this post to share its link\./);
     // What a reader who scrolled straight to the grid meets: the heading counts
     // image posts, the eyebrow above it orders them. Neither repeats the other.
     const panelHeading = document.querySelector(".list-heading");
