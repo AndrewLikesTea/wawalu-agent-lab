@@ -116,7 +116,12 @@ test("the Shiplog asks are read after the filter, the image posts and the publis
   try {
     const { document } = page;
     await waitFor(() => drawnTiles(document).length > 0, "the grid drew real tiles");
-    const text = textOf(document);
+    // #3367 deliberately adds one ask above the tool: the header demonstration
+    // link. It is the only one there, and the body order below is unchanged.
+    const headerText = textOf(document.querySelector(".site-header"));
+    assert.equal(headerText.split("Request a Shiplog demonstration").length, 2);
+    assert.doesNotMatch(headerText, /Shiplog pilot|replies by email/);
+    const text = textOf(document).replace(headerText, "");
     // The heading's words follow the selection, so it is read off the heading.
     const heading = textOf(document.querySelector("#grid-title")).trim();
     assert.match(heading, /image posts/i);

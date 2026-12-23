@@ -120,8 +120,10 @@ test("both header styles keep touch targets, focus, and a disclosure that opens 
     // A right-aligned row that widened on open would slide the summary ~350px
     // out from under the pointer. Stacked with the summary pinned to the
     // stacking edge, opening only grows the header downward.
-    assert.match(css, /\.site-header \{ align-items:flex-start; \}/);
-    assert.match(css, /\.site-nav \{ flex-direction:column; align-items:flex-end;/);
+    // The header wraps at every width (#3367), so its one action drops below
+    // the nav rather than covering it or pushing it off-screen.
+    assert.match(css, /\.site-header \{ align-items:flex-start; flex-wrap:wrap; \}/);
+    assert.match(css, /\.site-nav \{ margin-left:auto; flex-direction:column; align-items:flex-end;/);
     assert.match(css, /details\.nav-set \{[^}]*text-align:right/);
     const mobile = css.slice(css.lastIndexOf("@media(max-width:600px)"));
     assert.match(mobile, /\.site-nav \{[^}]*width:100%; align-items:flex-start/);

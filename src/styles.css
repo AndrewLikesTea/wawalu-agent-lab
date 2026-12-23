@@ -956,11 +956,11 @@ article:target .decision-card { border-color:#1f70c1; box-shadow:0 0 0 3px #cfe2
 @media(prefers-reduced-motion:reduce) { html{scroll-behavior:auto}.release-chevron{transition:none}.list-state-loading h3::before,.detail-loading-dot,:is(.post-media,.profile-media,.detail-media,.compose-preview-frame)[data-state=loading],.skeleton-media,.skeleton-line,.skeleton-avatar{animation:none}.profile-tile{transition:none}.profile-tile:hover{transform:none}.site-footer-panel{animation:none} }
 
 /* In-flow disclosure: no overlay, clipping, or script-dependent menu state.
-   The tools sit on their own row with the summary pinned right, so opening
-   them grows the header downward only; nothing slides out from under the
-   pointer, and the top-aligned wordmark stays level with the Shiplog label. */
-.site-header { align-items:flex-start; }
-.site-nav { flex-direction:column; align-items:flex-end; gap:0; }
+   Opening the tools grows the header downward only, and the header wraps so
+   its one action (#3367) never covers the nav or pushes it off-screen. */
+.site-header { align-items:flex-start; flex-wrap:wrap; }
+.site-header-demo { padding:15px 10px; }
+.site-nav { margin-left:auto; flex-direction:column; align-items:flex-end; gap:0; }
 .site-nav a { display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box; }
 .site-nav > .nav-set:first-child a { color:#171713; font-size:14px; }
 .site-nav details.nav-set { display:block; text-align:right; }
@@ -969,7 +969,6 @@ article:target .decision-card { border-color:#1f70c1; box-shadow:0 0 0 3px #cfe2
 .site-nav details ul { justify-content:flex-end; max-width:32rem; }
 .nav-group { flex-wrap:wrap; }
 @media(max-width:600px) {
-  .site-header { flex-wrap:wrap; }
   .site-nav { width:100%; align-items:flex-start; gap:10px; }
   .site-nav details.nav-set { width:100%; border-top:1px solid #aaa99f; text-align:left; }
   .site-nav details ul { justify-content:flex-start; }

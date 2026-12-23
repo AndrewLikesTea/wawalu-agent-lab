@@ -2,7 +2,8 @@
 // tab. The existing radios own selection and the footer owns submission.
 export function initReleaseDiscussion(root = document, view = window) {
   const radios = [...root.querySelectorAll('input[name="intent"]')];
-  const links = [...root.querySelectorAll('[data-release-discussion]')];
+  // The header's demonstration link (#3367) is the same route from the top.
+  const links = [...root.querySelectorAll('[data-release-discussion]'), root.querySelector('#site-header-demo')].filter(Boolean);
   let selecting = false;
   function select(hash) {
     const radio = radios.find((item) => `#${item.id}` === hash);

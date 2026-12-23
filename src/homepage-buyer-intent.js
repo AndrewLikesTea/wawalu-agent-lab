@@ -221,7 +221,7 @@ export function initBuyerIntent(document) {
     });
   }
   // Home is fixed to Shiplog; these routes share its email-only request form.
-  for (const [id, intent] of [["hero-availability-pricing", "availability_pricing"], ["hero-demonstration", "demo"], ["hero-security-inquiry", "security_data"], ["pilot-results-follow-up", "pilot"]]) {
+  for (const [id, intent] of [["hero-availability-pricing", "availability_pricing"], ["hero-demonstration", "demo"], ["site-header-demo", "demo"], ["hero-security-inquiry", "security_data"], ["pilot-results-follow-up", "pilot"]]) {
     const hero = document.getElementById(id);
     if (!hero || !form) continue;
     hero.addEventListener("click", (event) => {

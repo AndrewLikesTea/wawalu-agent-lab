@@ -29,7 +29,13 @@ for (const file of await readdir(root)) {
     assert.equal(brand.hasAttribute("hidden"), false);
     assert.equal(brand.querySelector(".mark").getAttribute("aria-hidden"), "true");
     const boundary = header.querySelector("#nav-lab-boundary");
-    const headerLabels = textOf(header).replace(boundary ? textOf(boundary) : "", "");
+    // The header's one action names what it requests (#3367); only that one
+    // link's exact text is exempt, so any other Shiplog in the header still counts.
+    const action = header.querySelectorAll(".site-header-demo");
+    assert.ok(action.length <= 1);
+    if (action.length) assert.equal(textOf(action[0]), "Request a Shiplog demonstration");
+    const headerLabels = textOf(header).replace(boundary ? textOf(boundary) : "", "")
+      .replace(action.length ? textOf(action[0]) : "", "");
     assert.equal((headerLabels.match(/\bShiplog\b/g) || []).length, 1,
       "the brand must not return as a second caption, even one hidden with CSS");
 

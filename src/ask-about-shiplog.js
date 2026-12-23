@@ -121,7 +121,10 @@ export function chooseFollowUpIntent(root, hash) {
   }
   // Ticked the way a click would, which fires the change the footer already
   // listens for: an old error clears and the note's guidance shows. Nothing
-  // locks it, so the visitor can still pick another answer.
+  // locks it, so the visitor can still pick another answer. Shiplog first: a
+  // chosen tool disables the intents, and a disabled radio ignores the click.
+  const shiplog = form.querySelector("#site-footer-subject-shiplog");
+  if (shiplog && !shiplog.checked) shiplog.click();
   if (!radio.checked) radio.click();
   radio.scrollIntoView?.({ block: "center" });
   root.querySelector("#site-footer-email")?.focus({ preventScroll: true });
@@ -141,7 +144,8 @@ export function chooseFollowUpIntent(root, hash) {
  * Back's hashchange restores the earlier answer — and modified clicks stay native.
  */
 export function initAskAboutShiplogActions(root = document, view = globalThis.window) {
-  const links = [...root.querySelectorAll("[data-follow-up-intent]")];
+  // The header's demonstration link (#3367) is the same route from the top.
+  const links = [...root.querySelectorAll("[data-follow-up-intent]"), root.querySelector("#site-header-demo")].filter(Boolean);
   const teardowns = links.map((link) => {
     const onClick = (event) => {
       if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

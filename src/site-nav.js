@@ -105,6 +105,16 @@ export const SITE_NAV = [
 
 export const SITE_NAV_LABELS = SITE_NAV.map((link) => link.label);
 
+// The header's one action (#3367): a link, after the nav and outside it, to the
+// page's own follow-up form with "A product demonstration" chosen. Home's form
+// is email-only, so it targets the form and its script picks the local topic;
+// every other page targets the intent radio, which works with no script too.
+// tests/site-header-demo.test.js holds these pages to this exact line.
+export const HEADER_DEMO_LABEL = "Request a Shiplog demonstration";
+export const HEADER_DEMO_PAGES = ["index.html", "releases.html", "coach.html", "social.html", "profile.html", "agents.html"];
+export const headerDemoMarkup = (file, indent = "        ") =>
+  `${indent}<a class="text-link site-header-demo" id="site-header-demo" href="#site-footer-${file === "index.html" ? "form" : "intent-demo"}">${HEADER_DEMO_LABEL}</a>`;
+
 // What a nav item's `href` attribute reads, which is the destination plus the
 // in-page region it opens on when it declares one. Everything that reasons about
 // *which* destination a link is — the current-item mark, the resolver, the

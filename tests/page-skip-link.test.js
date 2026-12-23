@@ -18,7 +18,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEMOS, DIRECTORY_SUMMARY, PITCH_LINK, SOURCE_LINK_LABEL } from "../src/site-footer.js";
-import { SITE_NAV } from "../src/site-nav.js";
+import { HEADER_DEMO_PAGES, SITE_NAV } from "../src/site-nav.js";
 import { parseHtml, pressEnter, pressTab, tabSequence, textOf } from "./support/browser.js";
 
 // Every page whose content region begins with its own interactive control, so
@@ -143,8 +143,9 @@ test("activating the skip link goes to the landmark, past every site-frame tab s
     // Counted from the nav itself rather than written down: a destination added
     // to the link set changes what one press is worth, and this number moving
     // with it is the point.
-    assert.equal(skipped.length, SITE_NAV.length + 2,
-      `${file}: expected the wordmark and every nav link to be skipped`);
+    // The reviewed pages add the header action after the nav (#3367).
+    assert.equal(skipped.length, SITE_NAV.length + 2 + Number(HEADER_DEMO_PAGES.includes(file)),
+      `${file}: expected the wordmark, every nav link and any header action to be skipped`);
     assert.ok(skipped.every((stop) => stop.closest(".site-header")), `${file}: a content control sits outside <main>`);
 
     // And nothing the footer contributes may shadow the landmark: every stop it
