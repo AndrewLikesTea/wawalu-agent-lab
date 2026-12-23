@@ -2,8 +2,8 @@
 //
 // Two layers, matching src/releases.js. The pure core — which linked decisions
 // count as not accepted, and the lead sentence's singular and plural — is
-// asserted directly. The row line and the "Only releases with unaccepted
-// decisions" checkbox are driven through the shipped src/releases.html, so what
+// asserted directly. The row line and the "Linked decisions not all
+// Accepted" checkbox are driven through the shipped src/releases.html, so what
 // is pinned is what a reader sees: the line on a collapsed row, its links, the
 // count in #release-count, and a title holding markup rendered as text.
 //
@@ -91,7 +91,7 @@ test("the filter keeps only releases with an unaccepted decision and names itsel
   const ids = (list) => list.map((release) => release.id);
   assert.deepEqual(ids(filterReleases(RELEASES, DECISIONS, { unaccepted: "only" })), ["r-mixed", "r-gone"]);
   assert.deepEqual(ids(filterReleases(RELEASES, DECISIONS, { unaccepted: "yes" })), ["r-mixed", "r-gone", "r-clear", "r-none"]);
-  assert.equal(releaseFilterSummary({ unaccepted: "only" }), "an unaccepted linked decision (Proposed, Pending, Superseded, or missing from this log)");
+  assert.equal(releaseFilterSummary({ unaccepted: "only" }), "a linked decision that is not Accepted (Proposed, Pending, Superseded, or missing from this log)");
 });
 
 test("the filter rides in the shared link and survives a reload", () => {
@@ -164,7 +164,7 @@ test("a deleted decision shows as an unknown decision, unlinked, with its id", a
 test("the checkbox narrows and restores the list, and the existing count says so both times", async (t) => {
   const page = await bootedReleases(t);
   assert.equal(checkbox(page).checked, false);
-  assert.equal(textOf(page.document.querySelector('label[for="release-unaccepted-only"]')), "Only releases with unaccepted linked decisions");
+  assert.equal(textOf(page.document.querySelector('label[for="release-unaccepted-only"]')), "Linked decisions not all Accepted");
   assert.ok(tabSequence(page.document).includes(checkbox(page)), "the checkbox is a tab stop");
   assert.equal(countText(page), "Showing 4 releases, newest first.");
 
@@ -209,8 +209,8 @@ test("the line's renderer builds nodes, never markup strings", async () => {
   assert.equal(/innerHTML|insertAdjacentHTML/.test(source), false, "releases.js writes no HTML strings anywhere");
 });
 
-const FILTER_HELP = "Unaccepted linked decisions are Proposed, Pending, or Superseded. "
-  + "A linked decision missing from this log also qualifies. "
+const FILTER_HELP = "Shows releases with at least one linked decision that is Proposed, Pending, "
+  + "Superseded, or missing from this log. "
   + "This filter checks linked decisions, not the release’s own Planned, Completed, or Cancelled status.";
 
 function assertFilterHelp(page) {
@@ -227,14 +227,26 @@ test("filter help renders before filtering, with results, and after clearing", a
   assertFilterHelp(page);
 });
 
-test("no results names the same unaccepted linked decisions and retains the definition", async (t) => {
+// Issue #3377: Superseded is a final status, so the filter's visible name and
+// help never call these decisions "unaccepted", and the help lists all four
+// qualifying cases by the page's own status names.
+test("the rendered label and help never say unaccepted and name all four cases", async (t) => {
+  const page = await bootedReleases(t);
+  const label = textOf(page.document.querySelector('label[for="release-unaccepted-only"]'));
+  const help = textOf(page.document.querySelector("#release-unaccepted-hint"));
+  for (const text of [label, help]) assert.equal(/unaccepted/i.test(text), false, text);
+  for (const name of ["Proposed", "Pending", "Superseded", "missing from this log"]) assert.ok(help.includes(name), name);
+  assert.equal(/awaiting|\bopen\b|unresolved/i.test(help), false, help);
+});
+
+test("no results names the same filter and retains the definition", async (t) => {
   const page = await bootedReleases(t, { releases: [RELEASES[1]] });
   checkbox(page).click();
   assert.equal(rows(page).length, 0);
   const state = page.document.querySelector(".list-state-no-match");
   assert.equal(textOf(state.querySelector("h3")), "No releases match your search and filters");
   assert.equal(textOf(state.querySelector("p")), "The log still holds releases; none of them matches "
-    + "an unaccepted linked decision (Proposed, Pending, Superseded, or missing from this log).");
+    + "a linked decision that is not Accepted (Proposed, Pending, Superseded, or missing from this log).");
   assertFilterHelp(page);
 });
 
