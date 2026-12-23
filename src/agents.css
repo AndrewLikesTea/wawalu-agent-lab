@@ -213,7 +213,11 @@ button:focus-visible,.brand:focus-visible { outline:3px solid #155f9e; outline-o
 @media(prefers-reduced-motion:reduce) { .site-footer-panel{animation:none} }
 
 /* Mirrors the nav disclosure in styles.css: the tools open downward in place. */
-.site-header { align-items:flex-start; }
+.site-header { align-items:flex-start; flex-wrap:wrap; }
+/* The header's demonstration action (#3367), as styles.css draws .button-link. */
+.button-link { display:inline-flex; align-items:center; min-height:48px; border-radius:9px; padding:0 17px; background:#171713; color:#fff; font-size:14px; font-weight:750; text-decoration:none; }
+.button-link:hover { background:#1f70c1; }
+.button-link:focus-visible { outline:3px solid #155f9e; outline-offset:2px; }
 .site-nav { flex-direction:column; align-items:flex-end; gap:0; }
 .site-nav a { display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box; }
 .site-nav > .nav-set:first-child a { color:#171713; font-size:14px; }
@@ -223,7 +227,6 @@ button:focus-visible,.brand:focus-visible { outline:3px solid #155f9e; outline-o
 .site-nav details ul { justify-content:flex-end; max-width:32rem; }
 .nav-group { flex-wrap:wrap; }
 @media(max-width:600px) {
-  .site-header { flex-wrap:wrap; }
   .site-nav { width:100%; align-items:flex-start; gap:10px; }
   .site-nav details.nav-set { width:100%; border-top:1px solid #aaa99f; text-align:left; }
   .site-nav details ul { justify-content:flex-start; }
