@@ -16,3 +16,17 @@
   /* Preserve the form's existing state and control contrasts on its own surface. */
   [data-lab-shiplog-followup] .site-footer-panel { background:#fcfcfb; color:#171713; color-scheme:light; --focus-ring:#155f9e; }
 }
+
+/* The expanded reading-surface panel retains the existing light form surface
+   in either theme; contextual copy moved inside must use its ink too. */
+[data-lab-shiplog-followup] .site-footer-panel .site-footer-title,
+[data-lab-shiplog-followup] .site-footer-panel .site-footer-invitation { color:#171713; }
+[data-lab-shiplog-followup] .site-footer-panel .site-footer-identity { color:#555550; }
+[data-lab-shiplog-followup] .site-footer-panel a { color:#1f70c1; }
+[data-lab-shiplog-followup] .site-footer-panel a:hover { color:#171713; }
+
+/* Follow-up disclosure: a neutral secondary action, with explicit state text. */
+#site-footer-toggle { min-height:44px; max-width:100%; white-space:normal; text-align:start; }
+#site-footer-title:focus { outline:3px solid var(--focus-ring); outline-offset:3px; }
+.site-footer-panel,.site-footer-form,.site-footer-field { min-width:0; }
+.site-footer-panel { overflow-wrap:anywhere; }

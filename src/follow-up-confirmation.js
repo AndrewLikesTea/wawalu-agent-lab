@@ -143,7 +143,9 @@ export function createFollowUpConfirmation({ form, status, submit, email, replyG
     submit.disabled = true;
     submit.setAttribute("aria-disabled", "true");
     sent = true;
-    region.focus();
+    // A reader may have closed the follow-up while the request was pending.
+    // Store the receipt without pulling focus into that hidden disclosure.
+    if (!region.closest("[hidden]")) region.focus();
   }
 
   function reset() {

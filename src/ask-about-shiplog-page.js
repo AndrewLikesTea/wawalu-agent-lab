@@ -3,6 +3,7 @@ import { initAskAboutShiplog, initAskAboutShiplogActions } from "./ask-about-shi
 import { initFollowUpDisclosure } from "./follow-up-disclosure.js";
 
 // First, so the folded form (#3264) is open before an intent link focuses in it.
-initFollowUpDisclosure();
-initAskAboutShiplog();
-initAskAboutShiplogActions();
+if (!initFollowUpDisclosure()) {
+  initAskAboutShiplog();
+  initAskAboutShiplogActions();
+}
