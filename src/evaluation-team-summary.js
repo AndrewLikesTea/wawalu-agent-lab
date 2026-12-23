@@ -1,3 +1,5 @@
+import { SHIPLOG_ORIGIN } from "./shiplog-evaluation-brief.js";
+
 // A SUMMARY A BUYER CAN FORWARD BEFORE TRYING THE DEMO (#3256).
 // The text is authored in index.html, so it is on screen before any script and
 // without any demo step. This module only adds the copy button, and the copy is
@@ -47,6 +49,13 @@ export function bindTeamSummary(doc = globalThis.document, {
 } = {}) {
   const actions = doc?.getElementById(TEAM_SUMMARY_IDS.actions);
   if (!actions || doc.getElementById(TEAM_SUMMARY_IDS.copy)) return null;
+  // Use each native link's destination for the visible, portable URL as well.
+  // Home fragment links resolve at the public root, even on a preview host.
+  for (const link of doc.getElementById(TEAM_SUMMARY_IDS.text).querySelectorAll("a")) {
+    const url = doc.createElement("span");
+    url.textContent = ` — ${new URL(link.getAttribute("href"), `${SHIPLOG_ORIGIN}/`).href}`;
+    link.parentNode.append(url);
+  }
   const button = doc.createElement("button");
   button.type = "button";
   // Attributes, not properties: the test harness reflects none of them.
