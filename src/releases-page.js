@@ -494,7 +494,7 @@ export function initReleasesPage(root = document, storage = localStorage, option
       const label = checked && root.querySelector(`label[for="${checked.id}"]`);
       activeSecondary.push(`Status of linked decisions: ${label?.textContent ?? filters.decisionStatus}`);
     }
-    if (filters.unaccepted !== "all") activeSecondary.push("Only unaccepted linked decisions");
+    if (filters.unaccepted !== "all") activeSecondary.push("Linked decisions not all Accepted");
     if (secondarySummary) secondarySummary.textContent = "More filters and export" + (activeSecondary.length
       ? ` (${activeSecondary.length} active: ${activeSecondary.join("; ")})` : "");
     if (unread || logState === "loading") {

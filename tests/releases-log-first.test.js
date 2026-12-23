@@ -250,7 +250,7 @@ test("a collapsed summary names every active folded filter by label and value", 
   const { page } = await openPage(t, { search: "?decision=d-queue&decision-status=accepted&unaccepted=only" });
   assert.ok(!byId(page, "release-secondary").open);
   assert.equal(textOf(byId(page, "release-secondary-summary")), "More filters and export (3 active: "
-    + "Linked decision: Adopt a durable queue; Status of linked decisions: Accepted; Only unaccepted linked decisions)");
+    + "Linked decision: Adopt a durable queue; Status of linked decisions: Accepted; Linked decisions not all Accepted)");
 });
 
 test("Clear filters in the no-match state resets the folded filters without opening them", async (t) => {
