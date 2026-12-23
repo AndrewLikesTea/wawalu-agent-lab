@@ -176,7 +176,8 @@ test("the homepage names the Decision log and explains browsing and recording", 
   // explanation's record-and-search shortcut to the same workspace.
   // The evidence repeats the demonstration invitation at its point of proof.
   const buttons = document.querySelectorAll(".button-link")
-    .filter((link) => !link.closest("#repository-evidence-actions"))
+    // #3367: the site header repeats the demonstration ask on every reviewed page.
+    .filter((link) => !link.closest("#repository-evidence-actions") && link.getAttribute("id") !== "site-header-demo")
     .map(({ textContent }) => textContent.trim());
   assert.equal(new Set(buttons).size, buttons.length, `two calls to action read the same: ${buttons}`);
   const secondary = document.querySelector("#additional-capability");

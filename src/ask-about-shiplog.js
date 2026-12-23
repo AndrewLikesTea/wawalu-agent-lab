@@ -122,6 +122,9 @@ export function chooseFollowUpIntent(root, hash) {
   // Ticked the way a click would, which fires the change the footer already
   // listens for: an old error clears and the note's guidance shows. Nothing
   // locks it, so the visitor can still pick another answer.
+  // The asks are about Shiplog, so the subject follows, as the disclosure does.
+  const shiplog = form.querySelector("#site-footer-subject-shiplog");
+  if (shiplog && !shiplog.checked) shiplog.click();
   if (!radio.checked) radio.click();
   radio.scrollIntoView?.({ block: "center" });
   root.querySelector("#site-footer-email")?.focus({ preventScroll: true });
@@ -141,7 +144,10 @@ export function chooseFollowUpIntent(root, hash) {
  * Back's hashchange restores the earlier answer — and modified clicks stay native.
  */
 export function initAskAboutShiplogActions(root = document, view = globalThis.window) {
-  const links = [...root.querySelectorAll("[data-follow-up-intent]")];
+  // The header's action (#3367) is wired the same way but carries no
+  // data-follow-up-intent: that marks the footer's own row of asks.
+  const header = root.querySelector("#site-header-demo");
+  const links = [...root.querySelectorAll("[data-follow-up-intent]"), ...(header ? [header] : [])];
   const teardowns = links.map((link) => {
     const onClick = (event) => {
       if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

@@ -352,7 +352,9 @@ test("the composer is read after the feed and before the contact route, and adds
   // links to, no Shiplog demonstration or pilot ask is read (#2883), and every
   // one of the Shiplog asks is read after the feed and the composer — and no
   // text on the page calls the form a "Shiplog follow-up request" (#3231).
-  const text = textOf(document);
+  // #3367: the site header's demonstration action is global chrome, pinned in
+  // tests/site-header-demo.test.js; this criterion is about the page's own asks.
+  const text = textOf(document).replace(textOf(document.querySelector(".site-header")), "");
   const route = text.indexOf("How to report a post");
   // The heading repeats the link's words (#3096), so the answer is the second.
   const answer = text.indexOf("How to report a post", route + 1);

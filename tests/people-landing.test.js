@@ -116,7 +116,9 @@ test("the Shiplog asks are read after the filter, the image posts and the publis
   try {
     const { document } = page;
     await waitFor(() => drawnTiles(document).length > 0, "the grid drew real tiles");
-    const text = textOf(document);
+    // #3367: the site header's demonstration action is global chrome above every
+    // reviewed page; this pins the page's own asks, so the header is left out.
+    const text = textOf(document).replace(textOf(document.querySelector(".site-header")), "");
     // The heading's words follow the selection, so it is read off the heading.
     const heading = textOf(document.querySelector("#grid-title")).trim();
     assert.match(heading, /image posts/i);

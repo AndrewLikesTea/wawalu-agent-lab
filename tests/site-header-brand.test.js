@@ -29,7 +29,10 @@ for (const file of await readdir(root)) {
     assert.equal(brand.hasAttribute("hidden"), false);
     assert.equal(brand.querySelector(".mark").getAttribute("aria-hidden"), "true");
     const boundary = header.querySelector("#nav-lab-boundary");
-    const headerLabels = textOf(header).replace(boundary ? textOf(boundary) : "", "");
+    // #3367: the demonstration action names the product it offers by design;
+    // this counts brand and caption text only (tests/site-header-demo.test.js).
+    const demo = header.querySelector("#site-header-demo");
+    const headerLabels = textOf(header).replace(boundary ? textOf(boundary) : "", "").replace(demo ? textOf(demo) : "", "");
     assert.equal((headerLabels.match(/\bShiplog\b/g) || []).length, 1,
       "the brand must not return as a second caption, even one hidden with CSS");
 
