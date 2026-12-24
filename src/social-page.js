@@ -23,7 +23,7 @@ const REFRESH_INTERVAL = 10_000;
 // preview-error empty and this fills it. Said once and used twice — in that
 // element and in the media status line — so the two cannot drift apart. It
 // names the two controls it asks for exactly as they are labelled.
-export const PREVIEW_FAILURE = "We couldn’t create an image preview. Select Remove image, then Choose image to try again.";
+export const PREVIEW_FAILURE = "We couldn’t create an image preview. Select Remove image, then “Choose image from this device” to try again.";
 // Beside Publish post, in the voice of the size/type blocker: why the button is
 // off, and the way to post anyway — not the failure sentence a third time.
 const PREVIEW_PENDING_BLOCKER = "Publishing is unavailable until the preview is ready. To post without this image, select Remove image.";
@@ -395,7 +395,7 @@ function mountMediaComposer(root, description, composer) {
   // that this field would have refused from the picker is refused exactly that
   // way, marked input and disabled Publish included, and all the transfer adds
   // is the route back.
-  const TRANSFER_RECOVERY = "Choose image to select a file on this device, or return to Paint.";
+  const TRANSFER_RECOVERY = "Select “Choose image from this device” to pick a file, or return to Paint.";
   const failTransfer = (message = "") => {
     if (!rejection) return;
     explainDraft();

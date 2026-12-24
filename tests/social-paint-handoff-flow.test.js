@@ -157,7 +157,7 @@ for (const [label, bytes, type, reason] of [
     // over the top of a sentence naming its own size or type contradicts it.
     assert.doesNotMatch(textOf(error), /did not arrive/,
       "a file Paint handed over and this field refused was reported as never arriving");
-    assert.match(textOf(error), /Choose image.*file on this device.*return to Paint/s,
+    assert.match(textOf(error), /Select “Choose image from this device” to pick a file, or return to Paint/,
       "a refused transfer did not offer the two ways forward");
     assert.equal(error.hidden, false);
     assert.equal(id("compose-media").hidden, true, "a refused image was shown as ready");
@@ -226,7 +226,7 @@ for (const [label, record] of [
     assert.equal(id("paint-arrival").hidden, true);
     assert.equal(document.activeElement.id, "post-form-title");
     assert.equal(id("post-image-error").getAttribute("role"), "alert");
-    assert.match(textOf(id("post-image-error")), /image did not arrive.*Choose image.*file on this device.*return to Paint/s);
+    assert.match(textOf(id("post-image-error")), /image did not arrive.*Select “Choose image from this device” to pick a file, or return to Paint/s);
     // #2627: said once, here, by the state it is about. The standing help above
     // the picker used to say it too, to every reader, before anything failed.
     assert.equal(textOf(id("post-form")).split("did not arrive").length - 1, 1,

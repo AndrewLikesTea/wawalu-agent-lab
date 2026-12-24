@@ -202,7 +202,7 @@ test("the composer reads Paint, Choose image, the preview, the fields and the no
   // The source actions precede the selected image and description.
   const steps = id("post-image-steps").querySelectorAll("li").map((item) => textOf(item));
   assert.equal(steps.length, 2);
-  assert.match(steps[0], /^Create or open in Paint .* In Paint, select “Use this image in a Social post”\.$/);
+  assert.match(steps[0], /^Create or open an image in Paint .* In Paint, select “Use this image in a Social post”\.$/);
   // The device source is identified by the control itself.
   assert.equal(steps[1], "Choose image from this device");
 
