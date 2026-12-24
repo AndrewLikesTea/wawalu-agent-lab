@@ -126,10 +126,11 @@ test("the first focusable in the log precedes the first focusable in AI FinOps",
   // The unavailable check's copy control remains withdrawn.
   // The counted repository summary's source link adds one more (#3123): every
   // existing stop there is a pinned route, so none could become the source.
+  // #3379 dropped the evidence's repeat demonstration ask; its pilot ask stays.
   assert.equal(
     sequence.filter((element) => ancestorIds(element).includes("shiplog-entry")).length,
-    16,
-    "the log entry includes coverage, repository sources, and both evidence follow-up actions",
+    15,
+    "the log entry includes coverage, repository sources, and the evidence follow-up action",
   );
   assert.equal(sequence.filter((element) => element.getAttribute?.("id") === "reasoning-kept-review").length, 1);
   assert.equal(sequence.filter((element) => element.id === "repository-deployment-check").length, 1);
@@ -280,7 +281,7 @@ test("the painted front door leads with the promise, then names the log", async 
   const heroStops = sequence.filter((node) => ancestorIds(node).includes("top"));
   const example = hero.querySelector(".hero-actions").querySelectorAll("a")[1];
   assert.match(textOf(example), /complete example release/);
-  assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-repository-proof"), document.getElementById("hero-demonstration"), document.getElementById("hero-availability-pricing"), document.getElementById("hero-pilot-scorecard"), document.getElementById("hero-pilot-follow-up")].map((node) => node.id || node.getAttribute("href")));
+  assert.deepEqual(heroStops.map((node) => node.id || node.getAttribute("href")), [document.getElementById("hero-security-inquiry"), demo, example, document.getElementById("hero-repository-proof")].map((node) => node.id || node.getAttribute("href")));
   const demoAt = sequence.indexOf(demo);
   assert.equal(sequence[demoAt - 1].id, "hero-security-inquiry", "the storage inquiry comes immediately before recording");
   assert.ok(ancestorIds(sequence[sequence.indexOf(heroStops.at(-1)) + 1]).includes("record-history"), "the recorder follows the hero actions");

@@ -16,7 +16,8 @@ for (const keyboard of [false, true]) test(`Home availability action selects and
   assert.equal(link.hidden, false);
   assert.equal(textOf(link), "Ask about availability or pricing");
   assert.equal(link.getAttribute("href"), route);
-  assert.equal(link.parentNode, document.getElementById("core-demo-link").parentNode);
+  // #3379: the pricing ask follows the demo and its form, not the hero row.
+  assert.ok(link.parentNode.parentNode === document.getElementById("home-evaluation-asks"));
   assert.ok(tabSequence(document).includes(link));
   const [replyId, termsId] = link.getAttribute("aria-describedby").split(" ");
   assert.match(textOf(document.getElementById(replyId)), /person.*replies by email, usually within two working days/);
@@ -66,7 +67,7 @@ test("the action wraps and stays legible on a narrow viewport", async () => {
 
 test("the action names no price, date or promise", async () => {
   const html = await readFile(pageURL, "utf8");
-  const hero = html.slice(html.indexOf('class="hero-actions"'), html.indexOf('id="hero-demonstration-reply"'));
+  const hero = html.slice(html.indexOf('id="home-evaluation-asks"'), html.indexOf('id="hero-demonstration-reply"'));
   assert.match(hero, />Ask about availability or pricing</);
   assert.doesNotMatch(hero.replace(/<[^>]*>/g, " "), /[$€£¥]|\d|free|guarantee/i);
 });
