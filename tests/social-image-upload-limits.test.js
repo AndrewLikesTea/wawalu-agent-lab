@@ -42,7 +42,7 @@ const TYPE_STEP = "Convert or re-export it as one of those formats, then choose 
 const SIZE_STEP = "Export a smaller image from Paint, or choose another file.";
 const UNSUPPORTED_TYPE = `This file is not a PNG, JPEG, GIF, or WebP. ${NOTHING_HELD} ${TYPE_STEP}`;
 const OVER_LIMIT = `This file is 513 KB; the maximum is 512 KB. ${NOTHING_HELD} ${SIZE_STEP}`;
-const PREVIEW_FAILURE = "We couldn’t create an image preview. Select Remove image, then Choose image to try again.";
+const PREVIEW_FAILURE = "We couldn’t create an image preview. Select Remove image, then Choose image from this device to try again.";
 
 // The composer as it is served: real markup, real wiring, no network beyond the
 // two responses the page's own start-up asks for.
@@ -214,7 +214,7 @@ test("the image field offers Paint and a file as two clearly named actions", asy
   // the other where it already is, and neither carries the other's words.
   const routes = document.querySelector("#post-image-steps").querySelectorAll("li").map(textOf);
   assert.equal(routes.length, 2, `the field offers ${routes.length} routes`);
-  assert.match(routes[0], /^Create or open in Paint /);
+  assert.match(routes[0], /^Create or open an image in Paint /);
   assert.equal(routes[1], "Choose image from this device");
   assert.doesNotMatch(routes[1], /Paint/, "the file route carries the Paint route too");
 
@@ -272,7 +272,7 @@ test("the image field states the formats and the size exactly once, in plain sen
   // The two routes stay two labelled items — not one sentence joined by "or"
   // (#2514) — and the new-tab behavior remains declared in the link's own text.
   assert.equal(textOf(steps),
-    "Create or open in Paint (opens in a new tab)"
+    "Create or open an image in Paint (opens in a new tab)"
     + " In Paint, select “Use this image in a Social post”."
     + " Choose image from this device");
   const paint = steps.querySelector("a");

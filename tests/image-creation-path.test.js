@@ -236,7 +236,7 @@ test("Social's route into Paint is the composer's control, and there is no secon
   // Making an image, in words. "Paint" alone repeats the nav item beside it, an
   // arrow alone names nothing, and a colour alone names nothing a reader can
   // act on. It stops at the act: the empty state says where the image goes.
-  assert.match(textOf(composer), /^Create or open in Paint/);
+  assert.match(textOf(composer), /^Create or open an image in Paint/);
   assert.doesNotMatch(textOf(composer), /then (publish|post)/i,
     "the composer's control restates the publishing path the empty state already gives");
   // With the composer open: it ships collapsed behind the hero's Write a post
@@ -304,7 +304,7 @@ test("the composer's own Paint control names its destination and action", () => 
   assert.equal(composer.href, PAINT_PATH);
   // It used to read "Create in Paint" — the same act under a second name, two
   // screens from the hero that named it first.
-  assert.match(textOf(composer), /^Create or open in Paint/);
+  assert.match(textOf(composer), /^Create or open an image in Paint/);
 });
 
 /* -------------------- one feature, offered exactly once -------------------- */
@@ -326,7 +326,7 @@ test("Social offers Paint exactly once: the composer's in-flow control", () => {
   assert.equal(entryPoints[0], composerPaintLink(), "the composer's control is not the offer");
 
   // One feature, one placement, one name.
-  for (const link of entryPoints) assert.match(textOf(link), /^Create or open in Paint/);
+  for (const link of entryPoints) assert.match(textOf(link), /^Create or open an image in Paint/);
 
   // The removed third invitation named the destination alone. Nothing outside
   // the site nav may go back to naming it that way.
@@ -422,7 +422,7 @@ test("the composer presents two native peer actions before the file rule", () =>
   assert.equal(steps.getAttribute("role"), "list");
   assert.equal(items.length, 2);
   assert.deepEqual(items.map(textOf), [
-    "Create or open in Paint (opens in a new tab) In Paint, select “Use this image in a Social post”.",
+    "Create or open an image in Paint (opens in a new tab) In Paint, select “Use this image in a Social post”.",
     "Choose image from this device",
   ]);
   const paint = items[0].querySelector("a");
@@ -454,7 +454,7 @@ test("the Paint route keeps its new-tab words and its external indication", () =
   assert.equal(link.getAttribute("href"), PAINT_PATH);
   assert.equal(link.getAttribute("target"), "_blank");
   assert.match(link.getAttribute("rel") ?? "", /noopener/);
-  assert.equal(textOf(link), "Create or open in Paint (opens in a new tab)");
+  assert.equal(textOf(link), "Create or open an image in Paint (opens in a new tab)");
   assert.equal(link.querySelectorAll("span").filter((span) => /[↗→]/.test(textOf(span))).length, 0);
   // Paint contributes one tab stop; its supporting instruction adds none.
   assert.equal(first.querySelectorAll("a,button,input").length, 1,
@@ -477,7 +477,7 @@ test("the composer's focusable sequence takes the Paint step before Choose image
     const named = stops.map((node) => node.getAttribute("id") ?? textOf(node));
     assert.deepEqual(named, [
       "post-body",
-      "Create or open in Paint (opens in a new tab)",
+      "Create or open an image in Paint (opens in a new tab)",
       "post-image",
       "remove-image",
       "post-image-alt",
@@ -509,7 +509,7 @@ test("the composer names the round trip in the order it is taken, once", () => {
     assert.ok(index >= 0, `the composer never says "${fragment}": ${steps}`);
     return index;
   };
-  assert.ok(at("Create or open in Paint") < at("Use this image in a Social post"),
+  assert.ok(at("Create or open an image in Paint") < at("Use this image in a Social post"),
     "the composer asks for the Paint action before the drawing");
   // #2298: the one-press action from Paint leads, and choosing a file already on
   // the device is the route after it. #2514 makes that route its own item, so it
@@ -759,7 +759,7 @@ test("People names the same steps in the same words as the composer", async () =
     "People shows image posts. "
     + "To add your image post, publish it on Social, starting from Paint or from a file. "
     + "From Paint: Create or open an image in Paint (opens in a new tab), then select “Use this image in a Social post”. "
-    + "From a file: when you write a Social post, select Choose image to add an image from this device. "
+    + "From a file: when you write a Social post, select Choose image from this device to add an image. "
     + "Either way, fill in the required image description. "
     + "Write a post on Social. A published post with an image appears on People, "
     + "under the display name you publish it with. "
@@ -808,7 +808,9 @@ test("People names the same steps in the same words as the composer", async () =
   assert.ok(invitation.indexOf("Write a post on Social.") < invitation.indexOf(RESULT));
   const paintLink = documents.People.getElementById("profile-paint-route");
   assert.equal(textOf(paintLink), "Create or open an image in Paint (opens in a new tab)");
-  assert.equal(textOf(composerPaintLink()), "Create or open in Paint (opens in a new tab)");
+  // One name per source control (#3380): the composer's Paint button and
+  // People's Paint link say the same words, new-tab note included.
+  assert.equal(textOf(composerPaintLink()), textOf(paintLink));
   assert.equal(paintLink.getAttribute("target"), "_blank");
   assert.doesNotMatch(invitation, /PNG|export|save|download|upload/i,
     "People should describe the direct handoff without requiring an exported file");
@@ -824,7 +826,9 @@ test("People names the same steps in the same words as the composer", async () =
   const picker = documents.Social.querySelectorAll("label")
     .filter((label) => label.getAttribute("for") === "post-image");
   assert.equal(textOf(picker[0]).trim(), "Choose image from this device");
-  assert.ok(invitation.includes("when you write a Social post, select Choose image"));
+  // People quotes the picker's label word for word, not a shortened name.
+  assert.ok(invitation.includes(`when you write a Social post, select ${textOf(picker[0]).trim()} to add an image.`),
+    `People does not name the picker by its label: ${invitation}`);
   assert.ok(invitation.indexOf("From a file") < invitation.indexOf("Either way, fill in the required image description."));
   assert.doesNotMatch(invitation, /Paint is required|you need Paint|only (in|from|with) Paint/i);
 });

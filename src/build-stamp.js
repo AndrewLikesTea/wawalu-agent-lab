@@ -6,9 +6,9 @@
 // reports with reason `no_build_stamp`.
 export const BUILD_STAMP = Object.freeze({
   schemaVersion: 1,
-  commitSha: "8b96b37a8321dc1ad658605066cef6aa0ac0b725",
-  commitSubject: "Agent: Jude — Give Social, People and the post page one matching instruction for sharing a post (#3376)",
-  builtAt: "2026-12-23T14:33:01.655Z",
+  commitSha: "36f0b3780f6ae20d97a7a0041cb993321590c87b",
+  commitSubject: "Agent: Name Releases’ linked-decision exception filter without calling Superseded decisions unaccepted (#3378)",
+  builtAt: "2026-12-24T09:00:03.401Z",
 });
 
 export default BUILD_STAMP;

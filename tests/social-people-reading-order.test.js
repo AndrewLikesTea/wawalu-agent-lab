@@ -98,7 +98,7 @@ test("People offers native creation links before loading filters without repeati
   assert.ok(group.classList.contains("hero-actions"));
   for (const [id, destination, label] of [
     ["social", "/social.html#post-form", "Publish an image post on Social"],
-    ["paint", "/paint/?from=profile", "Create an image in Paint (opens in a new tab)"],
+    ["paint", "/paint/?from=profile", "Create or open an image in Paint (opens in a new tab)"],
   ]) {
     const link = document.querySelector(`#profile-create-${id}`);
     assert.equal(link.tagName, "A");

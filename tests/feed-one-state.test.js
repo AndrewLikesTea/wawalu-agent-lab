@@ -1014,7 +1014,7 @@ test("People tells no image posts anywhere apart from none under the selected na
   // three of its steps over again (#2497).
   assert.equal(document.querySelectorAll(".feed-create").length, 1);
   assert.match(textOf(document.querySelector(".feed-create")),
-    /Create or open an image in Paint \(opens in a new tab\), then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image to add an image from this device\. Either way, fill in the required image description\. Write a post on Social\. A published post with an image appears on People, under the display name you publish it with\./);
+    /Create or open an image in Paint \(opens in a new tab\), then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image from this device to add an image\. Either way, fill in the required image description\. Write a post on Social\. A published post with an image appears on People, under the display name you publish it with\./);
 });
 
 test("People's chooser is inoperable until there is something to choose between", async (t) => {
