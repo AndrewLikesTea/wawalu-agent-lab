@@ -148,7 +148,7 @@ test("the Shiplog offer states the pricing status and points to its contact path
   // Both pairs share one destination, so the buyer picks a topic and never
   // a form: both land on the panel below, and tests/homepage-opening-actions.js
   // holds them to the same follow-up form and the same topic state.
-  assert.equal(offer.querySelectorAll(`a[href="${ASK_ABOUT_SHIPLOG_HREF}"]`).length, 4);
+  assert.equal(offer.querySelectorAll(`a[href="${ASK_ABOUT_SHIPLOG_HREF}"]`).length, 3);
   assert.equal(offer.querySelectorAll('a[href="#site-footer-email"]').length, 0);
   assert.ok(home.document.getElementById("site-footer-email"),
     "the offer must point to a rendered follow-up form that asks for a work email");

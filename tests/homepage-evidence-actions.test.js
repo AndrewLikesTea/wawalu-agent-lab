@@ -6,7 +6,8 @@ import { importPageModule, waitFor } from "./support/page-module.js";
 import { initSiteFooter } from "../src/site-footer.js";
 import { FOLLOW_UP_INTENTS, FOLLOW_UP_REPLY } from "../src/lead-capture.js";
 
-for (const intent of ["demo", "pilot"]) {
+// #3379: the demonstration ask left this pair; main keeps one, after the form.
+for (const intent of ["pilot"]) {
   test(`repository evidence ${intent} action preserves the topic through the existing follow-up`, async (t) => {
     const page = await loadPage(new URL("../src/index.html", import.meta.url));
     t.after(() => page.restore());
@@ -23,7 +24,7 @@ for (const intent of ["demo", "pilot"]) {
     const children = [...evidence.children];
     assert.ok(children.indexOf(actions) > children.indexOf(document.getElementById("repository-release-pair")));
     assert.ok(evidence.querySelector("#repository-evidence-source"));
-    assert.equal(actions.querySelectorAll("a").length, 2);
+    assert.equal(actions.querySelectorAll("a").length, 1);
     const link = actions.querySelector(`[data-buyer-intent="${intent}"]`);
     assert.equal(link.tagName, "A");
     assert.equal(textOf(link), intent === "demo" ? "Request a Shiplog demonstration" : "Discuss a Shiplog pilot");

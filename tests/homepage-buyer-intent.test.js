@@ -301,7 +301,8 @@ for (const keyboard of [false, true]) {
     assert.equal(textOf(hero), "Request a Shiplog demonstration");
     assert.equal(hero.tagName, "A");
     assert.equal(hero.getAttribute("href"), "#site-footer-form");
-    assert.ok(hero.parentNode === byId(document, "core-demo-link").parentNode);
+    // #3379: the ask follows the demo and its form instead of sharing the hero row.
+    assert.ok(hero.parentNode.parentNode === byId(document, "home-evaluation-asks"));
     assert.equal(byId(document, "buyer-intent-topic"), null, "ordinary arrival does not preselect");
     let scrolled = false;
     form.scrollIntoView = () => { scrolled = true; };

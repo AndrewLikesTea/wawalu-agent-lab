@@ -14,9 +14,9 @@ test("homepage presents the promise, demo and proof before evaluation material",
   t.after(() => page.restore());
   const doc = page.document;
   const html = await readFile(file("index.html"), "utf8");
-  const markers = ['id="top"', 'id="core-demo-link"', 'id="hero-demonstration"',
+  const markers = ['id="top"', 'id="core-demo-link"',
     'class="hero-boundary"',
-    'id="record-history"', 'id="evaluation-path-title"', 'id="decision-form"',
+    'id="record-history"', 'id="evaluation-path-title"', 'id="decision-form"', 'id="hero-demonstration"',
     'id="repository-last-verified"', 'id="hero-evaluation-kit"',
     'id="evaluation-team-summary"', 'id="shiplog-entry"', 'One recorded decision, and the release that shipped it',
     'id="deployment-status"', 'id="reasoning-kept-title"', 'id="shiplog-evaluation-brief"',
@@ -32,7 +32,7 @@ test("homepage presents the promise, demo and proof before evaluation material",
   const visit = (node) => { for (const child of node.children) { order.push(child); visit(child); } };
   visit(doc.getElementById("main-content"));
   const ids = ["home-log-title", "evaluation-path-title", "decision-form", "decision-record-next",
-    "decision-list", "repository-last-verified", "hero-evaluation-kit", "evaluation-team-summary", "repository-evidence", "featured-decision", "deployment-status", "reasoning-kept-title"];
+    "home-evaluation-asks", "decision-list", "repository-last-verified", "hero-evaluation-kit", "evaluation-team-summary", "repository-evidence", "featured-decision", "deployment-status", "reasoning-kept-title"];
   for (let i = 1; i < ids.length; i++) {
     const before = order.indexOf(doc.getElementById(ids[i - 1]));
     const after = order.indexOf(doc.getElementById(ids[i]));
@@ -45,7 +45,9 @@ test("homepage presents the promise, demo and proof before evaluation material",
   }
   const hero = doc.getElementById("top");
   assert.deepEqual(hero.querySelectorAll("a").map((a) => a.getAttribute("href")),
-    ["#site-footer-form", "#decision-form-title", "/release.html?id=demo-r-1-3-0&example=1", "/releases.html#repository-proof", "#site-footer-form", "?discussion=availability_pricing#site-footer-panel", "#shiplog-pilot-scorecard", "#site-footer-panel"]);
+    ["#site-footer-form", "#decision-form-title", "/release.html?id=demo-r-1-3-0&example=1", "/releases.html#repository-proof"]);
+  assert.deepEqual(doc.getElementById("home-evaluation-asks").querySelectorAll("a").map((a) => a.getAttribute("href")),
+    ["#site-footer-form", "?discussion=availability_pricing#site-footer-panel", "#shiplog-pilot-scorecard", "#site-footer-panel"]);
 
   const sections = doc.getElementById("main-content").children.filter((node) => node.tagName === "SECTION");
   assert.deepEqual(sections.slice(0, 5).map((node) => node.id),
@@ -65,7 +67,9 @@ test("all five hero actions stay visible and keyboard accessible before reposito
   assert.ok(actionArea.closest("#top"));
   assert.equal(opening[opening.indexOf(proof) + 1], evaluation, "evaluation follows proof");
   assert.equal(doc.querySelectorAll("#repository-last-verified").length, 1, "reuse the single proof block");
-  const actions = doc.getElementById("top").querySelector(".hero-actions").querySelectorAll("a");
+  // #3379: the hero keeps the three ways into the demo; the two asks follow the form.
+  const actions = [...doc.getElementById("top").querySelector(".hero-actions").querySelectorAll("a"),
+    ...doc.getElementById("home-evaluation-asks").querySelector(".hero-actions").querySelectorAll("a")];
   assert.deepEqual(actions.map((link) => [textOf(link), link.getAttribute("href")]), [
     ["Record a decision →", "#decision-form-title"],
     ["Explore a complete example release →", "/release.html?id=demo-r-1-3-0&example=1"],
@@ -432,14 +436,14 @@ test("repository proof quotes the decision's why and alternatives from its recor
   assert.deepEqual(doc.navigations, [`/decision.html?id=${decision.id}`]);
 });
 
-test("Home explains the pilot beside the opening actions and links its existing paths", async (t) => {
+test("Home explains the pilot beside the follow-up actions and links its existing paths", async (t) => {
   const page = await loadPage(file("index.html"));
   t.after(page.restore);
   const doc = page.document;
   const explanation = doc.getElementById("hero-pilot-evaluation");
-  const hero = doc.getElementById("top");
-  const children = hero.childElements;
-  assert.ok(children[children.indexOf(hero.querySelector(".hero-actions")) + 1] === explanation);
+  const asks = doc.getElementById("home-evaluation-asks");
+  const children = asks.childElements;
+  assert.ok(children[children.indexOf(asks.querySelector(".hero-actions")) + 1] === explanation);
   const paragraphs = explanation.querySelectorAll("p");
   assert.equal(textOf(paragraphs[0]), "A Shiplog pilot evaluates this workflow: record a decision, link it to a release, then review or export the resulting history. This build stores records in your browser and transfers them by file.");
   assert.equal(textOf(paragraphs[1]), "Check whether decision context is complete enough to explain the choice, and whether reviewers can trace a release back to its decisions. Record your observations in the Blank pilot scorecard. To ask about a pilot, Discuss a Shiplog pilot.");
@@ -460,4 +464,73 @@ test("Home explains the pilot beside the opening actions and links its existing 
     link.click();
     assert.equal(doc.navigations.at(-1), destination, "native links work without scripts");
   }
+});
+
+// #3379: the hands-on demo comes straight after the hero; every sales ask waits
+// until the demo steps and the decision form are behind the reader.
+test("Home reaches the four-step demo and its form before any sales ask", async (t) => {
+  const page = await loadPage(file("index.html"));
+  t.after(page.restore);
+  const doc = page.document;
+  const order = [];
+  const visit = (node) => {
+    for (const child of node.children ?? []) {
+      if (typeof child.getAttribute !== "function") continue;
+      order.push(child);
+      visit(child);
+    }
+  };
+  visit(doc.getElementById("main-content"));
+  const at = (id) => order.indexOf(doc.getElementById(id));
+  const steps = at("evaluation-path-title") - 1;
+  assert.equal(order[steps].getAttribute("class"), "evaluation-path");
+
+  // (a) Only the form panel's own heading and its wrappers stand between the
+  // hero's last element and the demo steps block.
+  const hero = at("top");
+  const heroEnd = order.findIndex((node, i) => i > hero && !node.closest("#top"));
+  assert.equal(heroEnd, at("record-history"));
+  assert.deepEqual(order.slice(heroEnd, steps).map((node) => node.getAttribute("id") || node.getAttribute("class")),
+    ["record-history", "workspace workspace-single", "form-panel", "section-heading", "decision-form-title"]);
+
+  // (b) No pilot, pricing or scorecard copy and no demonstration ask above it.
+  for (const node of order.slice(0, steps)) {
+    if (node.tagName !== "P" && node.tagName !== "A") continue;
+    assert.doesNotMatch(textOf(node), /pilot|pricing|scorecard|Request a Shiplog demonstration/i,
+      `${node.getAttribute("id") ?? node.tagName} precedes the demo steps`);
+  }
+
+  // (c) The moved cluster follows the demo steps and the whole decision form,
+  // in its old relative order.
+  const formEnd = at("exit-decision-recorder");
+  assert.ok(formEnd > at("decision-form") && formEnd > steps);
+  const moved = ["hero-demonstration", "hero-availability-pricing", "hero-pricing-terms", "hero-pilot-evaluation",
+    "hero-pilot-scorecard", "hero-pilot-follow-up", "hero-repository-proof-note"];
+  for (const id of moved) assert.ok(at(id) > formEnd, `${id} must follow the decision form`);
+  const positions = moved.map(at);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+
+  // (d) <main> draws the demonstration ask as a button at most once.
+  const buttons = order.filter((node) => node.tagName === "A"
+    && String(node.getAttribute("class")).split(" ").includes("button-link")
+    && textOf(node) === "Request a Shiplog demonstration");
+  assert.deepEqual(buttons.map((node) => node.getAttribute("id")), ["hero-demonstration"]);
+  assert.equal(doc.querySelectorAll("#site-header-demo").length, 1, "the header ask stays");
+
+  // (e) The form precedes the log, and step one's route lands on the form.
+  assert.ok(at("decision-form") < at("record-history-title") && at("decision-form") < at("decision-list"));
+  const route = doc.getElementById("core-demo-link").getAttribute("href");
+  assert.equal(route, "#decision-form-title");
+  assert.ok(at(route.slice(1)) > hero && at(route.slice(1)) < at("decision-form"));
+  assert.match(textOf(order[steps].querySelector("li")), /Record a decision with the decision form on this page/);
+
+  // (f) Tab order follows DOM order through the region, and the demo steps
+  // block adds no stop: the stop after the hero is the form's first field.
+  const sequence = tabSequence(doc).filter((node) => order.includes(node) && order.indexOf(node) < at("decision-list"));
+  const stops = sequence.map((node) => order.indexOf(node));
+  assert.deepEqual(stops, [...stops].sort((a, b) => a - b));
+  const ids = sequence.map((node) => node.getAttribute("id"));
+  assert.equal(ids[ids.indexOf("hero-repository-proof") + 1], "title");
+  assert.ok(ids.indexOf("exit-decision-recorder") < ids.indexOf("hero-demonstration"));
+  assert.equal(sequence.filter((node) => Number(node.getAttribute("tabindex")) > 0).length, 0);
 });
