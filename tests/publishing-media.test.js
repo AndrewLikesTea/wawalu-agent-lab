@@ -90,7 +90,7 @@ test("a store that will not hold the record is reported, never thrown", async ()
   const full = { setItem() { throw new DOMException("The quota has been exceeded.", "QuotaExceededError"); } };
   assert.deepEqual(await writePaintHandoff(full, blob), { ok: false, error: PAINT_HANDOFF_STORAGE_ERROR });
   assert.deepEqual(await writePaintHandoff(undefined, blob), { ok: false, error: PAINT_HANDOFF_STORAGE_ERROR });
-  assert.match(PAINT_HANDOFF_STORAGE_ERROR, /Export it, then use “Choose image”/);
+  assert.match(PAINT_HANDOFF_STORAGE_ERROR, /Export it, then use “Choose image from this device” on Social/);
   assert.equal(takePaintHandoff({ getItem() { throw new Error("blocked"); } }), null);
   assert.equal(takePaintHandoff(undefined), null);
 });

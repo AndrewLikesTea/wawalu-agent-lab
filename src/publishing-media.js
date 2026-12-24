@@ -44,7 +44,7 @@ export function dataUrlPayload(dataUrl) {
 export const PAINT_HANDOFF_KEY = "shiplog.paint-post.v2";
 export const PAINT_HANDOFF_MAX_AGE_MS = 15 * 60 * 1000;
 export const PAINT_HANDOFF_STORAGE_ERROR =
-  "This image is too large to carry over to Social. Export it, then use “Choose image” on Social instead.";
+  "This image is too large to carry over to Social. Export it, then use “Choose image from this device” on Social instead.";
 
 function toBase64(bytes) {
   let binary = "";

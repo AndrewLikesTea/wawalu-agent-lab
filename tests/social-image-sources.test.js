@@ -17,7 +17,7 @@ test("source actions retain native link and file-input activation semantics", as
   const paint = actions.querySelector("a");
   const input = id("post-image");
   const label = input.parentNode;
-  assert.equal(textOf(paint), "Create or open in Paint (opens in a new tab)");
+  assert.equal(textOf(paint), "Create or open an image in Paint (opens in a new tab)");
   assert.equal(paint.getAttribute("href"), "/paint/");
   assert.equal(paint.getAttribute("target"), "_blank");
   assert.equal(paint.getAttribute("rel"), "noopener");

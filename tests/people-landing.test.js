@@ -407,14 +407,17 @@ test("People states the images-only rule once and keeps the shortcut separate fr
     assert.equal(toSocial[2].parentNode?.classList?.contains("feed-create"), true,
       "the route to the composer is not in the helper beside the grid");
 
-    // One route into Paint, beside the pictures that prompt it, still saying
-    // what the tab does in its own text.
+    // Two routes into Paint — the hero's and the one beside the pictures — and
+    // since #3380 both carry the composer's own label, saying what the tab does
+    // in their own text.
     const toPaint = anchors.filter((anchor) => textOf(anchor).startsWith("Create or open an image in Paint"));
-    assert.equal(toPaint.length, 1, "the main content offers Paint more than once");
-    assert.equal(textOf(toPaint[0]), "Create or open an image in Paint (opens in a new tab)");
-    assert.equal(toPaint[0].getAttribute("target"), "_blank");
-    assert.equal(toPaint[0].getAttribute("rel"), "noopener");
-    assert.equal(toPaint[0].getAttribute("id"), "profile-paint-route");
+    assert.deepEqual(toPaint.map((anchor) => anchor.getAttribute("id")), ["profile-create-paint", "profile-paint-route"],
+      "the main content changed how many times it offers Paint");
+    for (const link of toPaint) {
+      assert.equal(textOf(link), "Create or open an image in Paint (opens in a new tab)");
+      assert.equal(link.getAttribute("target"), "_blank");
+      assert.equal(link.getAttribute("rel"), "noopener");
+    }
   } finally {
     page.restore();
   }
@@ -1320,7 +1323,7 @@ test("a selected name with no image posts offers the picker and Social, and the 
     // under the grid — Paint, the control, the description, publish, People.
     const invitation = textOf(document.querySelector(".feed-create"));
     assert.match(invitation,
-      /People shows image posts\. To add your image post, publish it on Social, starting from Paint or from a file\. From Paint: Create or open an image in Paint \(opens in a new tab\), then select “Use this image in a Social post”\. From a file: when you write a Social post, select Choose image to add an image from this device\. Either way, fill in the required image description\. Write a post on Social\. A published post with an image appears on People, under the display name you publish it with\./);
+      /People shows image posts\. To add your image post, publish it on Social, starting from Paint or from a file\. From Paint: Create or open an image in Paint \(opens in a new tab\), then select “Use this image in a Social post”\. From a file: when you write a Social post, select “Choose image from this device”\. Either way, fill in the required image description\. Write a post on Social\. A published post with an image appears on People, under the display name you publish it with\./);
     assert.match(invitation, /A published post is public and cannot be edited or deleted/);
     assert.match(invitation, /Do not include customer or production data\./);
     // The panel's direct link and the sequence's step: twice, never a third time.
