@@ -339,10 +339,29 @@ test("the provenance sentence is the home page's, stated once, with no second ca
   // #2938: both pages make one storage claim, the home page's, complete-archive
   // exception included — never the old "in this browser only" promise.
   const homeScope = textOf(home.document.querySelector("#evaluation-path-scope"));
-  assert.equal(homeScope, DEMO_PROGRESS_SCOPE);
   const canonical = "Records you add stay in this browser unless you press “Download complete Shiplog archive”, "
     + "which sends them to the Shiplog server to build the file.";
+  // #3385: Home cannot send visitors "on the Home page" while they are on it,
+  // so its pointer names the section below instead; Releases keeps the shared
+  // sentence, which still names the Home page.
+  assert.equal(homeScope, canonical
+    + " To export every record as a JSON file without sending it, choose “Everything stored in this browser”"
+    + " under “Export history” below and press “Download JSON”. This is a demo workflow, not a customer result.");
+  assert.doesNotMatch(homeScope, /on the Home page/);
+  assert.match(DEMO_PROGRESS_SCOPE, /under “Export history” on the Home page and press “Download JSON”\./);
   assert.ok(textOf(home.document.body).includes(canonical));
+  // The pointer is true: the section it names sits below it, under that
+  // visible label, with the option and button it quotes.
+  const panel = home.document.querySelector("#export-title").parentNode;
+  const eyebrows = [...panel.children]
+    .filter((node) => typeof node.getAttribute === "function" && node.getAttribute("class") === "eyebrow");
+  assert.deepEqual(eyebrows.map(textOf), ["Export history"]);
+  assert.ok([...home.document.querySelectorAll("option")].map(textOf)
+    .includes("Everything stored in this browser"));
+  assert.equal(textOf(home.document.querySelector("#export-shiplog")), "Download JSON");
+  const html = await readFile(HOME_PAGE, "utf8");
+  assert.ok(html.indexOf('id="evaluation-path-scope"') < html.indexOf('id="export-title"'),
+    "the Export history section is not below the pointer");
   const body = textOf(page.document.body);
   assert.equal(body.split("Records you add stay in this browser only.").length - 1, 0);
   // #2941: once, in the guide above the recorder. The hero copy was a repeat.
