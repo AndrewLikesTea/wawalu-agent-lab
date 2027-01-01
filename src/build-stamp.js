@@ -6,9 +6,9 @@
 // reports with reason `no_build_stamp`.
 export const BUILD_STAMP = Object.freeze({
   schemaVersion: 1,
-  commitSha: "7123645ee80edf74257321bc92a8b8985ca1afeb",
-  commitSubject: "Agent: Jude — Give Shiplog's own development decisions one name on Home and Releases (#3388)",
-  builtAt: "2027-01-01T12:34:06.926Z",
+  commitSha: "01b9bc588d56ff9adb938ae76a6dfb059bc4ab01",
+  commitSubject: "Agent: Remy — Let a visitor share one recorded release as a read-only link that opens in a colleague's brow (#3391)",
+  builtAt: "2027-01-01T14:26:33.808Z",
 });
 
 export default BUILD_STAMP;

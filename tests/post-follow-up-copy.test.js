@@ -145,7 +145,7 @@ test("Social feed keeps its general invitation and fixed topic", async () => {
     assert.equal(document.getElementById("site-footer-form").dataset.followUpTopic, topic);
     assert.equal(textOf(document.getElementById("site-footer-topic-note")), `This request is sent about the ${topic}.`);
     const heading = textOf(document.querySelector(".site-footer-invitation"));
-    assert.equal(heading, `${OPENER("Social")} Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose Social (a separate lab tool) to ask about Social; those topics do not apply to it, so the form switches them off. To ask the Wawalu team to review a post, select Report post on that post.`);
+    assert.equal(heading, `${OPENER("Social")} Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose Social (a separate lab tool) to ask about Social. The Shiplog topics do not apply to it, so type your question in the Anything else we should know? field. To ask the Wawalu team to review a post, select Report post on that post.`);
     assert.ok(heading.includes(`select ${REPORT_POST_LABEL} on that post`),
       `Social names the reporting control something other than "${REPORT_POST_LABEL}"`);
     assert.doesNotMatch(heading, /Copy link to this post|this post itself/,
@@ -173,7 +173,11 @@ for (const file of ["social.html", "profile.html"]) {
         const label = textOf(page.document.querySelector(`label[for="${id}"]`));
         assert.ok(heading.includes(`Choose ${label} to ask about`), `${file} does not name the "${label}" choice`);
       }
-      assert.match(heading, /those topics do not apply to it/, `${file} does not say the topics are off for the tool`);
+      assert.match(heading, /The Shiplog topics do not apply to it/, `${file} does not say the topics are off for the tool`);
+      // #3393: and where the question goes instead, by the field's rendered name.
+      const message = textOf(page.document.querySelector('label[for="site-footer-message"]')).replace(/ \(optional\)$/, "");
+      assert.ok(heading.includes(`type your question in the ${message} field.`), `${file} does not say where to type a tool question`);
+      assert.doesNotMatch(heading, /switch/i, `${file} describes the form's mechanism instead of what the visitor sees`);
       assert.equal(/subject/i.test(heading), false, `${file} calls a choice a subject`);
       assert.equal(heading.split(/(?<=\.) /).filter((s) => s.includes(REPORT_POST_LABEL)).length, 1,
         `${file} names ${REPORT_POST_LABEL} in more than one sentence`);
@@ -308,7 +312,7 @@ test("every control the follow-up sentence names is rendered on the page, in bot
 // way their radios read, in Social's words for the Social one. It is a
 // paragraph of its own because the one above is rewritten as text once a post
 // loads, so it is checked in both states.
-const SOCIAL_CHOICE = "Choose Social (a separate lab tool) to ask about Social; those topics do not apply to it, so the form switches them off.";
+const SOCIAL_CHOICE = "Choose Social (a separate lab tool) to ask about Social. The Shiplog topics do not apply to it, so type your question in the Anything else we should know? field.";
 const SOCIAL_QUESTIONS = `Choose Shiplog to ask about those Shiplog topics. ${SOCIAL_CHOICE}`;
 test("the post page takes Social questions in its own form, after the not-about-this-post sentence", async () => {
   const markup = await readFile(new URL("../src/post.html", import.meta.url), "utf8");
