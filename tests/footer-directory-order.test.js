@@ -54,7 +54,7 @@ const OPEN_PAGES = ["index.html", "evolution.html", "agent-trace.html"];
 
 // The pages whose heading line says more than INVITATION, and exactly what each
 // of them says. Every other page is held to INVITATION alone.
-const TOOL_CHOICES = (tool) => `Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose ${tool} (a separate lab tool) to ask about ${tool}; those topics do not apply to it, so the form switches them off.`;
+const TOOL_CHOICES = (tool) => `Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose ${tool} (a separate lab tool) to ask about ${tool}. The Shiplog topics do not apply to it, so type your question in the Anything else we should know? field.`;
 const TOOL_INVITATION = (tool) => `${INVITATION} ${TOOL_CHOICES(tool)}`;
 // #3228: Social, People and the post page open on the request and both subjects.
 const TOOL_OPENER = (tool) => `Send the Wawalu team that operates Shiplog a follow-up request with a question about Shiplog or about ${tool}.`;

@@ -127,7 +127,7 @@ const describedBy = (document) => byId(document, "site-footer-email").getAttribu
 // subject choice offers instead of calling the form Shiplog-only.
 // #3110: Prompt coach takes the same subject choice, so it carries the routing
 // sentences without the Report post one: the coach page lists no posts.
-const TOOL_CHOICES = (tool) => `Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose ${tool} (a separate lab tool) to ask about ${tool}; those topics do not apply to it, so the form switches them off.`;
+const TOOL_CHOICES = (tool) => `Choose Shiplog to ask about availability or pricing, a demonstration, a pilot, or security and data handling. Choose ${tool} (a separate lab tool) to ask about ${tool}. The Shiplog topics do not apply to it, so type your question in the Anything else we should know? field.`;
 const TOOL_INVITATION = (tool) => `${INVITATION} ${TOOL_CHOICES(tool)}`;
 // #3228: Social, People and the post page head the band and open its first
 // paragraph with the request the submit button makes and the two subjects the
@@ -180,7 +180,7 @@ const FOOTER_VARIANT = new Map([
     // (#3093). It stays its own paragraph because src/post-page.js rewrites the
     // first one as text once a post loads.
     title: TOOL_TITLE("Social"),
-    invitation: `${TOOL_OPENER("Social")} ` + 'The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. Nothing about the post is attached to the request automatically.</p>\n        <p class="site-footer-invitation" id="post-social-questions">Choose Shiplog to ask about those Shiplog topics. Choose Social (a separate lab tool) to ask about Social; those topics do not apply to it, so the form switches them off.',
+    invitation: `${TOOL_OPENER("Social")} ` + 'The topics below are about Shiplog — whether it is available for your team, a demonstration, a pilot, and security and data handling — not about this post. Nothing about the post is attached to the request automatically.</p>\n        <p class="site-footer-invitation" id="post-social-questions">Choose Shiplog to ask about those Shiplog topics. Choose Social (a separate lab tool) to ask about Social. The Shiplog topics do not apply to it, so type your question in the Anything else we should know? field.',
     collapsedDemos: true, askMessage: true, offer: true, tool: FOLLOW_UP_TOOL_TOPICS.follow_up_social,
   }],
   ["releases.html", {
