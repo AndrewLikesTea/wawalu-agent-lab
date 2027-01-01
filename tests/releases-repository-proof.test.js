@@ -34,8 +34,9 @@ test("the real record names the decision, its status and owner, the recorded bui
   const section = byId(page, "repository-proof");
   const text = textOf(section);
   assert.equal(section.dataset.state, "verified");
-  assert.equal(textOf(byId(page, section.getAttribute("aria-labelledby"))), "Real decision from Shiplog's repository");
-  assert.equal(textOf(section.querySelector(".badge-repository")), "Repository record");
+  assert.equal(textOf(byId(page, section.getAttribute("aria-labelledby"))), "Repository record from Shiplog's public repository");
+  assert.equal(section.querySelectorAll(".badge").length, 0, "the heading is the card's one label");
+  assert.doesNotMatch(text, /product-development proof/i);
   assert.doesNotMatch(text, /Real record|Repository evidence|last-verified record/);
   assert.ok(section.classList.contains("shiplog-real"));
   assert.equal(section.classList.contains("shiplog-demo"), false);
@@ -91,7 +92,7 @@ function assertUnconfirmed(page, state) {
   const section = byId(page, "repository-proof");
   assert.equal(section.dataset.state, state);
   assert.match(textOf(section), /Mark every record row with whose record it is/);
-  assert.match(textOf(section), /Shiplog product-development proof/);
+  assert.match(textOf(section), /This decision comes from Shiplog’s own public development history\. It is not invented/);
   assert.match(textOf(section), /not a customer outcome or testimonial/);
   assert.equal(byId(page, "repository-proof-record").querySelector("a").getAttribute("href"), `${REPO}/pull/2547`);
   assert.match(textOf(byId(page, "repository-proof-status")), /running build has not been verified/);
@@ -176,7 +177,7 @@ test("a pairing that throws mid-render fails only the repository block, which ke
   const authored = recordOf(page);
   initReleasesPage(page.document, page.storage, { seed: NO_SEED, readHealth: () => new Promise(() => {}), repositoryProof: throwing("decision") });
   assert.equal(byId(page, "repository-proof").dataset.state, "failed");
-  assert.equal(textOf(byId(page, "repository-proof-title")), "Real decision from Shiplog's repository");
+  assert.equal(textOf(byId(page, "repository-proof-title")), "Repository record from Shiplog's public repository");
   assert.equal(textOf(byId(page, "repository-proof-status")), REPOSITORY_PROOF_FAILED);
   assert.match(REPOSITORY_PROOF_FAILED, /repository record could not be confirmed/);
   assert.deepEqual(recordOf(page), authored, "a half-built refresh exposed confirmation");
@@ -319,7 +320,7 @@ test("every state preserves the same evidence; repeated status renders do not an
   for (const state of ["failed", "checking", "verified", "failed"]) {
     setRepositoryProofState(page.document, state);
     assert.deepEqual(recordOf(page), before);
-    assert.match(textOf(record), /Shiplog product-development proof/);
+    assert.match(textOf(record), /This decision comes from Shiplog’s own public development history\. It is not invented/);
     assert.match(textOf(record), /not a customer outcome or testimonial/);
     const child = status.children[0];
     setRepositoryProofState(page.document, state);

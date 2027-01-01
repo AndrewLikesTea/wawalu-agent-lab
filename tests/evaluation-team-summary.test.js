@@ -79,9 +79,9 @@ test("every part reuses Home's own wording, in order", async (t) => {
   assert.ok(lede.endsWith(` ${boundary}`));
   assert.equal(boundary, "In this build, records are saved in your browser and move between teammates as a file.");
 
-  // (b) labelled as product-development proof, with the hero's provenance
+  // (b) labelled as Shiplog's repository record, with the hero's provenance
   // wording and the same public source, linked and readable as plain text.
-  assert.match(proof, /^Product-development proof, not a customer result:/);
+  assert.match(proof, /^Shiplog's repository record, not a customer result:/);
   const provenance = clean(document.getElementById("repository-last-verified").querySelectorAll("p")[0]);
   const ownHistory = "comes from Shiplog's own public development history: not a customer outcome or testimonial, not data from any team using Shiplog, and not a claim about what runs today.";
   assert.ok(provenance.includes(ownHistory.replace("comes from", "It comes from")));

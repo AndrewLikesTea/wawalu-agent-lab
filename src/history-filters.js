@@ -60,7 +60,7 @@ export const REPOSITORY_ONLY_VALUE = "repository";
 // What the toggle in the filter bar is called and what its chip says, in one
 // place. index.html carries the same words statically so the control is named
 // before a script runs; a test pins the two together.
-export const REPOSITORY_ONLY_LABEL = "Shiplog's own decisions";
+export const REPOSITORY_ONLY_LABEL = "Shiplog's repository record";
 
 // The two boolean dimensions and the word each one is written as. Both are
 // spelled out rather than serialized as `true`, so a link reads as a sentence
@@ -399,7 +399,7 @@ export function historyFilterChips(filters = {}) {
   if (active.to) add("to", "To", formatFilterDate(active.to));
   if (active.currentOnly) add("currentOnly", "Current only", "");
   // The valueless form, like Current only beside it: the dimension and its one
-  // value are the same words, and "Record source: Shiplog's own decisions"
+  // value are the same words, and "Record source: Shiplog's repository record"
   // would say them twice.
   if (active.repositoryOnly) add("repositoryOnly", REPOSITORY_ONLY_LABEL, "");
   return chips;
