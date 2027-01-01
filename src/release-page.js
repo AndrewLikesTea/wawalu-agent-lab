@@ -12,10 +12,30 @@ import { loadReleaseData } from "./releases-data.js";
 import { pageTitle, recordTitle } from "./page-title.js";
 
 import { renderExampleNavigation } from "./example-navigation.js";
+import { decodeSharedRelease, readShareFragment } from "./release-share-codec.js";
+import { renderShareSender, renderSharedRelease, renderSharedReleaseError } from "./release-share-view.js";
 
-export function initReleaseDetail() {
+export function initReleaseDetail(options = {}) {
   const container = document.querySelector("#release-detail");
   if (!container) return;
+
+  // A release shared from another browser (#3389) travels in the fragment, and
+  // is decoded before this browser's storage is read at all: the shared view
+  // draws only what the link carries and writes nothing until the reader saves.
+  const shared = readShareFragment(window.location.hash);
+  if (shared !== null) {
+    const payload = decodeSharedRelease(shared);
+    if (payload) {
+      renderSharedRelease(container, payload, { storage: browserReleaseStorage() });
+      document.title = recordTitle(payload.release.title, { surface: "Releases", fallback: "Release" });
+    } else {
+      renderSharedReleaseError(container);
+      document.title = pageTitle("Shared release unreadable");
+    }
+    container.setAttribute("aria-busy", "false");
+    document.documentElement.dataset.shiplogReleaseDetail = "ready";
+    return;
+  }
 
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id") ?? "";
@@ -45,6 +65,15 @@ export function initReleaseDetail() {
     shareable: publicReleaseIds.has(id),
     example: exampleReleaseIds?.has(id) === true,
   });
+  // Only a release recorded in this browser gets the read-only link; a shipped
+  // example already has a public address ("Copy link" in its header). Appended
+  // below the evidence so no pinned tab order above it moves.
+  if (resolved && !exampleReleaseIds?.has(id)) {
+    container.querySelector(".release-detail")?.append(renderShareSender(resolved, {
+      origin: window.location.origin,
+      clipboard: "clipboard" in options ? options.clipboard : globalThis.navigator?.clipboard,
+    }));
+  }
   if (exampleOnly) renderExampleNavigation(container);
   container.setAttribute("aria-busy", "false");
 

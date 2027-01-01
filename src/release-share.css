@@ -1,0 +1,8 @@
+.detail-share-link, .detail-share-save { display:grid; gap:12px; min-width:0; padding-top:20px; border-top:1px solid #ebe9e3; }
+.detail-share-link > *, .detail-share-save > * { margin:0; }
+.detail-share-link .share-status, .detail-share-save .share-status { max-width:none; font-size:13px; }
+.detail-share-link button, .detail-share-save button { justify-self:start; max-width:100%; white-space:normal; }
+.detail-share-link-field { box-sizing:border-box; width:100%; min-width:0; }
+.shared-decision { display:grid; gap:12px; min-width:0; padding:16px; border:1px solid #d9d7d0; border-radius:11px; }
+.shared-decision-title { margin:0; font-size:18px; overflow-wrap:anywhere; }
+.shared-decision-context { margin:0; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
