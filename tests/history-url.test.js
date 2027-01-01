@@ -257,9 +257,9 @@ test("every active filter becomes a chip whose remove control names it", () => {
     "Current only",
     // The provenance toggle, in the valueless form: the dimension and its one
     // value are the same words (#2710).
-    "Shiplog's own decisions",
+    "Shiplog's repository record",
   ]);
-  assert.equal(chips.at(-1).remove, "Remove filter: Shiplog's own decisions");
+  assert.equal(chips.at(-1).remove, "Remove filter: Shiplog's repository record");
   // Not a row of buttons all called "Remove": each one says what it drops.
   assert.deepEqual(chips.map((chip) => chip.remove).slice(0, 4), [
     "Remove search filter: queue",

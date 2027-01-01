@@ -37,7 +37,7 @@ test("each area persists, reloads, copies exact disclosures and stated bases, th
   entries.forEach((entry, i) => { page.enter(i, "observation", entry.observation); page.enter(i, "basis", entry.basis); });
   assert.deepEqual(JSON.parse(page.storage.getItem(PILOT_RESULTS_KEY)), { version: 1, entries });
   page.get("copy-pilot-results").focus(); pressEnter(page.document); await settle();
-  const expected = ["Buyer-authored pilot summary", "Evaluator-provided pilot evidence, authored by the buyer. These entries are not Shiplog claims or endorsements. Data remains browser-local; it is not sent to Shiplog. Copying places this text on your clipboard for you to share. This evidence is separate from Shiplog’s repository-backed product-development proof, which documents work on Shiplog, not customer pilot outcomes.", ...entries.map((entry, i) => `${PILOT_SCORECARD_CRITERIA[i][0]}\nObservation: ${entry.observation}\nSample-size or timing basis: ${entry.basis}`)].join("\n\n");
+  const expected = ["Buyer-authored pilot summary", "Evaluator-provided pilot evidence, authored by the buyer. These entries are not Shiplog claims or endorsements. Data remains browser-local; it is not sent to Shiplog. Copying places this text on your clipboard for you to share. This evidence is separate from Shiplog’s repository record, which documents work on Shiplog, not customer pilot outcomes.", ...entries.map((entry, i) => `${PILOT_SCORECARD_CRITERIA[i][0]}\nObservation: ${entry.observation}\nSample-size or timing basis: ${entry.basis}`)].join("\n\n");
   assert.equal(RESULTS_DISCLOSURE, expected.split("\n\n")[1]);
   assert.deepEqual(writes, [expected]);
   assert.equal(page.get("pilot-results-text").textContent, expected);

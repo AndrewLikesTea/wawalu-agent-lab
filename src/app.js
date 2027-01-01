@@ -451,7 +451,7 @@ export function selectHistory(records, view = {}) {
       // "Current only" removes exactly the decisions another decision replaced.
       // A release is never superseded, so it is never removed by this filter.
       if (view.currentOnly === true && record.superseded === true) return false;
-      // "Shiplog's own decisions" keeps exactly the repository-sourced records.
+      // "Shiplog's repository record" keeps exactly the repository-sourced records.
       // Read off the provenance field through the one predicate that decides
       // the three classes — never off the badge's copy, which is a string
       // somebody will reword, and never off the shape of an id, which a visitor
@@ -631,10 +631,10 @@ export function provenanceSplitLine(visible = []) {
 // how much the product is used, or about what any of these decisions achieved —
 // the records are this site's own source history and that is the whole of what
 // the page can stand behind.
-export const REPOSITORY_VIEW_NOTE = "These are Shiplog's own decisions, recorded in Shiplog by the team that "
+export const REPOSITORY_VIEW_NOTE = "This is Shiplog's repository record: decisions recorded in Shiplog by the team that "
   + "operates it. Each one cites the public pull request it came from.";
 
-// The dogfooding count in the hero's "Real decision from Shiplog's repository" card (#3054). The
+// The dogfooding count in the hero's "Repository record from Shiplog's public repository" card (#3054). The
 // number is countRecordProvenance's `repository` over the whole loaded log —
 // the figure the record count line names "from Shiplog's repository" — and the
 // sentence claims nothing about customers, usage or outcomes. Empty at zero,

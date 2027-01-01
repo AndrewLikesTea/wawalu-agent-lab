@@ -2,7 +2,7 @@ import { PILOT_SCORECARD_CRITERIA } from "./shiplog-pilot-scorecard.js";
 import { copyText } from "./share-link.js";
 
 export const PILOT_RESULTS_KEY = "shiplog.pilot-results.v1";
-export const RESULTS_DISCLOSURE = "Evaluator-provided pilot evidence, authored by the buyer. These entries are not Shiplog claims or endorsements. Data remains browser-local; it is not sent to Shiplog. Copying places this text on your clipboard for you to share. This evidence is separate from Shiplog’s repository-backed product-development proof, which documents work on Shiplog, not customer pilot outcomes.";
+export const RESULTS_DISCLOSURE = "Evaluator-provided pilot evidence, authored by the buyer. These entries are not Shiplog claims or endorsements. Data remains browser-local; it is not sent to Shiplog. Copying places this text on your clipboard for you to share. This evidence is separate from Shiplog’s repository record, which documents work on Shiplog, not customer pilot outcomes.";
 const blank = () => PILOT_SCORECARD_CRITERIA.map(() => ({ observation: "", basis: "" }));
 const meaningful = (text) => /\S/u.test(text);
 

@@ -6,7 +6,7 @@ export const REPOSITORY_PROOF_BRIEF = [
   `Decision: ${decision.title}.`,
   `Why: ${decision.context}`,
   `Public source: https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/${decision.repository.pullRequest}`,
-  "Limitation: This is Shiplog product-development proof—not a customer result, testimonial, benchmark, or claim about the currently deployed build.",
+  "Limitation: This is Shiplog's repository record—not a customer result, testimonial, benchmark, or claim about the currently deployed build.",
 ].join("\n\n");
 
 export function initRepositoryProofBrief(root, options = {}) {

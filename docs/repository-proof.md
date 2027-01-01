@@ -1,6 +1,6 @@
 # Homepage repository proof
 
-The static "Real decision from Shiplog's repository" block, on the homepage
+The static "Repository record from Shiplog's public repository" block, on the homepage
 and Releases, is transcribed from the public historical
 `src/build-stamp.js` at commit
 `a1dc0a2dd45b24f8c114dfabed2a31f095f75557`.

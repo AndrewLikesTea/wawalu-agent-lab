@@ -10,7 +10,7 @@ import { loadPage, pressEnter, pressSpace, tabSequence } from "./support/browser
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 const source = "https://github.com/AndrewLikesTea/wawalu-agent-lab/pull/2547";
 test("brief contains the exact documented decision, rationale, public provenance and limitations", async () => {
-  assert.equal(REPOSITORY_PROOF_BRIEF, "Decision: Mark every record row with whose record it is.\n\nWhy: The home page's record count and its rows did not say which records demonstrate Shiplog and which the visitor had added, so a reader could not tell the two apart from the list alone.\n\nPublic source: " + source + "\n\nLimitation: This is Shiplog product-development proof—not a customer result, testimonial, benchmark, or claim about the currently deployed build.");
+  assert.equal(REPOSITORY_PROOF_BRIEF, "Decision: Mark every record row with whose record it is.\n\nWhy: The home page's record count and its rows did not say which records demonstrate Shiplog and which the visitor had added, so a reader could not tell the two apart from the list alone.\n\nPublic source: " + source + "\n\nLimitation: This is Shiplog's repository record—not a customer result, testimonial, benchmark, or claim about the currently deployed build.");
   const decision = REPOSITORY_DECISIONS.find(({ id }) => id === "shiplog-pr-2547");
   assert.ok(REPOSITORY_PROOF_BRIEF.includes(decision.title));
   assert.ok(REPOSITORY_PROOF_BRIEF.includes(decision.context));

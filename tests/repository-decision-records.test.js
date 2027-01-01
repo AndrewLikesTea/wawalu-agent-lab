@@ -409,7 +409,7 @@ test("the view says whose decisions these are, once, and only while it is active
   assert.equal(occurrences(panel(), REPOSITORY_VIEW_NOTE), 1);
   // What it claims: whose decisions, who recorded them, and that each cites its
   // own pull request.
-  assert.match(REPOSITORY_VIEW_NOTE, /Shiplog's own decisions/);
+  assert.match(REPOSITORY_VIEW_NOTE, /Shiplog's repository record/);
   assert.match(REPOSITORY_VIEW_NOTE, /recorded in Shiplog by the team that operates it/);
   assert.match(REPOSITORY_VIEW_NOTE, /cites the public pull request it came from/);
   // And what it must never claim. These records are this site's own source
