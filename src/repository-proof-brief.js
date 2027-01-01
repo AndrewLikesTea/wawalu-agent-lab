@@ -14,6 +14,10 @@ export function initRepositoryProofBrief(root, options = {}) {
   if (!host || host.dataset.initialized) return;
   host.dataset.initialized = "true";
   const doc = host.ownerDocument;
+  // Releases uses a reader-facing caption for this historical decision.
+  // Keep its copied text and denied-clipboard fallback aligned with the card.
+  const caption = root.querySelector("#repository-proof-record")?.querySelector("dd")?.textContent;
+  const brief = caption ? REPOSITORY_PROOF_BRIEF.replace(decision.title, () => caption) : REPOSITORY_PROOF_BRIEF;
   const button = doc.createElement("button");
   button.id = "repository-proof-brief-copy";
   button.type = "button";
@@ -35,7 +39,7 @@ export function initRepositoryProofBrief(root, options = {}) {
   text.id = "repository-proof-brief-text";
   text.setAttribute("readonly", "");
   text.setAttribute("aria-describedby", instructions.id);
-  text.value = REPOSITORY_PROOF_BRIEF;
+  text.value = brief;
   text.rows = 12;
   fallback.append(label, instructions, text);
   host.append(button, status, fallback);
@@ -49,7 +53,7 @@ export function initRepositoryProofBrief(root, options = {}) {
       // Resolve browser APIs only upon activation, including potentially denied getters.
       const clipboard = options.clipboard === undefined ? globalThis.navigator?.clipboard : options.clipboard;
       if (typeof clipboard?.writeText !== "function") throw new Error("Clipboard unavailable");
-      await clipboard.writeText(REPOSITORY_PROOF_BRIEF);
+      await clipboard.writeText(brief);
       status.textContent = "Proof brief copied. You can paste it into your message.";
       // Keep an already revealed fallback in place, including any keyboard focus.
     } catch {

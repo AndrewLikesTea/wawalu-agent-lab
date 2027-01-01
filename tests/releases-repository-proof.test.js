@@ -41,7 +41,7 @@ test("the real record names the decision, its status and owner, the recorded bui
   assert.ok(section.classList.contains("shiplog-real"));
   assert.equal(section.classList.contains("shiplog-demo"), false);
   for (const value of [
-    "DecisionMark every record row with whose record it is",
+    "DecisionLabel each record in the release list as an example record, repository record, or record added in this browser",
     "Decision statusAccepted",
     "Decision ownerMina",
     "Source repositoryAndrewLikesTea/wawalu-agent-lab on GitHub",
@@ -52,7 +52,7 @@ test("the real record names the decision, its status and owner, the recorded bui
   assert.match(text, /Shipped on 25 September 2026\.\s*This describes a recorded build, not the deployment running now\./, "the not-live caveat follows the date");
   assert.doesNotMatch(text, /Last verified/);
   assert.equal(REPOSITORY_PROOF_NOT_LIVE, "This describes a recorded build, not the deployment running now.");
-  assert.doesNotMatch(text, /uncovered|example|customer result[^.]*confirmed|is live/i);
+  assert.doesNotMatch(text, /uncovered|customer result[^.]*confirmed|is live/i);
 
   const status = byId(page, "repository-proof-status");
   assert.equal(textOf(status), REPOSITORY_PROOF_LOADED);
@@ -91,7 +91,7 @@ const recordOf = (page) => {
 function assertUnconfirmed(page, state) {
   const section = byId(page, "repository-proof");
   assert.equal(section.dataset.state, state);
-  assert.match(textOf(section), /Mark every record row with whose record it is/);
+  assert.match(textOf(section), /Label each record in the release list as an example record, repository record, or record added in this browser/);
   assert.match(textOf(section), /This decision comes from Shiplog’s own public development history\. It is not invented/);
   assert.match(textOf(section), /not a customer outcome or testimonial/);
   assert.equal(byId(page, "repository-proof-record").querySelector("a").getAttribute("href"), `${REPO}/pull/2547`);
@@ -115,7 +115,8 @@ test("authored pending state retains evidence without claiming live confirmation
 test("verification presents decision, source, build and date in reading order", async (t) => {
   const page = await openPage(t);
   const text = textOf(byId(page, "repository-proof"));
-  const labels = ["DecisionMark", "Source repository", "Recorded build", "Shipped on 25 September 2026", "Verified:"];
+  const labels = ["DecisionLabel", "Source repository", "Recorded build", "Shipped on 25 September 2026", "Verified:"];
+  for (const label of labels) assert.ok(text.includes(label), label);
   for (let i = 1; i < labels.length; i++) assert.ok(text.indexOf(labels[i]) > text.indexOf(labels[i - 1]));
   assert.doesNotMatch(text, /Checking repository record|Error:/);
   assert.equal(byId(page, "repository-proof-retry").hidden, true);
@@ -328,4 +329,24 @@ test("every state preserves the same evidence; repeated status renders do not an
   }
   setRepositoryProofState(page.document, "verified");
   assert.match(textOf(status), /does not verify GitHub availability or the running build/);
+});
+
+// The reported “control” is a static historical decision caption, even offline.
+test("record-source caption names all three sources without becoming a control", async (t) => {
+  const page = await loadPage(RELEASES_PAGE, { storage: {} });
+  t.after(() => page.restore());
+  const assertCaption = () => {
+    const facts = byId(page, "repository-proof-record").querySelector("dl");
+    const caption = facts.querySelector("dd");
+    assert.equal(textOf(caption), "Label each record in the release list as an example record, repository record, or record added in this browser");
+    assert.equal(caption.getAttribute("role"), null);
+    assert.equal(caption.getAttribute("tabindex"), null);
+    assert.equal(tabSequence(page.document).includes(caption), false);
+    assert.doesNotMatch(textOf(page.document.body), /Mark every record row with whose record it is/);
+  };
+  assertCaption();
+  initReleasesPage(page.document, page.storage, { seed: NO_SEED, readHealth: () => new Promise(() => {}) });
+  assertCaption();
+  renderRepositoryProof(page.document, null);
+  assertCaption();
 });

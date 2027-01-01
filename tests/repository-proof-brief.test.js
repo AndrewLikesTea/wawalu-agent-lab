@@ -40,19 +40,23 @@ for (const [file, init, section] of [
     assert.ok(links().includes(source));
     assert.ok(links().some((url) => url.includes("/src/build-stamp.js")));
     if (file === "index.html") assert.ok(links().includes("/decision.html?id=shiplog-pr-2547"));
-    return { page, host, button, status, links, originalLinks };
+    const expectedBrief = file === "releases.html"
+      ? REPOSITORY_PROOF_BRIEF.replace(REPOSITORY_DECISIONS.find(({ id }) => id === "shiplog-pr-2547").title,
+        "Label each record in the release list as an example record, repository record, or record added in this browser")
+      : REPOSITORY_PROOF_BRIEF;
+    return { page, host, button, status, links, originalLinks, expectedBrief };
   }
 
   test(`${file}: keyboard copy confirms only after success, retains focus, and suppresses pending duplicates`, async (t) => {
     const writes = [];
     let finish;
-    const { page, host, button, status } = await open(t, { writeText: (text) => { writes.push(text); return new Promise((resolve) => { finish = resolve; }); } });
+    const { page, host, button, status, expectedBrief } = await open(t, { writeText: (text) => { writes.push(text); return new Promise((resolve) => { finish = resolve; }); } });
     initRepositoryProofBrief(page.document);
     assert.equal(host.querySelectorAll("button").length, 1);
     button.focus();
     pressEnter(page.document);
     pressSpace(page.document);
-    assert.deepEqual(writes, [REPOSITORY_PROOF_BRIEF]);
+    assert.deepEqual(writes, [expectedBrief]);
     assert.equal(status.textContent, "Copying proof brief…");
     assert.equal(button.getAttribute("aria-disabled"), "true");
     finish();
@@ -74,13 +78,13 @@ for (const [file, init, section] of [
         if (mode === "throws") throw new Error("denied");
         return Promise.reject(new Error("denied"));
       } };
-      const { page, host, button, status, links, originalLinks } = await open(t, clipboard);
+      const { page, host, button, status, links, originalLinks, expectedBrief } = await open(t, clipboard);
       button.focus();
       pressEnter(page.document);
       await settle();
       const text = host.querySelector("textarea");
       assert.equal(text.parentNode.hidden, false);
-      assert.equal(text.value, REPOSITORY_PROOF_BRIEF);
+      assert.equal(text.value, expectedBrief);
       assert.ok(text.hasAttribute("readonly"));
       assert.equal(host.querySelector("label").getAttribute("for"), text.id);
       assert.match(page.document.getElementById(text.getAttribute("aria-describedby")).textContent, /Select the complete text/);
